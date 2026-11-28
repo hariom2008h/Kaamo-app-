@@ -36,6 +36,7 @@ const T = {
     chooseRole:"How will you use Kaamo?", roleCustomer:"I need work done", roleCustomerSub:"Find plumbers, borewell, JCB, workers near you",
     rolePartner:"I provide a service", rolePartnerSub:"List yourself or your machine and get calls",
     directoryOnly:"Kaamo is a directory only. We don't own, verify, insure or supervise any service provider, machine, operator or work.",
+    pName:"What is your name?", pNameSub:"This is how customers will see you.", pWork:"What work do you do?", pWorkSub:"Pick your main work. You can add details below it.", pPlace:"Where do you work?", pPlaceSub:"Use your location to fill this in, or choose it from the list.", pMore:"A few more details", pMoreSub:"Optional details help customers choose you.", stepOf:"Step {a} of {b}", next:"Next",
     back:"Back", continue:"Continue", language:"Language",
     mobile:"Mobile number", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
     email:"Email address", emailBad:"Enter a valid email address.", sendCode:"Send code", enterCode:"Enter the 6-digit code", codeSentTo:"Code sent to ", useEmail:"Use email instead", usePhone:"Use mobile number instead", custMobile:"Mobile number (optional for now)", custMobileNote:"Service providers may call you on this number. It is not verified yet.",
@@ -77,6 +78,7 @@ const T = {
     chooseRole:"आप Kaamo कैसे इस्तेमाल करेंगे?", roleCustomer:"मुझे काम करवाना है", roleCustomerSub:"अपने पास प्लंबर, बोरवेल, JCB, मज़दूर खोजें",
     rolePartner:"मैं सेवा देता/देती हूँ", rolePartnerSub:"खुद को या अपनी मशीन को लिस्ट करें और कॉल पाएँ",
     directoryOnly:"Kaamo केवल एक डायरेक्टरी है। हम किसी सेवा देने वाले, मशीन, ऑपरेटर या काम के मालिक नहीं हैं, और न ही उनकी जाँच, बीमा या निगरानी करते हैं।",
+    pName:"आपका नाम क्या है?", pNameSub:"ग्राहकों को आप इसी नाम से दिखेंगे।", pWork:"आप कौन सा काम करते हैं?", pWorkSub:"अपना मुख्य काम चुनें। नीचे और जानकारी जोड़ सकते हैं।", pPlace:"आप कहाँ काम करते हैं?", pPlaceSub:"अपनी लोकेशन से अपने आप भरें, या सूची से चुनें।", pMore:"कुछ और जानकारी", pMoreSub:"थोड़ी जानकारी से ग्राहकों को आपको चुनना आसान होता है।", stepOf:"भाग {a} / {b}", next:"आगे",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
     mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
     email:"ईमेल पता", emailBad:"सही ईमेल पता डालें।", sendCode:"कोड भेजें", enterCode:"6 अंकों का कोड डालें", codeSentTo:"कोड भेजा गया: ", useEmail:"ईमेल से लॉगिन करें", usePhone:"मोबाइल नंबर से लॉगिन करें", custMobile:"मोबाइल नंबर (अभी वैकल्पिक)", custMobileNote:"सेवा देने वाले इस नंबर पर आपसे बात कर सकते हैं। यह अभी सत्यापित नहीं है।",
@@ -156,7 +158,7 @@ const S = {
   lang: (BR && ["hi","en"].includes(QS.get("lang")) ? QS.get("lang") : null) || store.get("kaamo.lang") || "hi",
   screen: "splash",
   role: store.get("kaamo.role") || null,
-  mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
+  pstep: 0, mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
   // registration
   name:"", area:"", village:"", district:"", tehsil:"", stateName:"", vcode:null, vfree:false, vq:"", geo:{states:[], districts:[], tehsils:[], villages:[], sc:0, dc:0, tc:0, loading:false, off:false, msg:"", busy:false}, cat:"plumber", subs:[], cev:"on_site", areas:[], rate:"", lat:null, lng:null, gpsMsg:"",
   extra:{}, invite:null, policy:null, afterPolicy:null, policyOk:false,
@@ -362,6 +364,13 @@ function setLang(l){ S.lang = l; store.set("kaamo.lang", l); document.documentEl
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
 const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${LOGO}${APP_NAME}</div>`}${right || langSeg()}</div>`;
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
+const pSteps = () => {
+  const cfs = customFor(S.cat);
+  const list = ["name", "work"];
+  if (fstate("village") !== "off" || fstate("district") !== "off" || fstate("areas") !== "off" || fstate("gps") !== "off") list.push("place");
+  if (fstate("rate") !== "off" || cfs.length) list.push("more");
+  return list;
+};
 const steps = (n, total) => `<div class="steps">${Array.from({length:total}, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
 const legalLinks = () => ["terms:"+t("terms"), "privacy:"+t("privacy"), "rules:"+(S.lang==="hi"?"नियम":"Rules"), "grievance:"+(S.lang==="hi"?"शिकायत":"Grievance")].map(x => { const [k,l] = x.split(":"); return `<a href="${k}.html?lang=${S.lang}" target="_blank" rel="noopener">${esc(l)}</a>`; }).join(" · ");
 const catName = c => S.lang === "hi" ? (c.label_hi || c.label_en) : c.label_en;
@@ -494,29 +503,37 @@ const views = {
       else inner = `<input id="${id}" data-cf="${cf.id}" value="${esc(v)}" ${cf.type==="number"?'inputmode="decimal"':""} maxlength="200" autocomplete="off">`;
       return `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(lab)}</label>${inner}${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
     };
-    return `<div class="screen">${topbar(true)}${steps(1,3)}<div class="stack">
-      ${S.invite ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b></div>` : ""}
-      ${field("name", t("yourName"), S.name)}
-      ${locationBlock()}
-      <div class="field"><label>${esc(t("category"))}</label><div class="pills" style="flex-wrap:wrap;overflow:visible">${cats().map(x => `<button class="pill ${x.code===S.cat?"on":""}" data-cat="${x.code}">${esc(catName(x))}</button>`).join("")}</div></div>
+    const list = pSteps(); if (S.pstep >= list.length) S.pstep = list.length - 1;
+    const key = list[S.pstep], last = S.pstep === list.length - 1;
+    const titles = { name:["pName","pNameSub"], work:["pWork","pWorkSub"], place:["pPlace","pPlaceSub"], more:["pMore","pMoreSub"] }[key];
+    const body = {
+      name: () => field("name", t("yourName"), S.name),
+      work: () => `<div class="field"><div class="pills" style="flex-wrap:wrap;overflow:visible">${cats().map(x => `<button class="pill ${x.code===S.cat?"on":""}" data-cat="${x.code}">${esc(catName(x))}</button>`).join("")}</div></div>
       ${(c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
       ${c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
         <label class="check"><input type="radio" name="cev" value="on_site" ${S.cev==="on_site"?"checked":""}><span>${esc(t("cevOn"))}</span></label>
-        <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}
+        <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`,
+      place: () => `${locationBlock()}
       ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}${fstate("areas")==="required" ? " *" : ""}</label>
         <div class="row"><input id="areaIn" placeholder="${esc(t("areaPh"))}" style="flex:1;border:1px solid var(--border);border-radius:14px;padding:14px;font:inherit;font-size:16px"><button class="btn sm" data-act="addArea">${esc(t("addArea"))}</button></div>
         ${S.err.areas ? `<div class="errtxt">${esc(S.err.areas)}</div>` : ""}
         <div class="tags" style="margin-top:10px">${S.areas.map((a,i) => `<span class="tag">${esc(a)}<button data-rm="${i}" aria-label="remove">×</button></span>`).join("")}</div></div>` : ""}
-      ${fstate("rate") !== "off" ? field("rate", flabel("rate","rate") + (fstate("rate")==="required" ? " *" : ""), S.rate, {ph:t("ratePh")}) : ""}
-      ${cfs.map(cfHtml).join("")}
-      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}${fstate("gps")==="required" ? " *" : ""}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}
-      <button class="btn" data-act="partnerNext">${esc(t("continue"))}</button></div></div>`;
+      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}${fstate("gps")==="required" ? " *" : ""}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}`,
+      more: () => `${fstate("rate") !== "off" ? field("rate", flabel("rate","rate") + (fstate("rate")==="required" ? " *" : ""), S.rate, {ph:t("ratePh")}) : ""}
+      ${cfs.map(cfHtml).join("")}`,
+    }[key]();
+    return `<div class="screen">${topbar(true)}${steps(S.pstep + 1, list.length + 2)}<div class="stack">
+      <div><p class="xs muted">${esc(t("stepOf").replace("{a}", S.pstep + 1).replace("{b}", list.length + 2))}</p><h2>${esc(t(titles[0]))}</h2><p class="muted small">${esc(t(titles[1]))}</p></div>
+      ${S.invite && S.pstep === 0 ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b></div>` : ""}
+      ${body}
+      <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button>
+      ${S.pstep > 0 ? `<button class="link mut" data-act="partnerBack">${esc(t("back"))}</button>` : ""}</div></div>`;
   },
 
   declaration(){
     const c = catBy(S.cat);
     const lines = declFor(S.cat, S.lang);
-    return `<div class="screen">${topbar(true)}${steps(2,3)}<div class="stack"><h2>${esc(t("declTitle"))}</h2>
+    return `<div class="screen">${topbar(true)}${steps(pSteps().length + 1, pSteps().length + 2)}<div class="stack"><h2>${esc(t("declTitle"))}</h2>
       <div class="field"><label>${esc(t("noticeLang"))}</label><div class="seg"><button data-nl="en" class="${S.noticeLang==="en"?"on":""}">English</button><button data-nl="hi" class="${S.noticeLang==="hi"?"on":""}">हिन्दी</button></div></div>
       ${c.vehicle ? `<h3>${esc(t("docs"))}</h3>${field("rc", flabel("rc","rc"), S.rc)}${field("insurance", flabel("insurance","insurance"), S.insurance, {ph:"DD/MM/YYYY", mode:"numeric", max:10})}${c.fitness ? field("fitnessDate", flabel("fitness","fitness"), S.fitnessDate, {ph:"DD/MM/YYYY", mode:"numeric", max:10}) : ""}` : ""}
       <div class="card gap8">${declFor(S.cat, S.noticeLang).map(l => `<p class="small">• ${esc(l)}</p>`).join("")}</div>
@@ -538,7 +555,7 @@ const views = {
   },
 
   consent(){
-    return `<div class="screen">${topbar(true)}${steps(3,3)}<div class="stack"><h2>${esc(t("phoneTitle"))}</h2><p class="muted">${esc(t("phoneLead"))}</p>
+    return `<div class="screen">${topbar(true)}${steps(pSteps().length + 2, pSteps().length + 2)}<div class="stack"><h2>${esc(t("phoneTitle"))}</h2><p class="muted">${esc(t("phoneLead"))}</p>
       <div class="card"><div class="spread"><span>${esc(t("phoneToggle"))}</span><label class="switch"><input type="checkbox" id="phonePub" ${S.phonePublic ? "checked" : ""}><i></i></label></div></div>
       <div class="notice small">${esc(DECL[S.noticeLang].phone)}</div>
       <button class="btn" data-act="partnerFinish">${esc(t("phoneConsent"))}</button></div></div>`;
@@ -648,6 +665,7 @@ async function enterDirectory(){
 
 const actions = {
   back(){
+    if (S.screen === "partner" && S.pstep > 0) { syncPartner(); S.pstep--; S.err = {}; return render(); }
     if (BR && (S.screen === "partner" || S.screen === "policy")) return bridge("close");
     const prev = { policy:"role", auth:"role", customer:"auth", partner:"auth", declaration:"partner", consent:"declaration", account:"directory" }[S.screen];
     if (S.screen === "auth" && S.otpStage) { S.otpStage = false; return render(); }
@@ -732,22 +750,29 @@ const actions = {
   vChange(){ S.vcode = null; S.village = ""; S.vq = ""; render(); },
   vFree(){ S.vfree = true; S.vcode = null; S.village = ""; render(); },
   vList(){ S.vfree = false; S.village = ""; render(); },
+  partnerBack(){ syncPartner(); if (S.pstep > 0) { S.pstep--; S.err = {}; render(); } },
   partnerNext(){
     syncPartner(); S.err = {};
-    if (!S.name.trim()) S.err.name = t("required");
-    if (fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
-    if (fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
-    if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
-    if (fstate("rate") === "required" && !S.rate.trim()) S.err.rate = t("required");
-    if (fstate("gps") === "required" && S.lat == null) S.err.gps = t("gpsFail");
-    customFor(S.cat).forEach(cf => {
-      const v = (S.extra[cf.id] ?? "").toString().trim();
-      if (cf.required && !v) S.err["cf_" + cf.id] = t("required");
-      else if (v && cf.type === "number" && !/^-?\d{1,12}(\.\d{1,4})?$/.test(v)) S.err["cf_" + cf.id] = t("required");
-      else if (v && cf.type === "text" && flagged(v)) S.err["cf_" + cf.id] = t("flagged");
-    });
-    if (flagged([...S.subs, ...S.areas, S.rate, S.village].join(" "))) S.err.areas = t("flagged");
+    const list = pSteps(), key = list[S.pstep], last = S.pstep >= list.length - 1;
+    if (key === "name" && !S.name.trim()) S.err.name = t("required");
+    if (key === "place") {
+      if (fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
+      if (fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
+      if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
+      if (fstate("gps") === "required" && S.lat == null) S.err.gps = t("gpsFail");
+    }
+    if (key === "more") {
+      if (fstate("rate") === "required" && !S.rate.trim()) S.err.rate = t("required");
+      customFor(S.cat).forEach(cf => {
+        const v = (S.extra[cf.id] ?? "").toString().trim();
+        if (cf.required && !v) S.err["cf_" + cf.id] = t("required");
+        else if (v && cf.type === "number" && !/^-?\d{1,12}(\.\d{1,4})?$/.test(v)) S.err["cf_" + cf.id] = t("required");
+        else if (v && cf.type === "text" && flagged(v)) S.err["cf_" + cf.id] = t("flagged");
+      });
+    }
+    if (flagged([...S.subs, ...S.areas, S.rate, S.village].join(" "))) S.err[key === "place" ? "areas" : key === "more" ? "rate" : "name"] = t("flagged");
     if (Object.keys(S.err).length) return render();
+    if (!last) { S.pstep++; return render(); }
     go("declaration");
   },
   declNext(){
@@ -771,6 +796,7 @@ const actions = {
       return toast(/invite_invalid/.test(m) ? t("inviteInvalid") : /invite_mobile/.test(m) ? t("inviteMobile") : /invite_required/.test(m) ? t("inviteRequired") : /prohibited/.test(m) ? t("flagged") : t("fail"));
     }
     if (S.phonePublic) { S.lastChange = new Date().toISOString(); await repo.consent("PublicDirectoryPhone", "Granted", VER); }
+    S.pstep = 0;
     if (BR) return bridge("done", S.phonePublic);
     enterDirectory();
   },
@@ -855,6 +881,7 @@ document.addEventListener("input", e => {
 
 // Hardware back button in the app: returns true when the page handled it, false to let the app leave.
 window.kaamoBack = () => {
+  if (BR && S.screen === "partner" && S.pstep > 0) { actions.back(); return true; }
   if (!BR || ["partner","policy","splash"].includes(S.screen)) return false;
   actions.back(); return true;
 };
