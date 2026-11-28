@@ -508,7 +508,7 @@ const views = {
     const titles = { name:["pName","pNameSub"], work:["pWork","pWorkSub"], place:["pPlace","pPlaceSub"], more:["pMore","pMoreSub"] }[key];
     const body = {
       name: () => field("name", t("yourName"), S.name),
-      work: () => `<div class="field"><div class="pills" style="flex-wrap:wrap;overflow:visible">${cats().map(x => `<button class="pill ${x.code===S.cat?"on":""}" data-cat="${x.code}">${esc(catName(x))}</button>`).join("")}</div></div>
+      work: () => `<div class="field"><div class="catgrid">${cats().map(x => `<button class="catcard ${x.code===S.cat?"on":""}" data-cat="${x.code}" aria-pressed="${x.code===S.cat}">${KaamoIcon(x.code, 56)}<b>${esc(catName(x))}</b></button>`).join("")}</div></div>
       ${(c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
       ${c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
         <label class="check"><input type="radio" name="cev" value="on_site" ${S.cev==="on_site"?"checked":""}><span>${esc(t("cevOn"))}</span></label>
