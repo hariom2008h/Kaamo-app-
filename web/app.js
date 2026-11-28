@@ -275,13 +275,17 @@ const repo = {
     return r.ok && Array.isArray(r.json) ? r.json : null;
   },
   async geoFeedback(lat, lng, village, source){ if (!DEMO) api.rpc("geo_feedback", { p_lat:lat, p_lng:lng, p_village:village, p_source:source }); },
+  // OpenStreetMap blocks server-side requests from cloud hosts (403), so the lookup runs from the user's own device,
+  // as their usage policy allows for occasional user-triggered requests. Position is rounded to ~110 m first.
   async geoReverse(lat, lng){
-    if (DEMO || !api.signedIn) return null;
-    const call = tok => fetch(CFG.url + "/functions/v1/reverse-geocode", { method:"POST", headers:{ "apikey":CFG.anonKey, "Authorization":"Bearer " + tok, "Content-Type":"application/json" }, body:JSON.stringify({ lat, lng }) });
+    if (DEMO) return null;
+    const rl = Number(lat).toFixed(3), rn = Number(lng).toFixed(3);
     try {
-      let r = await call(api.session.access_token);
-      if (r.status === 401 && await api.refresh()) r = await call(api.session.access_token);
-      return r.ok ? await r.json() : null;
+      const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=en&lat=" + rl + "&lon=" + rn, { headers: { "Accept": "application/json" } });
+      if (!r.ok) return null;
+      const a = (await r.json()).address || {};
+      return { state: a.state || null, district: a.state_district || null, county: a.county || null,
+        village: a.village || a.hamlet || null, town: a.town || a.city || null, suburb: a.suburb || a.neighbourhood || null };
     } catch(e){ return null; }
   },
   async savePartner(){
