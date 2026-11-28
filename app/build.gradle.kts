@@ -23,16 +23,34 @@ android {
         applicationId = "com.kaamo.app" // TODO change before publishing if you want a different id
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        // CI passes the run number so every build has a higher versionCode than the last one
+        // (Android only installs an update over an installed app if versionCode is higher).
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1)
+        versionName = "0.1.${System.getenv("GITHUB_RUN_NUMBER") ?: "0"}"
 
         buildConfigField("String", "SUPABASE_URL", "\"${supabaseValue("SUPABASE_URL")}\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"${supabaseValue("SUPABASE_ANON_KEY")}\"")
     }
 
+    // One permanent signing key for every release. Without it each build is signed with a fresh debug key
+    // and Android refuses to install the new APK over the old one. The key comes from CI secrets (or
+    // from KAAMO_KEYSTORE_FILE etc. in your environment); it is never stored in the repository.
+    val keystorePath = System.getenv("KAAMO_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystorePath != null && file(keystorePath).exists()) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("KAAMO_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KAAMO_KEY_ALIAS") ?: "kaamo"
+                keyPassword = System.getenv("KAAMO_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {

@@ -21,17 +21,33 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      # Demo mode build: no Supabase keys needed. To build against a real backend, add repository
-      # secrets SUPABASE_URL and SUPABASE_ANON_KEY and uncomment the next step.
-      # - name: Write local.properties
-      #   run: |
-      #     echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" >> local.properties
-      #     echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> local.properties
+      # Real-backend build: the Supabase URL and the public (anon / publishable) key are repository secrets.
+      # Leave them unset to get a demo-mode build with sample data.
+      - name: Write local.properties
+        run: |
+          echo "SUPABASE_URL=${{ secrets.SUPABASE_URL }}" >> local.properties
+          echo "SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}" >> local.properties
 
-      - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Restore release keystore
+        if: ${{ github.event_name != 'pull_request' }}
+        env:
+          KS_B64: ${{ secrets.KAAMO_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/kaamo-release.jks"
+            echo "KAAMO_KEYSTORE_FILE=$RUNNER_TEMP/kaamo-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "No release keystore secret; the APK will be signed with the throwaway debug key."
+          fi
+
+      - name: Build release APK
+        env:
+          KAAMO_KEYSTORE_PASSWORD: ${{ secrets.KAAMO_KEYSTORE_PASSWORD }}
+          KAAMO_KEY_ALIAS: kaamo
+          KAAMO_KEY_PASSWORD: ${{ secrets.KAAMO_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease --stacktrace
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kaamo-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: kaamo-release-apk
+          path: app/build/outputs/apk/release/*.apk
