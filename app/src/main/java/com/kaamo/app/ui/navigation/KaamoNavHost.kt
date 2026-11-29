@@ -22,6 +22,7 @@ import androidx.navigation.compose.rememberNavController
 import com.kaamo.app.AppConfig
 import com.kaamo.app.data.Backend
 import com.kaamo.app.location.DeviceLocation
+import com.kaamo.app.location.placeLabel
 import com.kaamo.app.legal.LegalConfig
 import com.kaamo.app.model.ConsentAction
 import com.kaamo.app.model.ConsentEvent
@@ -83,6 +84,11 @@ fun KaamoNavHost(inviteCode: String? = null) {
     var partners by remember { mutableStateOf(emptyList<Partner>()) }
     var reloadKey by remember { mutableStateOf(0) }
     var userLocation by remember { mutableStateOf<DeviceLocation?>(null) }
+    var locationLabel by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(userLocation) {
+        locationLabel = null
+        userLocation?.let { locationLabel = placeLabel(it) }
+    }
     LaunchedEffect(reloadKey, userLocation) { partners = services.partners.listPartners(userLocation) }
 
     fun record(type: ConsentType, action: ConsentAction, version: String) {
@@ -319,6 +325,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
             DirectoryScreen(
                 partners = partners,
                 hasLocation = userLocation != null,
+                locationLabel = locationLabel,
                 onLocation = { userLocation = it },
                 contacts = services.contacts,
                 onOpenAccount = { nav.navigateSingleTop(Routes.ACCOUNT) },

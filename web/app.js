@@ -59,7 +59,7 @@ const T = {
     insurance:"Insurance valid until (DD/MM/YYYY)", fitness:"Fitness certificate valid until (DD/MM/YYYY)", dateBad:"Enter a future date as DD/MM/YYYY.",
     noticeLang:"Notice language", phoneTitle:"Show my phone number?", phoneLead:"Customers can call you only if you allow it. You can change this any time.",
     phoneToggle:"Show my number to Kaamo customers", phoneConsent:"Done — open directory",
-    search:"Search plumber, JCB, borewell…", all:"All", live:"Use my live location", liveOn:"Showing nearest first", liveFail:"Location not available. Allow location access in your browser.",
+    search:"Search plumber, JCB, borewell…", all:"All", live:"Use my live location", liveOn:"Showing nearest first", liveNear:"Showing results near", liveNoName:"your current GPS position", liveStop:"Stop", liveFinding:"Finding your location…", liveHint:"Distances are approximate, in a straight line.", liveFail:"Location not available. Allow location access in your browser.",
     away:"km away", verifiedAcc:"Phone verified account", selfDecl:"Self-declared by provider", call:"Call", report:"Report",
     noResults:"No one found. Try another category or clear search.", loading:"Loading…",
     precallTitle:"Before you call", precall:"You are speaking directly with the service provider. Kaamo does not verify the person, machine, licence, insurance or skill. Please check these yourself and agree the price before any work begins.",
@@ -102,7 +102,7 @@ const T = {
     insurance:"बीमा कब तक वैध (DD/MM/YYYY)", fitness:"फिटनेस सर्टिफिकेट कब तक वैध (DD/MM/YYYY)", dateBad:"भविष्य की तारीख DD/MM/YYYY में डालें।",
     noticeLang:"सूचना की भाषा", phoneTitle:"फ़ोन नंबर दिखाएँ?", phoneLead:"ग्राहक आपको तभी कॉल कर पाएँगे जब आप अनुमति देंगे। इसे कभी भी बदल सकते हैं।",
     phoneToggle:"मेरा नंबर Kaamo के ग्राहकों को दिखाएँ", phoneConsent:"हो गया — डायरेक्टरी खोलें",
-    search:"प्लंबर, JCB, बोरवेल खोजें…", all:"सभी", live:"मेरी लाइव लोकेशन लें", liveOn:"सबसे पास वाले पहले", liveFail:"लोकेशन नहीं मिली। ब्राउज़र में लोकेशन की अनुमति दें।",
+    search:"प्लंबर, JCB, बोरवेल खोजें…", all:"सभी", live:"मेरी लाइव लोकेशन लें", liveOn:"सबसे पास वाले पहले", liveNear:"इस जगह के पास के नतीजे दिख रहे हैं", liveNoName:"आपकी मौजूदा GPS लोकेशन", liveStop:"बंद करें", liveFinding:"आपकी लोकेशन ढूँढ रहे हैं…", liveHint:"दूरी अनुमानित है, सीधी रेखा में।", liveFail:"लोकेशन नहीं मिली। ब्राउज़र में लोकेशन की अनुमति दें।",
     away:"किमी दूर", verifiedAcc:"फ़ोन सत्यापित अकाउंट", selfDecl:"सेवा देने वाले की स्वयं-घोषणा", call:"कॉल करें", report:"रिपोर्ट",
     noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…",
     precallTitle:"कॉल से पहले", precall:"आप सीधे सेवा देने वाले से बात कर रहे हैं। Kaamo किसी व्यक्ति, मशीन, लाइसेंस, बीमा या हुनर की जाँच नहीं करता। काम शुरू करने से पहले इन्हें खुद जाँच लें और दाम पहले तय कर लें।",
@@ -166,7 +166,7 @@ const S = {
   extra:{}, invite:null, policy:null, afterPolicy:null, policyOk:false,
   rc:"", insurance:"", fitnessDate:"", declOk:false, noticeLang:"hi", phonePublic:false, lastChange:null,
   // directory
-  partners:[], loading:false, q:"", filter:"all", userLoc:null, locMsg:"", reloadKey:0,
+  partners:[], loading:false, q:"", filter:"all", userLoc:null, locMsg:"", locLabel:"", reloadKey:0,
 };
 const t = k => T[S.lang][k] ?? k;
 const $ = sel => document.querySelector(sel);
@@ -583,7 +583,8 @@ const views = {
       <div class="stack"><h1>${esc(t("ask"))}</h1>
       <div class="field"><input id="q" type="search" value="${esc(S.q)}" placeholder="${esc(t("search"))}" aria-label="search"></div>
       <div class="pills"><button class="pill ${f==="all"?"on":""}" data-filter="all">${esc(t("all"))}</button>${cats().map(c => `<button class="pill ${f===c.code?"on":""}" data-filter="${c.code}">${esc(catName(c))}</button>`).join("")}</div>
-      <div class="row wrap"><button class="btn ghost sm" data-act="live">📍 ${esc(t("live"))}</button>${S.locMsg ? `<span class="xs muted">${esc(S.locMsg)}</span>` : ""}</div>
+      ${S.userLoc ? `<div class="card" style="padding:12px 14px;border-color:#0D9488;background:#F0FDFA"><div class="spread" style="align-items:flex-start;gap:10px"><div><div class="xs muted">📍 ${esc(t("liveNear"))}</div><b>${esc(S.locLabel || t("liveNoName"))}</b><div class="xs muted" style="margin-top:2px">${esc(t("liveOn"))} · ${esc(t("liveHint"))}</div></div><div class="stack" style="gap:4px;align-items:flex-end"><button class="link" data-act="live">${esc(t("live").replace(/^.*$/, S.lang === "hi" ? "फिर से लें" : "Refresh"))}</button><button class="link mut" data-act="liveStop">${esc(t("liveStop"))}</button></div></div></div>`
+        : `<div class="row wrap"><button class="btn ghost sm" data-act="live">📍 ${esc(t("live"))}</button>${S.locMsg ? `<span class="xs muted">${esc(S.locMsg)}</span>` : ""}</div>`}
       <div class="notice xs">${esc(t("directoryOnly"))}</div>
       <div class="list">${S.loading ? `<p class="empty">${esc(t("loading"))}</p>` : cards || `<p class="empty">${esc(t("noResults"))}</p>`}</div></div></div>`;
   },
@@ -808,10 +809,17 @@ const actions = {
   },
   async live(){
     try {
-      const p = await getPosition(); S.userLoc = { lat:p.lat, lng:p.lng }; S.locMsg = t("liveOn");
+      S.locMsg = t("liveFinding"); render();
+      const p = await getPosition(); S.userLoc = { lat:p.lat, lng:p.lng }; S.locMsg = t("liveOn"); S.locLabel = "";
+      repo.geoReverse(p.lat, p.lng).then(a => {
+        if (!a) return;
+        const label = [a.village || a.suburb || a.town, a.county && a.county !== a.town ? a.county : null, a.district, a.state].filter((x, i, arr) => x && arr.indexOf(x) === i).slice(0, 3).join(", ");
+        if (label && S.userLoc) { S.locLabel = label; if (S.screen === "directory") render(); }
+      });
       await loadPartners();
     } catch(e){ S.locMsg = t("liveFail"); render(); }
   },
+  liveStop(){ S.userLoc = null; S.locLabel = ""; S.locMsg = ""; loadPartners(); },
   account(){ go("account"); },
   async editListing(){
     const r = await repo.myPartner();

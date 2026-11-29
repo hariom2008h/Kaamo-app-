@@ -82,6 +82,7 @@ import kotlinx.coroutines.launch
 fun DirectoryScreen(
     partners: List<Partner>,
     hasLocation: Boolean,
+    locationLabel: String? = null,
     onLocation: (DeviceLocation?) -> Unit,
     contacts: ContactRepository,
     onOpenAccount: () -> Unit,
@@ -158,6 +159,27 @@ fun DirectoryScreen(
                 )
                 TextButton(onClick = requestLocation) {
                     Text(if (hasLocation) "Update my location" else "Use my live location")
+                }
+            }
+            if (hasLocation) {
+                Column(
+                    Modifier
+                        .padding(horizontal = 24.dp)
+                        .fillMaxWidth()
+                        .border(1.dp, KaamoColors.Teal, RoundedCornerShape(14.dp))
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                ) {
+                    Text("Showing results near", style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+                    Text(
+                        locationLabel ?: "your current GPS position",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = KaamoColors.Ink,
+                    )
+                    Text(
+                        "Nearest first. Distances are approximate, in a straight line.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = KaamoColors.Muted,
+                    )
                 }
             }
             if (!hasLocation) {
