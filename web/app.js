@@ -69,7 +69,7 @@ const T = {
     reportTitle:"Report this listing", r_stolen_or_illegal:"Stolen or illegal vehicle", r_fake:"Fake or fraudulent listing", r_unsafe_use:"Unsafe or prohibited use", r_wrong_info:"Wrong information", r_other:"Something else",
     details:"Details (optional)", submit:"Submit", reported:"Thank you. We will review this report.",
     account:"Account", yourPhone:"Show my number to customers", lastChange:"Last changed: ", removeListing:"Remove my listing", removeAsk:"Remove your listing? You can register again later.", removed:"Your listing has been removed.",
-    signOut:"Sign out", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
+    signOut:"Sign out", haveAccount:"Already registered? Sign in", noAccount:"No account found for this login. Please choose how you want to use Kaamo.", deleteAcc:"Delete my account", deleteAsk:"Delete your account permanently? Your profile, listing and history will be erased and this cannot be undone.", deleted:"Your account has been deleted.", deleteFail:"Could not delete the account. Please try again.", deleteNote:"Erases your profile, listing and history from Kaamo.", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
     directory:"Directory", myListing:"Your listing", saved:"Saved.", fail:"Something went wrong. Try again.",
     policyTitle:"Our terms have changed", policyAnnual:"Yearly reminder: please review our Terms of Use, Privacy Notice and Listing & Safety Rules.", policyNew:"We have updated our Terms of Use, Privacy Notice or Rules. Please review the changes.", policyWhat:"What changed", policyAgree:"I have read and agree to the updated Terms of Use, Privacy Notice and Listing & Safety Rules.", policyAccept:"Accept and continue",
     inviteBanner:"You have been invited to list on Kaamo", inviteInvalid:"This invite link is not valid or has expired.", inviteMobile:"This invite is for a different mobile number.", inviteRequired:"Listing is by invitation only right now.", yes:"Yes", no:"No", pickOne:"Select…",
@@ -113,7 +113,7 @@ const T = {
     reportTitle:"इस लिस्टिंग की रिपोर्ट करें", r_stolen_or_illegal:"चोरी या अवैध वाहन", r_fake:"नकली या धोखाधड़ी वाली लिस्टिंग", r_unsafe_use:"असुरक्षित या प्रतिबंधित उपयोग", r_wrong_info:"गलत जानकारी", r_other:"कुछ और",
     details:"विवरण (वैकल्पिक)", submit:"भेजें", reported:"धन्यवाद। हम इस रिपोर्ट की जाँच करेंगे।",
     account:"अकाउंट", yourPhone:"ग्राहकों को मेरा नंबर दिखाएँ", lastChange:"आख़िरी बदलाव: ", removeListing:"मेरी लिस्टिंग हटाएँ", removeAsk:"अपनी लिस्टिंग हटाएँ? आप बाद में फिर रजिस्टर कर सकते हैं।", removed:"आपकी लिस्टिंग हटा दी गई है।",
-    signOut:"साइन आउट", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
+    signOut:"साइन आउट", haveAccount:"पहले से रजिस्टर्ड हैं? साइन इन करें", noAccount:"इस लॉगिन से कोई अकाउंट नहीं मिला। कृपया चुनें कि आप Kaamo कैसे इस्तेमाल करेंगे।", deleteAcc:"मेरा अकाउंट डिलीट करें", deleteAsk:"अपना अकाउंट हमेशा के लिए डिलीट करें? आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास मिट जाएँगे और यह वापस नहीं हो सकेगा।", deleted:"आपका अकाउंट डिलीट हो गया है।", deleteFail:"अकाउंट डिलीट नहीं हो सका। कृपया दोबारा कोशिश करें।", deleteNote:"आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास Kaamo से मिटा देता है।", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
     directory:"डायरेक्टरी", myListing:"आपकी लिस्टिंग", saved:"सेव हो गया।", fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",
     policyTitle:"हमारी शर्तें बदली हैं", policyAnnual:"सालाना याद-दिहानी: कृपया हमारी उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम एक बार देख लें।", policyNew:"हमने उपयोग की शर्तें, गोपनीयता सूचना या नियम अपडेट किए हैं। कृपया बदलाव देखें।", policyWhat:"क्या बदला", policyAgree:"मैंने अपडेट की गई उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम पढ़ लिए हैं और सहमत हूँ।", policyAccept:"स्वीकार करें और आगे बढ़ें",
     inviteBanner:"आपको Kaamo पर लिस्ट होने का न्योता मिला है", inviteInvalid:"यह इनवाइट लिंक सही नहीं है या समाप्त हो गया है।", inviteMobile:"यह इनवाइट किसी दूसरे मोबाइल नंबर के लिए है।", inviteRequired:"अभी लिस्टिंग केवल इनवाइट से होती है।", yes:"हाँ", no:"नहीं", pickOne:"चुनें…",
@@ -345,6 +345,8 @@ const repo = {
     return r.ok && r.json ? r.json : { status:"invalid" };
   },
   async setPhone(v){ if (DEMO) return true; return (await api.rpc("set_phone_visibility", { p_visible:v })).ok; },
+  async account(){ if (DEMO) return null; const r = await api.rpc("my_account", {}); return r.ok && r.json ? r.json : null; },
+  async deleteAccount(){ if (DEMO) return true; const r = await api.rpc("delete_my_account", {}); return r.ok; },
   async myPartner(){ if (DEMO) return null; const r = await api.rpc("get_my_partner", {}); return r.ok ? { data: r.json } : null; },
   async remove(){ if (DEMO) return true; return (await api.rpc("remove_listing", {})).ok; },
   async report(id, reason, details){
@@ -511,6 +513,7 @@ const views = {
         <button class="card" data-role="customer"><h3>${esc(t("roleCustomer"))}</h3><p class="muted small">${esc(t("roleCustomerSub"))}</p></button>
         <button class="card" data-role="partner"><h3>${esc(t("rolePartner"))}</h3><p class="muted small">${esc(t("rolePartnerSub"))}</p></button>
       </div>
+      <button class="link" data-act="signInExisting">${esc(t("haveAccount"))}</button>
       <div class="notice">${esc(t("directoryOnly"))}</div></div></div>`;
   },
 
@@ -664,7 +667,8 @@ const views = {
       <button class="btn danger" data-act="remove">${esc(t("removeListing"))}</button>` : ""}
       <div class="card gap8"><h3>${esc(t("help"))}</h3><p class="small">${esc(t("directoryOnly"))}</p>
         <p class="small"><b>${esc(t("grievance"))}:</b> <a href="mailto:${GRIEVANCE_EMAIL}">${GRIEVANCE_EMAIL}</a></p><p class="xs muted">${esc(t("grievanceSla"))}</p><p class="xs">${legalLinks()}</p></div>
-      <button class="btn ghost" data-act="signOut">${esc(t("signOut"))}</button></div></div>`;
+      <button class="btn ghost" data-act="signOut">${esc(t("signOut"))}</button>
+      <button class="btn danger" data-act="deleteAccount">${esc(t("deleteAcc"))}</button><p class="xs muted">${esc(t("deleteNote"))}</p></div></div>`;
   },
 };
 
@@ -765,9 +769,15 @@ const actions = {
     const ok = await repo.verifyOtp(S.mobile, code, S.authMode === "email" && S.role !== "partner" ? S.email : null);
     S.otpBusy = false;
     if (!ok) { S.err.otp = t("otpBad"); return render(); }
-    store.set("kaamo.role", S.role);
     S.otpStage = false;
     await loadCfg();
+    const acc = S.invite ? null : await repo.account();
+    if (acc && (!S.role || acc.role === S.role || acc.role === "partner")) { // already registered: no form again
+      S.role = acc.role; store.set("kaamo.role", S.role);
+      return gate(() => enterDirectory());
+    }
+    if (!S.role) { toast(t("noAccount")); return go("role"); }
+    store.set("kaamo.role", S.role);
     gate(() => go(S.role === "partner" ? "partner" : "customer"));
   },
   async policyAccept(){
@@ -917,6 +927,13 @@ const actions = {
     repo.consent("PublicDirectoryPhone", "Withdrawn", VER);
     toast(t("removed")); go("directory"); loadPartners();
   },
+  signInExisting(){ S.role = null; S.otpStage = false; S.err = {}; go("auth"); },
+  async deleteAccount(){
+    if (!confirm(t("deleteAsk"))) return;
+    if (!(await repo.deleteAccount())) return toast(t("deleteFail"));
+    api.clear(); store.del("kaamo.role"); S.role = null; S.partners = []; S.name = ""; S.phonePublic = false;
+    toast(t("deleted")); go("role");
+  },
   signOut(){ api.clear(); store.del("kaamo.role"); S.role = null; S.partners = []; go("role"); },
 };
 
@@ -950,7 +967,11 @@ document.addEventListener("click", e => {
   if (el.dataset.close && (el.classList.contains("scrim") ? e.target === el : true)) { if (el.dataset.close) return closeSheet(); }
   if (el.dataset.lang) return setLang(el.dataset.lang);
   if (el.dataset.act) return actions[el.dataset.act] && actions[el.dataset.act](el);
-  if (el.dataset.role) { S.role = el.dataset.role; S.otpStage = false; return go("auth"); }
+  if (el.dataset.role) {
+    S.role = el.dataset.role; S.otpStage = false;
+    if (api.signedIn && !DEMO) { store.set("kaamo.role", S.role); return gate(() => go(S.role === "partner" ? "partner" : "customer")); }
+    return go("auth");
+  }
   if (el.dataset.pick) { syncPartner(); S.cat = el.dataset.pick; S.subs = el.dataset.psub ? [el.dataset.psub] : []; S.catSet = true; S.wq = ""; S.err = {}; return render(); }
   if (el.dataset.cat) { syncPartner(); S.cat = el.dataset.cat; S.subs = []; S.err = {}; return render(); }
   if (el.dataset.rm) { syncPartner(); S.areas.splice(+el.dataset.rm, 1); return render(); }
@@ -1019,7 +1040,15 @@ render();
   if (roleGiven && !S.invite) { S.role = qRole; store.set("kaamo.role", qRole); }
   const qCat = (QS.get("cat") || "").trim(); if (/^[a-z0-9_]{2,30}$/.test(qCat)) S.preCat = qCat;
   await new Promise(r => setTimeout(r, 1000));
-  if (api.signedIn && S.role && !DEMO) { await loadCfg(); gate(() => (S.invite || (roleGiven && S.role === "partner")) ? go("partner") : enterDirectory()); }
-  else go(S.invite || roleGiven ? "auth" : "role");
+  if (api.signedIn && !DEMO) {
+    const acc = await repo.account();
+    if (acc && !S.invite && (!S.role || acc.role === "partner" || acc.role === S.role)) { S.role = acc.role; store.set("kaamo.role", S.role); }
+    if (S.role) {
+      await loadCfg();
+      const needForm = S.invite || (roleGiven && S.role === "partner" && !(acc && acc.has_listing));
+      return gate(() => needForm ? go("partner") : enterDirectory());
+    }
+  }
+  go(S.invite || roleGiven ? "auth" : "role");
 })();
 })();

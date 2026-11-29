@@ -5,6 +5,7 @@ import com.kaamo.app.location.DeviceLocation
 import com.kaamo.app.location.distanceKm
 import com.kaamo.app.model.ConsentEvent
 import com.kaamo.app.model.CustomerRegistration
+import com.kaamo.app.model.UserRole
 import com.kaamo.app.model.Partner
 import com.kaamo.app.model.PartnerRegistration
 import com.kaamo.app.model.SampleCoordinates
@@ -71,6 +72,10 @@ interface AccountRepository {
     suspend fun savePartner(registration: PartnerRegistration): Boolean
     suspend fun setPhoneVisible(visible: Boolean): Boolean
     suspend fun removeListing(): Boolean
+    /** The role this login is already registered as, or null when it has no account yet. */
+    suspend fun existingRole(): UserRole? = null
+    /** Permanently erases the signed-in account. */
+    suspend fun deleteAccount(): Boolean
     suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean
 }
 
@@ -140,5 +145,6 @@ class FakeAccountRepository : AccountRepository {
     override suspend fun savePartner(registration: PartnerRegistration) = true
     override suspend fun setPhoneVisible(visible: Boolean) = true
     override suspend fun removeListing() = true
+    override suspend fun deleteAccount() = true
     override suspend fun report(partnerId: String, reason: ReportReason, details: String?) = true
 }

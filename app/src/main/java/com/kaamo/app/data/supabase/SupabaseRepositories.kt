@@ -171,6 +171,20 @@ class SupabaseAccountRepository(private val api: SupabaseApi) : AccountRepositor
 
     override suspend fun removeListing(): Boolean = api.rpc("remove_listing").ok
 
+    override suspend fun existingRole(): com.kaamo.app.model.UserRole? {
+        val r = api.rpc("my_account")
+        if (!r.ok) return null
+        return try {
+            when (JSONObject(r.body).optString("role")) {
+                "partner" -> com.kaamo.app.model.UserRole.Partner
+                "customer" -> com.kaamo.app.model.UserRole.Customer
+                else -> null
+            }
+        } catch (e: org.json.JSONException) { null }
+    }
+
+    override suspend fun deleteAccount(): Boolean = api.rpc("delete_my_account").ok
+
     override suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean =
         api.rpc(
             "report_listing",

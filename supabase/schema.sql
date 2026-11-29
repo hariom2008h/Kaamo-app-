@@ -861,3 +861,4 @@ grant execute on function public.get_invite(text) to anon, authenticated;
 -- Provider edit: migrations/007_edit_listing.sql (get_my_partner, keep_suspended trigger)
 
 -- Work groups and search keywords (up to 300 work types): migrations/008_work_groups_keywords.sql
+-- 009: account_deletions, my_account(), delete_my_account(), append-only exception while erasing: see supabase/migrations/009_account_delete.sql

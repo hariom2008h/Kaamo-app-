@@ -106,6 +106,11 @@ fun KaamoNavHost(inviteCode: String? = null) {
         ),
     )
 
+    fun signOutToStart() {
+        services.api?.clearSession()
+        nav.navigate(Routes.ROLE) { popUpTo(nav.graph.id) { inclusive = true } }
+    }
+
     fun goToDirectory() {
         reloadKey++
         nav.navigate(Routes.DIRECTORY) {
@@ -188,7 +193,15 @@ fun KaamoNavHost(inviteCode: String? = null) {
                         done(ok)
                         if (ok) {
                             if ('@' in mobile) { vm.email = mobile; vm.mobile = "" } else { vm.email = ""; vm.mobile = mobile }
+                            // Already registered: straight to the directory, no registration form again.
+                            val existing = if (inviteCode == null) services.account.existingRole() else null
+                            if (existing != null && (existing == UserRole.Partner || existing == vm.role)) {
+                                vm.role = existing
+                                services.api?.role = existing.name
+                            }
+                            val registered = existing != null && existing == vm.role
                             val next = when {
+                                registered -> Routes.DIRECTORY
                                 // Live backend: the registration form is the hosted web form, managed from the admin panel.
                                 vm.role == UserRole.Partner && !services.isDemo -> Routes.PARTNER_WEB
                                 vm.role == UserRole.Partner -> Routes.PARTNER_DETAILS
@@ -199,7 +212,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                                 // No server check available (demo): behave as before.
                                 status == null -> {
                                     record(ConsentType.TermsAndPrivacy, ConsentAction.Granted, LegalConfig.TERMS_VERSION)
-                                    nav.navigate(next)
+                                    if (registered) goToDirectory() else nav.navigate(next)
                                 }
                                 // Returning user: terms changed or a year passed, so ask again.
                                 status.needsAccept && status.acceptedVersion != null -> {
@@ -210,9 +223,9 @@ fun KaamoNavHost(inviteCode: String? = null) {
                                 // New user: they just ticked the box on the sign-in screen.
                                 status.needsAccept -> {
                                     record(ConsentType.TermsAndPrivacy, ConsentAction.Granted, status.currentVersion)
-                                    nav.navigate(next)
+                                    if (registered) goToDirectory() else nav.navigate(next)
                                 }
-                                else -> nav.navigate(next)
+                                else -> if (registered) goToDirectory() else nav.navigate(next)
                             }
                         }
                     }
@@ -352,6 +365,13 @@ fun KaamoNavHost(inviteCode: String? = null) {
                     }
                 },
                 onOpenDirectory = { nav.popBackStack() },
+                onSignOut = if (services.api != null) ({ signOutToStart() }) else null,
+                onDeleteAccount = if (services.api != null) ({
+                    scope.launch {
+                        if (services.account.deleteAccount()) { toast("Your account has been deleted."); signOutToStart() }
+                        else toast("Couldn't delete the account. Check your internet.")
+                    }
+                }) else null,
                 onEditListing = if (services.api != null) ({ editListing = true; nav.navigate(Routes.PARTNER_WEB) }) else null,
             )
         }

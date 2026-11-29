@@ -61,9 +61,12 @@ fun AccountScreen(
     onRemoveListing: () -> Unit,
     onOpenDirectory: () -> Unit,
     onEditListing: (() -> Unit)? = null,
+    onSignOut: (() -> Unit)? = null,
+    onDeleteAccount: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     var showFullNotice by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
 
@@ -165,6 +168,22 @@ fun AccountScreen(
                 Spacer(Modifier.height(16.dp))
                 OutlineButton(text = "Report a listing or raise a complaint", onClick = { mail("Complaint / report a listing") })
             }
+            Spacer(Modifier.height(28.dp))
+
+            // ---- Sign out / delete account ----
+            if (onSignOut != null) {
+                OutlineButton(text = "Sign out", onClick = onSignOut)
+                Spacer(Modifier.height(12.dp))
+            }
+            if (onDeleteAccount != null) {
+                OutlineButton(text = "Delete my account", onClick = { confirmDelete = true })
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Erases your profile, listing and history from Kaamo.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = KaamoColors.Muted,
+                )
+            }
             Spacer(Modifier.height(24.dp))
             Text(
                 "Terms ${LegalConfig.TERMS_VERSION} · Notice ${LegalConfig.NOTICE_VERSION}",
@@ -174,6 +193,28 @@ fun AccountScreen(
             Spacer(Modifier.height(24.dp))
         }
         KaamoBottomBar(selectedIndex = 1, onDirectory = onOpenDirectory, onAccount = {})
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            containerColor = KaamoColors.White,
+            title = { Text("Delete your account?", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Text(
+                    "Your profile, listing and history will be erased permanently. This cannot be undone.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onDeleteAccount?.invoke() }) {
+                    Text("Delete", color = KaamoColors.Error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = KaamoColors.Muted) }
+            },
+        )
     }
 
     if (confirmRemove) {
