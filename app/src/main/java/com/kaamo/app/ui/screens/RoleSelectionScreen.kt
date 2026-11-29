@@ -131,13 +131,13 @@ private fun RoleCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(iconShape)
-                    .background(if (selected) KaamoGradient else SolidColor(Color(0xFFF3F4F6)), iconShape),
+                    .background(if (selected) KaamoGradient else SolidColor(KaamoColors.Soft), iconShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (selected) KaamoColors.White else KaamoColors.Ink,
+                    tint = if (selected) KaamoColors.OnBrand else KaamoColors.Ink,
                     modifier = Modifier.size(22.dp),
                 )
             }

@@ -116,7 +116,7 @@ fun GradientButton(
         Text(
             text = text,
             style = MaterialTheme.typography.labelLarge,
-            color = if (enabled) KaamoColors.White else KaamoColors.Muted,
+            color = if (enabled) KaamoColors.OnBrand else KaamoColors.Muted,
         )
     }
 }
@@ -249,7 +249,7 @@ private fun KaamoCheckbox(checked: Boolean) {
         colors = CheckboxDefaults.colors(
             checkedColor = KaamoColors.Forest,
             uncheckedColor = Color(0xFF9CA3AF),
-            checkmarkColor = KaamoColors.White,
+            checkmarkColor = KaamoColors.OnBrand,
         ),
     )
 }
@@ -331,7 +331,7 @@ fun KaamoSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
         checked = checked,
         onCheckedChange = onCheckedChange,
         colors = SwitchDefaults.colors(
-            checkedThumbColor = KaamoColors.White,
+            checkedThumbColor = KaamoColors.OnBrand,
             checkedTrackColor = KaamoColors.Forest,
             checkedBorderColor = KaamoColors.Forest,
             uncheckedThumbColor = KaamoColors.White,
@@ -362,7 +362,7 @@ fun FilterPill(
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = if (selected) KaamoColors.White else KaamoColors.Ink,
+            color = if (selected) KaamoColors.OnBrand else KaamoColors.Ink,
         )
     }
 }

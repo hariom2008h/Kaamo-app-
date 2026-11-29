@@ -61,6 +61,8 @@ fun AccountScreen(
     onRemoveListing: () -> Unit,
     onOpenDirectory: () -> Unit,
     onEditListing: (() -> Unit)? = null,
+    darkMode: Boolean = false,
+    onDarkModeChange: ((Boolean) -> Unit)? = null,
     onSignOut: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
 ) {
@@ -83,7 +85,7 @@ fun AccountScreen(
                 .padding(horizontal = 24.dp),
         ) {
             Spacer(Modifier.height(16.dp))
-            Text("Account", style = MaterialTheme.typography.headlineLarge)
+            Text("Settings", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(24.dp))
 
             // ---- Privacy (partners) ----
@@ -121,8 +123,22 @@ fun AccountScreen(
                 Spacer(Modifier.height(28.dp))
             }
 
+            // ---- Appearance ----
+            if (onDarkModeChange != null) {
+                SectionLabel("Appearance")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    Text("Dark mode", style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink, modifier = Modifier.weight(1f))
+                    KaamoSwitch(checked = darkMode, onCheckedChange = onDarkModeChange)
+                }
+                Spacer(Modifier.height(28.dp))
+            }
+
             // ---- Language ----
-            SectionLabel("Notice language")
+            SectionLabel("Language (Hindi / English)")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

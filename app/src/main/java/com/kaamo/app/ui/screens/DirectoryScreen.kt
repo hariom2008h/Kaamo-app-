@@ -1,6 +1,33 @@
 package com.kaamo.app.ui.screens
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.style.TextOverflow
+import com.kaamo.app.location.PlaceHit
+import com.kaamo.app.location.hasLocationPermission
+import com.kaamo.app.location.searchPlaces
+import kotlinx.coroutines.delay
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,12 +124,18 @@ fun DirectoryScreen(
     var pending by remember { mutableStateOf<Partner?>(null) }
     var busy by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf<Partner?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    var placeSheet by remember { mutableStateOf(false) }
 
     val requestLocation = rememberLocationRequester { fix ->
         onLocation(fix)
         if (fix == null) {
             scope.launch { snackbar.showSnackbar("Couldn't get your location. Turn on location and allow permission.") }
         }
+    }
+    // Permission was asked on first launch; if it was granted, pick the position up straight away.
+    LaunchedEffect(Unit) {
+        if (!hasLocation && hasLocationPermission(context)) requestLocation()
     }
 
     val results = remember(partners, query, filter) {
@@ -111,92 +144,147 @@ fun DirectoryScreen(
             .sortedWith(compareBy<Partner>({ it.distanceKm ?: Int.MAX_VALUE }, { it.name })) // only ordering: distance, then name
     }
 
+    // The bottom bar slides away while the list is scrolled down and comes back as soon as it is scrolled up.
+    val listState = rememberLazyListState()
+    var barVisible by remember { mutableStateOf(true) }
+    val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0 } }
+    val nested = remember {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (available.y < -6f) barVisible = false else if (available.y > 6f) barVisible = true
+                return Offset.Zero
+            }
+        }
+    }
+
+    // The heading cycles through common work so people see what they can search.
+    val words = remember { listOf("plumber", "JCB", "borewell", "electrician", "mason", "tractor") }
+    var wordIndex by remember { mutableIntStateOf(0) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(2300)
+            wordIndex = (wordIndex + 1) % words.size
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(KaamoColors.White)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                KaamoLogo(size = 28.dp)
-                Spacer(Modifier.width(10.dp))
+                KaamoLogo(size = 26.dp)
+                Spacer(Modifier.width(8.dp))
                 Text(AppConfig.NAME, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.weight(1f))
+                Box {
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Filled.MoreVert, contentDescription = "Filters and settings", tint = KaamoColors.Ink)
+                    }
+                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        Text(
+                            "Filter by work",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = KaamoColors.Muted,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(if (filter == null) "✓  All" else "All") },
+                            onClick = { filter = null; menuOpen = false },
+                        )
+                        ServiceCategory.entries.forEach { type ->
+                            DropdownMenuItem(
+                                text = { Text((if (filter == type) "✓  " else "") + type.filterLabel) },
+                                onClick = { filter = type; menuOpen = false },
+                            )
+                        }
+                        HorizontalDivider()
+                        DropdownMenuItem(
+                            text = { Text("Settings") },
+                            leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
+                            onClick = { menuOpen = false; onOpenAccount() },
+                        )
+                    }
+                }
             }
-            Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
-                Text("What work do you need?", style = MaterialTheme.typography.headlineLarge)
-                Spacer(Modifier.height(4.dp))
-                Text("आपको क्या काम है?", style = MaterialTheme.typography.bodyLarge)
+            Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text("Find a ", style = MaterialTheme.typography.titleLarge)
+                AnimatedContent(
+                    targetState = words[wordIndex],
+                    transitionSpec = {
+                        (slideInVertically { h -> h / 2 } + fadeIn()) togetherWith (slideOutVertically { h -> -h / 2 } + fadeOut())
+                    },
+                    label = "work word",
+                ) { word ->
+                    Text(
+                        word,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = KaamoColors.Teal,
+                        modifier = Modifier.clickable { query = word },
+                    )
+                }
             }
+            Text(
+                "आपको क्या काम है?",
+                style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(start = 20.dp, bottom = 8.dp),
+            )
 
             KaamoTextField(
                 value = query,
                 onValueChange = { query = it },
-                modifier = Modifier.padding(horizontal = 24.dp),
-                placeholder = "Search plumber, JCB, borewell, workers, area...",
+                modifier = Modifier.padding(horizontal = 20.dp),
+                placeholder = "Search work, name or place",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             )
-            Spacer(Modifier.height(16.dp))
 
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 24.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                item { FilterPill("All", selected = filter == null, onClick = { filter = null }) }
-                items(ServiceCategory.entries) { type ->
-                    FilterPill(type.filterLabel, selected = filter == type, onClick = { filter = type })
-                }
-            }
-            Spacer(Modifier.height(12.dp))
+            // Where the results are near, always visible, tap to change.
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 4.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(role = Role.Button) { placeSheet = true }
+                    .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                Icon(Icons.Filled.LocationOn, contentDescription = null, tint = KaamoColors.Teal, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
                 Text(
-                    text = if (results.any { it.distanceKm != null }) "Sorted by distance from you" else "Listed alphabetically",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = KaamoColors.Muted,
+                    text = if (hasLocation) "Near ${locationLabel ?: "your current location"}" else "Location not set",
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                TextButton(onClick = requestLocation) {
-                    Text(if (hasLocation) "Update my location" else "Use my live location")
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = if (hasLocation) "Change place" else "Set place",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = KaamoColors.Forest,
+                )
+            }
+            if (filter != null) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                    FilterPill("${filter?.filterLabel}  ✕", selected = true, onClick = { filter = null })
                 }
             }
-            if (hasLocation) {
-                Column(
-                    Modifier
-                        .padding(horizontal = 24.dp)
-                        .fillMaxWidth()
-                        .border(1.dp, KaamoColors.Teal, RoundedCornerShape(14.dp))
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                ) {
-                    Text("Showing results near", style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.weight(1f).nestedScroll(nested),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                item {
                     Text(
-                        locationLabel ?: "your current GPS position",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = KaamoColors.Ink,
-                    )
-                    Text(
-                        "Nearest first. Distances are approximate, in a straight line.",
+                        text = (if (results.any { it.distanceKm != null }) "Nearest first" else "Listed alphabetically") +
+                            "  ·  " + LegalCopy.DIRECTORY_ONLY_SHORT,
                         style = MaterialTheme.typography.labelMedium,
                         color = KaamoColors.Muted,
                     )
                 }
-            }
-            if (!hasLocation) {
-                Text(
-                    text = "Your GPS position is used only to work out distance. It is not stored.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = KaamoColors.Muted,
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = 4.dp, bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
                 if (results.isEmpty()) {
                     item {
                         Text(
@@ -207,23 +295,37 @@ fun DirectoryScreen(
                     }
                 } else {
                     items(results, key = { it.id }) { partner ->
-                        PartnerCard(partner = partner, onCall = { pending = partner }, onReport = { reporting = partner })
+                        PartnerCard(
+                            partner = partner,
+                            onCall = { pending = partner },
+                            onReport = { reporting = partner },
+                            modifier = Modifier.animateItem(),
+                        )
                     }
                 }
             }
+        }
 
-            Text(
-                text = LegalCopy.DIRECTORY_ONLY_SHORT,
-                style = MaterialTheme.typography.labelMedium,
-                color = KaamoColors.Muted,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 10.dp),
-            )
+        AnimatedVisibility(
+            visible = barVisible || atTop,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            enter = slideInVertically { it },
+            exit = slideOutVertically { it },
+        ) {
             KaamoBottomBar(selectedIndex = 0, onDirectory = {}, onAccount = onOpenAccount)
         }
 
         SnackbarHost(
             hostState = snackbar,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp),
+        )
+    }
+
+    if (placeSheet) {
+        PlaceSheet(
+            onDismiss = { placeSheet = false },
+            onUseGps = { placeSheet = false; requestLocation() },
+            onPick = { picked -> placeSheet = false; onLocation(picked) },
         )
     }
 
@@ -271,10 +373,10 @@ fun DirectoryScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Unit) {
+private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(KaamoColors.White)
@@ -410,6 +512,66 @@ private fun ReportSheet(
             GradientButton(text = "Submit report", enabled = reason != null, onClick = { reason?.let(onSubmit) })
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text("Cancel", color = KaamoColors.Muted)
+            }
+        }
+    }
+}
+
+/** Change the place results are shown near: use the phone's location, or search a village / town by name. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (DeviceLocation) -> Unit) {
+    val scope = rememberCoroutineScope()
+    var text by remember { mutableStateOf("") }
+    var hits by remember { mutableStateOf<List<PlaceHit>>(emptyList()) }
+    var searching by remember { mutableStateOf(false) }
+    var searched by remember { mutableStateOf(false) }
+    fun search() {
+        if (text.trim().length < 2 || searching) return
+        scope.launch {
+            searching = true
+            hits = searchPlaces(text)
+            searching = false
+            searched = true
+        }
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = KaamoColors.White,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
+            Text("Change place", style = MaterialTheme.typography.titleLarge)
+            Spacer(Modifier.height(4.dp))
+            Text("Results are shown near this place.", style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(16.dp))
+            GradientButton(text = "Use my current location", onClick = onUseGps, height = 48.dp)
+            Spacer(Modifier.height(16.dp))
+            KaamoTextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = "Or type a village, town or area",
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search place") },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { search() }),
+            )
+            Spacer(Modifier.height(8.dp))
+            when {
+                searching -> Text("Searching…", style = MaterialTheme.typography.bodyMedium)
+                searched && hits.isEmpty() -> Text("No place found. Try another spelling.", style = MaterialTheme.typography.bodyMedium)
+                else -> hits.forEach { hit ->
+                    Text(
+                        text = hit.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = KaamoColors.Ink,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable(role = Role.Button) { onPick(hit.location) }
+                            .padding(vertical = 12.dp, horizontal = 4.dp),
+                    )
+                }
             }
         }
     }

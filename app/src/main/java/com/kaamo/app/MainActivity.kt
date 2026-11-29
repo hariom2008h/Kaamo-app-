@@ -16,6 +16,8 @@ import androidx.compose.ui.Modifier
 import com.kaamo.app.ui.navigation.KaamoNavHost
 import com.kaamo.app.ui.theme.KaamoColors
 import com.kaamo.app.ui.theme.KaamoTheme
+import com.kaamo.app.ui.theme.ThemeState
+import androidx.compose.runtime.LaunchedEffect
 
 class MainActivity : ComponentActivity() {
     private var inviteCode by mutableStateOf<String?>(null)
@@ -23,10 +25,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         inviteCode = inviteFrom(intent)
-        // Light-only app: always dark status/navigation icons on the white background.
-        val lightBars = SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
-        enableEdgeToEdge(statusBarStyle = lightBars, navigationBarStyle = lightBars)
+        ThemeState.dark = AppPrefs.dark(this)
         setContent {
+            val dark = ThemeState.dark
+            // Status/navigation bar icons follow the theme.
+            LaunchedEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(AndroidColor.TRANSPARENT)
+                else SystemBarStyle.light(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+            }
             KaamoTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = KaamoColors.White) {
                     KaamoNavHost(inviteCode = inviteCode)

@@ -21,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -119,7 +120,7 @@ fun KaamoBottomBar(
         Spacer(Modifier.height(1.dp).fillMaxWidth().background(KaamoColors.Border))
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             BottomItem("Directory", selectedIndex == 0, onDirectory, isHome = true, modifier = Modifier.weight(1f))
-            BottomItem("Account", selectedIndex == 1, onAccount, isHome = false, modifier = Modifier.weight(1f))
+            BottomItem("Settings", selectedIndex == 1, onAccount, isHome = false, modifier = Modifier.weight(1f))
         }
     }
 }
@@ -140,7 +141,7 @@ private fun BottomItem(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            imageVector = if (isHome) Icons.Filled.Home else Icons.Filled.Person,
+            imageVector = if (isHome) Icons.Filled.Home else Icons.Filled.Settings,
             contentDescription = null,
             tint = tint,
             modifier = Modifier.size(24.dp),

@@ -1,5 +1,11 @@
 package com.kaamo.app.ui.navigation
 
+import com.kaamo.app.ui.theme.ThemeState
+import com.kaamo.app.location.hasLocationPermission
+import com.kaamo.app.AppPrefs
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
@@ -66,6 +72,15 @@ fun KaamoNavHost(inviteCode: String? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val vm: OnboardingViewModel = viewModel()
+
+    // Ask for location once, right after install (first launch), so the directory can show people near them.
+    val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
+    LaunchedEffect(Unit) {
+        if (!AppPrefs.askedLocation(context) && !hasLocationPermission(context)) {
+            AppPrefs.setAskedLocation(context)
+            askLocation.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
 
     // Demo data unless Supabase keys are set in local.properties (see README).
     val services = remember { Backend.create(context) }
@@ -365,6 +380,8 @@ fun KaamoNavHost(inviteCode: String? = null) {
                     }
                 },
                 onOpenDirectory = { nav.popBackStack() },
+                darkMode = ThemeState.dark,
+                onDarkModeChange = { ThemeState.dark = it; AppPrefs.setDark(context, it) },
                 onSignOut = if (services.api != null) ({ signOutToStart() }) else null,
                 onDeleteAccount = if (services.api != null) ({
                     scope.launch {

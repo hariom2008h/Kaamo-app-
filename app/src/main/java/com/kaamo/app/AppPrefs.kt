@@ -1,0 +1,12 @@
+package com.kaamo.app
+
+import android.content.Context
+
+/** Small on-device preferences: dark mode, and whether the first-launch location prompt was shown. */
+object AppPrefs {
+    private fun p(c: Context) = c.getSharedPreferences("kaamo_prefs", Context.MODE_PRIVATE)
+    fun dark(c: Context): Boolean = p(c).getBoolean("dark", false)
+    fun setDark(c: Context, v: Boolean) = p(c).edit().putBoolean("dark", v).apply()
+    fun askedLocation(c: Context): Boolean = p(c).getBoolean("asked_location", false)
+    fun setAskedLocation(c: Context) = p(c).edit().putBoolean("asked_location", true).apply()
+}
