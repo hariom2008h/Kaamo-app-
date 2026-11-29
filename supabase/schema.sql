@@ -857,3 +857,5 @@ grant execute on function public.get_invite(text) to anon, authenticated;
 -- migrations/004_location_autofill.sql and migrations/005_geo_cache.sql; the data load is described in seed/lgd/README.md.
 
 -- Customer email sign-in contact mobile: see migrations/006_customer_contact.sql
+
+-- Provider edit: migrations/007_edit_listing.sql (get_my_partner, keep_suspended trigger)

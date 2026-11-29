@@ -37,6 +37,7 @@ const T = {
     rolePartner:"I provide a service", rolePartnerSub:"List yourself or your machine and get calls",
     directoryOnly:"Kaamo is a directory only. We don't own, verify, insure or supervise any service provider, machine, operator or work.",
     pName:"What is your name?", pNameSub:"This is how customers will see you.", pWork:"What work do you do?", pWorkSub:"Pick your main work. You can add details below it.", pPlace:"Where do you work?", pPlaceSub:"Use your location to fill this in, or choose it from the list.", pMore:"A few more details", pMoreSub:"Optional details help customers choose you.", stepOf:"Step {a} of {b}", next:"Next",
+    editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
     mobile:"Mobile number", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
     email:"Email address", emailBad:"Enter a valid email address.", sendCode:"Send code", enterCode:"Enter the 6-digit code", codeSentTo:"Code sent to ", useEmail:"Use email instead", usePhone:"Use mobile number instead", custMobile:"Mobile number (optional for now)", custMobileNote:"Service providers may call you on this number. It is not verified yet.",
@@ -79,6 +80,7 @@ const T = {
     rolePartner:"मैं सेवा देता/देती हूँ", rolePartnerSub:"खुद को या अपनी मशीन को लिस्ट करें और कॉल पाएँ",
     directoryOnly:"Kaamo केवल एक डायरेक्टरी है। हम किसी सेवा देने वाले, मशीन, ऑपरेटर या काम के मालिक नहीं हैं, और न ही उनकी जाँच, बीमा या निगरानी करते हैं।",
     pName:"आपका नाम क्या है?", pNameSub:"ग्राहकों को आप इसी नाम से दिखेंगे।", pWork:"आप कौन सा काम करते हैं?", pWorkSub:"अपना मुख्य काम चुनें। नीचे और जानकारी जोड़ सकते हैं।", pPlace:"आप कहाँ काम करते हैं?", pPlaceSub:"अपनी लोकेशन से अपने आप भरें, या सूची से चुनें।", pMore:"कुछ और जानकारी", pMoreSub:"थोड़ी जानकारी से ग्राहकों को आपको चुनना आसान होता है।", stepOf:"भाग {a} / {b}", next:"आगे",
+    editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
     mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
     email:"ईमेल पता", emailBad:"सही ईमेल पता डालें।", sendCode:"कोड भेजें", enterCode:"6 अंकों का कोड डालें", codeSentTo:"कोड भेजा गया: ", useEmail:"ईमेल से लॉगिन करें", usePhone:"मोबाइल नंबर से लॉगिन करें", custMobile:"मोबाइल नंबर (अभी वैकल्पिक)", custMobileNote:"सेवा देने वाले इस नंबर पर आपसे बात कर सकते हैं। यह अभी सत्यापित नहीं है।",
@@ -331,6 +333,7 @@ const repo = {
     return r.ok && r.json ? r.json : { status:"invalid" };
   },
   async setPhone(v){ if (DEMO) return true; return (await api.rpc("set_phone_visibility", { p_visible:v })).ok; },
+  async myPartner(){ if (DEMO) return null; const r = await api.rpc("get_my_partner", {}); return r.ok ? { data: r.json } : null; },
   async remove(){ if (DEMO) return true; return (await api.rpc("remove_listing", {})).ok; },
   async report(id, reason, details){
     if (DEMO) return true;
@@ -523,7 +526,7 @@ const views = {
       ${cfs.map(cfHtml).join("")}`,
     }[key]();
     return `<div class="screen">${topbar(true)}${steps(S.pstep + 1, list.length + 2)}<div class="stack">
-      <div><p class="xs muted">${esc(t("stepOf").replace("{a}", S.pstep + 1).replace("{b}", list.length + 2))}</p><h2>${esc(t(titles[0]))}</h2><p class="muted small">${esc(t(titles[1]))}</p></div>
+      <div><p class="xs muted">${S.editing ? esc(t("editTitle")) + " · " : ""}${esc(t("stepOf").replace("{a}", S.pstep + 1).replace("{b}", list.length + 2))}</p><h2>${esc(t(titles[0]))}</h2><p class="muted small">${esc(t(titles[1]))}</p></div>
       ${S.invite && S.pstep === 0 ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b></div>` : ""}
       ${body}
       <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button>
@@ -588,7 +591,8 @@ const views = {
   account(){
     const isPartner = S.role === "partner";
     return `<div class="screen">${topbar(true)}<div class="stack"><h2>${esc(t("account"))}</h2>
-      ${isPartner ? `<div class="card"><div class="spread"><span>${esc(t("yourPhone"))}</span><label class="switch"><input type="checkbox" id="phoneAcc" ${S.phonePublic ? "checked" : ""}><i></i></label></div>${S.lastChange ? `<p class="xs muted" style="margin-top:8px">${esc(t("lastChange"))}${esc(new Date(S.lastChange).toLocaleString())}</p>` : ""}</div>
+      ${isPartner ? `<button class="btn" data-act="editListing">${esc(t("editListing"))}</button>
+      <div class="card"><div class="spread"><span>${esc(t("yourPhone"))}</span><label class="switch"><input type="checkbox" id="phoneAcc" ${S.phonePublic ? "checked" : ""}><i></i></label></div>${S.lastChange ? `<p class="xs muted" style="margin-top:8px">${esc(t("lastChange"))}${esc(new Date(S.lastChange).toLocaleString())}</p>` : ""}</div>
       <button class="btn danger" data-act="remove">${esc(t("removeListing"))}</button>` : ""}
       <div class="card gap8"><h3>${esc(t("help"))}</h3><p class="small">${esc(t("directoryOnly"))}</p>
         <p class="small"><b>${esc(t("grievance"))}:</b> <a href="mailto:${GRIEVANCE_EMAIL}">${GRIEVANCE_EMAIL}</a></p><p class="xs muted">${esc(t("grievanceSla"))}</p><p class="xs">${legalLinks()}</p></div>
@@ -666,6 +670,7 @@ async function enterDirectory(){
 const actions = {
   back(){
     if (S.screen === "partner" && S.pstep > 0) { syncPartner(); S.pstep--; S.err = {}; return render(); }
+    if (S.screen === "partner" && S.editing && !BR) { S.editing = false; return go("account"); }
     if (BR && (S.screen === "partner" || S.screen === "policy")) return bridge("close");
     const prev = { policy:"role", auth:"role", customer:"auth", partner:"auth", declaration:"partner", consent:"declaration", account:"directory" }[S.screen];
     if (S.screen === "auth" && S.otpStage) { S.otpStage = false; return render(); }
@@ -797,6 +802,7 @@ const actions = {
     }
     if (S.phonePublic) { S.lastChange = new Date().toISOString(); await repo.consent("PublicDirectoryPhone", "Granted", VER); }
     S.pstep = 0;
+    if (S.editing) { S.editing = false; toast(t("editSaved")); }
     if (BR) return bridge("done", S.phonePublic);
     enterDirectory();
   },
@@ -807,6 +813,25 @@ const actions = {
     } catch(e){ S.locMsg = t("liveFail"); render(); }
   },
   account(){ go("account"); },
+  async editListing(){
+    const r = await repo.myPartner();
+    if (!r) return toast(t("editFail"));
+    const d = r.data;
+    if (!d || !d.category) return toast(t("editNone"));
+    const dmy = v => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; };
+    Object.assign(S, { editing:true, pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
+      cev:d.cev_use || "on_site", rate:d.indicative_rate || "", rc:d.rc_number || "", insurance:dmy(d.insurance_until), fitnessDate:dmy(d.fitness_until),
+      village:d.village || "", district:d.district || "", tehsil:d.tehsil || "", stateName:d.state || "", vcode:d.village_code || null, vq:"", vfree:!d.village_code && !!d.village,
+      lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
+    const g = S.geo;
+    if (d.state_code && !DEMO) {
+      g.sc = d.state_code; g.dc = d.district_code || 0; g.tc = d.tehsil_code || 0;
+      g.districts = (await repo.geoUnits("D", g.sc)) || [];
+      g.tehsils = g.dc ? (await repo.geoUnits("T", g.dc)) || [] : [];
+      g.villages = g.tc ? (await repo.geoVillages(g.tc)) || [] : [];
+    }
+    go("partner");
+  },
   async remove(){
     if (!confirm(t("removeAsk"))) return;
     if (!(await repo.remove())) return toast(t("fail"));
@@ -903,6 +928,7 @@ render();
     S.role = "partner";
     if (!api.signedIn && !DEMO) return bridge("close");
     await loadCfg();
+    if (QS.get("edit") === "1") return gate(() => actions.editListing());
     return gate(() => go("partner"));
   }
   // Landing-page links: ?role=customer|partner and ?cat=<category code>

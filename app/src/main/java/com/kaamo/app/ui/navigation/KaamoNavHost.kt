@@ -60,6 +60,7 @@ private object Routes {
 
 @Composable
 fun KaamoNavHost(inviteCode: String? = null) {
+    var editListing by remember { mutableStateOf(false) }
     val nav = rememberNavController()
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -253,18 +254,19 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 LaunchedEffect(Unit) { nav.navigate(Routes.PARTNER_DETAILS) { popUpTo(Routes.PARTNER_WEB) { inclusive = true } } }
             } else {
                 val lang = vm.language.code
-                val url = remember(lang, inviteCode) {
-                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&lang=$lang"
+                val url = remember(lang, inviteCode, editListing) {
+                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&lang=$lang" + if (editListing) "&edit=1" else ""
                     if (inviteCode != null) "$base&invite=${Uri.encode(inviteCode)}" else base
                 }
                 PartnerWebFormScreen(
                     url = url,
                     api = api,
-                    onClose = { nav.popBackStack() },
+                    onClose = { nav.popBackStack(); editListing = false },
                     onDone = { phonePublic ->
                         vm.phonePublic = phonePublic
                         if (phonePublic) vm.lastConsentChange = Instant.now()
                         goToDirectory()
+                        editListing = false
                     },
                     onOpenExternal = ::openUrl,
                 )
@@ -343,6 +345,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                     }
                 },
                 onOpenDirectory = { nav.popBackStack() },
+                onEditListing = if (services.api != null) ({ editListing = true; nav.navigate(Routes.PARTNER_WEB) }) else null,
             )
         }
     }

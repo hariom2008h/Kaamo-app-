@@ -60,6 +60,7 @@ fun AccountScreen(
     onPhonePublicChange: (Boolean) -> Unit,
     onRemoveListing: () -> Unit,
     onOpenDirectory: () -> Unit,
+    onEditListing: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf(false) }
@@ -83,6 +84,11 @@ fun AccountScreen(
             Spacer(Modifier.height(24.dp))
 
             // ---- Privacy (partners) ----
+            if (role == UserRole.Partner && onEditListing != null) {
+                SectionLabel("Your details")
+                OutlineButton(text = "Edit my details", onClick = onEditListing)
+                Spacer(Modifier.height(28.dp))
+            }
             if (role == UserRole.Partner) {
                 SectionLabel("Privacy")
                 Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
