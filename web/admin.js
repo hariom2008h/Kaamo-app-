@@ -82,6 +82,7 @@ const TX = {
     builtIn:"Built in", hidden:"Hidden", visible:"Visible in the app", visibleHint:"Turn off to hide this category from the form and the directory.",
     catName:"Name", hindi:"Hindi", english:"English", vehicle:"Machine or vehicle", vehicleHint:"Asks for the RC number and insurance date.",
     fitness:"Fitness certificate", fitnessHint:"Also asks for the fitness certificate date. Needs a machine or vehicle.",
+    grp:"Group", grpHint:"Work types with the same group are listed together in the registration form (for example: Vehicles & machines, Home repair).", kw:"Search words", kwHint:"Other words people use for this work, separated by commas. Hindi, English or Hinglish, e.g. jcb, जेसीबी, poclain.", kwShort:"Search words (optional)",
     subs:"Sub-categories", subHi:"Hindi", subEn:"English (used as the ID)", noSubs:"No sub-categories yet.", addSub:"Add sub-category", addCat:"Add category", rmCat:"Delete category",
     cannotDelete:"Built-in categories can be hidden but not deleted.",
     catPrompt:"New category", catPromptBody:"Enter the English name. You can add the Hindi name afterwards.", catPh:"For example: Mason",
@@ -124,6 +125,7 @@ const TX = {
     builtIn:"बिल्ट-इन", hidden:"छिपी", visible:"ऐप में दिखे", visibleHint:"बंद करने पर यह श्रेणी फ़ॉर्म और डायरेक्टरी से छिप जाएगी।",
     catName:"नाम", hindi:"हिंदी", english:"English", vehicle:"मशीन या वाहन", vehicleHint:"RC नंबर और बीमा की तारीख माँगता है।",
     fitness:"फिटनेस प्रमाणपत्र", fitnessHint:"फिटनेस की तारीख भी माँगता है। इसके लिए मशीन या वाहन चालू होना चाहिए।",
+    grp:"समूह", grpHint:"एक ही समूह वाले काम रजिस्ट्रेशन फ़ॉर्म में साथ दिखते हैं (जैसे: वाहन और मशीन, घर की मरम्मत)।", kw:"खोज के शब्द", kwHint:"इस काम के लिए लोग जो और शब्द बोलते हैं, कॉमा से अलग करके। हिंदी, अंग्रेज़ी या हिंग्लिश, जैसे jcb, जेसीबी, poclain।", kwShort:"खोज के शब्द (वैकल्पिक)",
     subs:"उप-श्रेणियाँ", subHi:"हिंदी", subEn:"English (पहचान के लिए)", noSubs:"अभी कोई उप-श्रेणी नहीं।", addSub:"उप-श्रेणी जोड़ें", addCat:"श्रेणी जोड़ें", rmCat:"श्रेणी हटाएँ",
     cannotDelete:"बिल्ट-इन श्रेणी छिपाई जा सकती है, हटाई नहीं।",
     catPrompt:"नई श्रेणी", catPromptBody:"English में नाम लिखें। हिंदी नाम बाद में जोड़ सकते हैं।", catPh:"जैसे: Mason",
@@ -242,12 +244,16 @@ function tabForm(){
 function tabCats(){
   const items = A.cfg.categories.map((c, i) => {
     const built = BUILTIN.includes(c.code), lv = LOCK_VEHICLE.includes(c.code), lf = LOCK_FIT.includes(c.code);
-    const subs = (c.subs || []).map((s, j) => `<div class="subrow"><input type="text" data-p="categories.${i}.subs.${j}.hi" value="${esc(s.hi)}" placeholder="${esc(t("subHi"))}"><input type="text" data-p="categories.${i}.subs.${j}.en" value="${esc(s.en)}" placeholder="${esc(t("subEn"))}"><button class="ico" data-a="rmSub" data-i="${i}" data-j="${j}" aria-label="${esc(t("del"))}">${ic("trash")}</button></div>`).join("");
+    const subs = (c.subs || []).map((s, j) => `<div class="subrow"><input type="text" data-p="categories.${i}.subs.${j}.hi" value="${esc(s.hi)}" placeholder="${esc(t("subHi"))}"><input type="text" data-p="categories.${i}.subs.${j}.en" value="${esc(s.en)}" placeholder="${esc(t("subEn"))}"><input type="text" data-p="categories.${i}.subs.${j}.keywords" data-t="list" value="${esc((s.keywords || []).join(", "))}" placeholder="${esc(t("kwShort"))}"><button class="ico" data-a="rmSub" data-i="${i}" data-j="${j}" aria-label="${esc(t("del"))}">${ic("trash")}</button></div>`).join("");
     return `<details class="item" data-k="cat:${esc(c.code)}" ${isOpen("cat:" + c.code)}><summary>${ic("chev", "chev")}<span class="ttl">${esc(catLabel(c))}<small>${esc(c.code)}</small></span>
         ${c.enabled === false ? `<span class="chip">${t("hidden")}</span>` : ""}${built ? `<span class="chip">${t("builtIn")}</span>` : ""}</summary>
       <div class="inner">
         ${setting(`categories.${i}.enabled`, t("visible"), t("visibleHint"))}
         <div class="grid2">${field(`categories.${i}.label_hi`, t("catName") + " (" + t("hindi") + ")")}${field(`categories.${i}.label_en`, t("catName") + " (" + t("english") + ")")}</div>
+        <div class="grid2">${field(`categories.${i}.group_hi`, t("grp") + " (" + t("hindi") + ")")}${field(`categories.${i}.group_en`, t("grp") + " (" + t("english") + ")")}</div>
+        <p class="lbl">${t("grpHint")}</p>
+        <div class="fld"><label>${esc(t("kw"))}</label><input type="text" data-p="categories.${i}.keywords" data-t="list" value="${esc((c.keywords || []).join(", "))}"></div>
+        <p class="lbl">${t("kwHint")}</p>
         ${setting(`categories.${i}.vehicle`, t("vehicle"), t("vehicleHint"), lv)}
         ${setting(`categories.${i}.fitness`, t("fitness"), t("fitnessHint"), lf || !c.vehicle)}
         <div><div class="sec">${t("subs")}</div>${subs || `<p class="lbl">${t("noSubs")}</p>`}<button class="add" data-a="addSub" data-i="${i}">${ic("plus")}${t("addSub")}</button></div>
@@ -372,7 +378,8 @@ document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]"); if (tb) { A.tab = tb.dataset.tab; render(); return window.scrollTo(0, 0); }
   const a = e.target.closest("[data-a]"); if (a && act[a.dataset.a]) act[a.dataset.a](a);
 });
-document.addEventListener("input", e => { const el = e.target; if (!el.dataset || !el.dataset.p || !A.cfg || el.dataset.t === "bool") return; setPath(A.cfg, el.dataset.p, el.value); dirty(); });
+document.addEventListener("input", e => { const el = e.target; if (!el.dataset || !el.dataset.p || !A.cfg || el.dataset.t === "bool") return;
+  setPath(A.cfg, el.dataset.p, el.dataset.t === "list" ? el.value.split(/[,\n،]/).map(x => x.trim()).filter(Boolean).slice(0, 20) : el.value); dirty(); });
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.item")) return; d.open ? A.open.add(d.dataset.k) : A.open.delete(d.dataset.k); }, true);
 document.addEventListener("change", e => {
   const el = e.target; if (!A.cfg) return;

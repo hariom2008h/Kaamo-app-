@@ -94,3 +94,4 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 .workrow span{flex:1;font-weight:500}.workrow i{font-style:normal;color:#6B7280;font-size:22px}
 .workrow.on{border-color:#0D9488;background:#F0FDFA}
 .workrow:focus-visible{outline:3px solid #0D9488;outline-offset:2px}
+.workgroup{margin-top:8px}.grouphead{display:flex;align-items:center;gap:10px;width:100%;padding:12px 4px;border:0;border-bottom:1px solid var(--border);background:none;font:inherit;font-size:16px;color:inherit;cursor:pointer;text-align:left}.grouphead b{flex:1}.grouphead i{font-style:normal;color:#6B7280}.workgroup .worklist{margin-top:8px}

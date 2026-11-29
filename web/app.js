@@ -37,7 +37,7 @@ const T = {
     rolePartner:"I provide a service", rolePartnerSub:"List yourself or your machine and get calls",
     directoryOnly:"Kaamo is a directory only. We don't own, verify, insure or supervise any service provider, machine, operator or work.",
     pName:"What is your name?", pNameSub:"This is how customers will see you.", pWork:"What work do you do?", pWorkSub:"Pick your main work. You can add details below it.", pPlace:"Where do you work?", pPlaceSub:"Use your location to fill this in, or choose it from the list.", pMore:"A few more details", pMoreSub:"Optional details help customers choose you.", stepOf:"Step {a} of {b}", next:"Next",
-    wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
+    wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wBack:"Back to all work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
     editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
     mobile:"Mobile number", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
@@ -81,7 +81,7 @@ const T = {
     rolePartner:"मैं सेवा देता/देती हूँ", rolePartnerSub:"खुद को या अपनी मशीन को लिस्ट करें और कॉल पाएँ",
     directoryOnly:"Kaamo केवल एक डायरेक्टरी है। हम किसी सेवा देने वाले, मशीन, ऑपरेटर या काम के मालिक नहीं हैं, और न ही उनकी जाँच, बीमा या निगरानी करते हैं।",
     pName:"आपका नाम क्या है?", pNameSub:"ग्राहकों को आप इसी नाम से दिखेंगे।", pWork:"आप कौन सा काम करते हैं?", pWorkSub:"अपना मुख्य काम चुनें। नीचे और जानकारी जोड़ सकते हैं।", pPlace:"आप कहाँ काम करते हैं?", pPlaceSub:"अपनी लोकेशन से अपने आप भरें, या सूची से चुनें।", pMore:"कुछ और जानकारी", pMoreSub:"थोड़ी जानकारी से ग्राहकों को आपको चुनना आसान होता है।", stepOf:"भाग {a} / {b}", next:"आगे",
-    wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
+    wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wBack:"सभी काम पर वापस", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
     editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
     mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
@@ -162,7 +162,7 @@ const S = {
   lang: (BR && ["hi","en"].includes(QS.get("lang")) ? QS.get("lang") : null) || store.get("kaamo.lang") || "hi",
   screen: "splash",
   role: store.get("kaamo.role") || null,
-  pstep: 0, catSet: false, wq: "", mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
+  pstep: 0, catSet: false, wq: "", wopen: "", mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
   // registration
   name:"", area:"", village:"", district:"", tehsil:"", stateName:"", vcode:null, vfree:false, vq:"", geo:{states:[], districts:[], tehsils:[], villages:[], sc:0, dc:0, tc:0, loading:false, off:false, msg:"", busy:false}, cat:"plumber", subs:[], cev:"on_site", areas:[], rate:"", lat:null, lng:null, gpsMsg:"",
   extra:{}, invite:null, policy:null, afterPolicy:null, policyOk:false,
@@ -391,6 +391,22 @@ const WORD_HINTS = {
   electrician:"इलेक्ट्रीशियन electrician बिजली लाइट वायरिंग बिजली मिस्त्री पंखा wiring light",
   construction:"मिस्त्री राजमिस्त्री मज़दूर mazdoor mistri painter पेंटर कारपेंटर बढ़ई carpenter टाइल्स construction निर्माण",
 };
+const DEFAULT_GROUP = { jcb:["Vehicles & machines","वाहन और मशीन"], tractor:["Vehicles & machines","वाहन और मशीन"], transport:["Vehicles & machines","वाहन और मशीन"], borewell:["Vehicles & machines","वाहन और मशीन"],
+  plumber:["Home repair","घर की मरम्मत"], electrician:["Home repair","घर की मरम्मत"], construction:["Construction","निर्माण"] };
+const groupOf = c => { const d = DEFAULT_GROUP[c.code] || ["", ""]; const en = c.group_en || d[0], hi = c.group_hi || d[1] || en; return { key:en || hi || "", label:S.lang === "hi" ? (hi || en) : (en || hi) }; };
+// Browse list: grouped. With many work types the groups fold up and one group opens at a time.
+const browseList = row => {
+  const all = cats(), groups = [], map = {};
+  all.forEach(c => { const g = groupOf(c); if (!(g.key in map)) { map[g.key] = { label:g.label, items:[] }; groups.push(map[g.key]); } map[g.key].items.push(c); });
+  const named = groups.filter(g => g.label);
+  if (!named.length) return `<div class="worklist">${all.map(x => row(x.code)).join("")}</div>`;
+  const fold = all.length > 12;
+  return groups.map(g => {
+    const open = !fold || S.wopen === g.label;
+    return `<div class="workgroup">${g.label ? (fold ? `<button class="grouphead" data-act="wopen" data-g="${esc(g.label)}" aria-expanded="${open}"><b>${esc(g.label)}</b><span class="xs muted">${g.items.length}</span><i aria-hidden="true">${open ? "⌃" : "⌄"}</i></button>` : `<div class="xs muted" style="margin:10px 0 6px"><b>${esc(g.label)}</b></div>`) : ""}
+      ${open ? `<div class="worklist">${g.items.map(x => row(x.code)).join("")}</div>` : ""}</div>`;
+  }).join("");
+};
 const workMatches = q => {
   const G_ = window.KaamoGeo, k = G_ ? G_.skey(q) : q.toLowerCase(), lq = q.trim().toLowerCase();
   if (!lq) return [];
@@ -549,7 +565,7 @@ const views = {
           const q = S.wq.trim(), found = q ? workMatches(q) : null;
           top = `<div class="field ${S.err.work ? "err" : ""}"><input id="wq" type="search" value="${esc(S.wq)}" placeholder="${esc(t("wSearch"))}" autocomplete="off" aria-label="${esc(t("wPick"))}" style="font-size:17px">${S.err.work ? `<div class="errtxt">${esc(S.err.work)}</div>` : ""}</div>
             ${q ? `<div class="worklist">${found.length ? found.map(f => row(f.code, f.sub)).join("") : `<p class="muted small">${esc(t("wNone"))}</p>`}</div>`
-                : `<p class="xs muted">${esc(t("wMore"))}</p><div class="xs muted" style="margin-top:2px"><b>${esc(t("wAll"))}</b></div><div class="worklist">${cats().map(x => row(x.code)).join("")}</div>`}`;
+                : `<p class="xs muted">${esc(t("wMore"))}</p><div class="xs muted" style="margin-top:2px"><b>${esc(t("wAll"))}</b></div>${browseList(row)}`}`;
         }
         return top + `
       ${S.catSet && (c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
@@ -861,6 +877,7 @@ const actions = {
       await loadPartners();
     } catch(e){ S.locMsg = t("liveFail"); render(); }
   },
+  wopen(el){ S.wopen = S.wopen === el.dataset.g ? "" : el.dataset.g; render(); },
   workChange(){ syncPartner(); S.catSet = false; S.wq = ""; S.err = {}; render(); },
   liveStop(){ S.userLoc = null; S.locLabel = ""; S.locMsg = ""; loadPartners(); },
   account(){ go("account"); },
@@ -922,7 +939,7 @@ document.addEventListener("click", e => {
   if (el.dataset.vpick) { const v = S.geo.villages.find(x => x.code === +el.dataset.vpick); if (v) { syncPartner(); pickVillage(v, true); render(); } return; }
   if (el.dataset.close && (el.classList.contains("scrim") ? e.target === el : true)) { if (el.dataset.close) return closeSheet(); }
   if (el.dataset.lang) return setLang(el.dataset.lang);
-  if (el.dataset.act) return actions[el.dataset.act] && actions[el.dataset.act]();
+  if (el.dataset.act) return actions[el.dataset.act] && actions[el.dataset.act](el);
   if (el.dataset.role) { S.role = el.dataset.role; S.otpStage = false; return go("auth"); }
   if (el.dataset.pick) { syncPartner(); S.cat = el.dataset.pick; S.subs = el.dataset.psub ? [el.dataset.psub] : []; S.catSet = true; S.wq = ""; S.err = {}; return render(); }
   if (el.dataset.cat) { syncPartner(); S.cat = el.dataset.cat; S.subs = []; S.err = {}; return render(); }
