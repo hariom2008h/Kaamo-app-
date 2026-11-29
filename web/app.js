@@ -37,6 +37,7 @@ const T = {
     rolePartner:"I provide a service", rolePartnerSub:"List yourself or your machine and get calls",
     directoryOnly:"Kaamo is a directory only. We don't own, verify, insure or supervise any service provider, machine, operator or work.",
     pName:"What is your name?", pNameSub:"This is how customers will see you.", pWork:"What work do you do?", pWorkSub:"Pick your main work. You can add details below it.", pPlace:"Where do you work?", pPlaceSub:"Use your location to fill this in, or choose it from the list.", pMore:"A few more details", pMoreSub:"Optional details help customers choose you.", stepOf:"Step {a} of {b}", next:"Next",
+    wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
     editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
     mobile:"Mobile number", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
@@ -80,6 +81,7 @@ const T = {
     rolePartner:"मैं सेवा देता/देती हूँ", rolePartnerSub:"खुद को या अपनी मशीन को लिस्ट करें और कॉल पाएँ",
     directoryOnly:"Kaamo केवल एक डायरेक्टरी है। हम किसी सेवा देने वाले, मशीन, ऑपरेटर या काम के मालिक नहीं हैं, और न ही उनकी जाँच, बीमा या निगरानी करते हैं।",
     pName:"आपका नाम क्या है?", pNameSub:"ग्राहकों को आप इसी नाम से दिखेंगे।", pWork:"आप कौन सा काम करते हैं?", pWorkSub:"अपना मुख्य काम चुनें। नीचे और जानकारी जोड़ सकते हैं।", pPlace:"आप कहाँ काम करते हैं?", pPlaceSub:"अपनी लोकेशन से अपने आप भरें, या सूची से चुनें।", pMore:"कुछ और जानकारी", pMoreSub:"थोड़ी जानकारी से ग्राहकों को आपको चुनना आसान होता है।", stepOf:"भाग {a} / {b}", next:"आगे",
+    wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
     editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
     mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
@@ -160,7 +162,7 @@ const S = {
   lang: (BR && ["hi","en"].includes(QS.get("lang")) ? QS.get("lang") : null) || store.get("kaamo.lang") || "hi",
   screen: "splash",
   role: store.get("kaamo.role") || null,
-  pstep: 0, mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
+  pstep: 0, catSet: false, wq: "", mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
   // registration
   name:"", area:"", village:"", district:"", tehsil:"", stateName:"", vcode:null, vfree:false, vq:"", geo:{states:[], districts:[], tehsils:[], villages:[], sc:0, dc:0, tc:0, loading:false, off:false, msg:"", busy:false}, cat:"plumber", subs:[], cev:"on_site", areas:[], rate:"", lat:null, lng:null, gpsMsg:"",
   extra:{}, invite:null, policy:null, afterPolicy:null, policyOk:false,
@@ -377,6 +379,31 @@ const pSteps = () => {
 const steps = (n, total) => `<div class="steps">${Array.from({length:total}, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>`;
 const legalLinks = () => ["terms:"+t("terms"), "privacy:"+t("privacy"), "rules:"+(S.lang==="hi"?"नियम":"Rules"), "grievance:"+(S.lang==="hi"?"शिकायत":"Grievance")].map(x => { const [k,l] = x.split(":"); return `<a href="${k}.html?lang=${S.lang}" target="_blank" rel="noopener">${esc(l)}</a>`; }).join(" · ");
 const catName = c => S.lang === "hi" ? (c.label_hi || c.label_en) : c.label_en;
+// Optional photo for a category (config field "img", https only). No picture is shown when none is set.
+const catImg = (code, px) => { const c = catBy(code); return c && /^https:\/\//.test(c.img || "") ? `<img class="cicon" src="${esc(c.img)}" alt="" width="${px}" height="${px}" loading="lazy" style="object-fit:cover;border-radius:12px">` : ""; };
+// Extra words people use for the same work (Hindi, English, Hinglish). Admin-defined categories can carry their own "keywords".
+const WORD_HINTS = {
+  jcb:"जेसीबी jcb पोकलेन poclain खुदाई मशीन earthmover excavator backhoe loader जे सी बी",
+  tractor:"ट्रैक्टर ट्रेक्टर tractor trector ट्राली खेती farm trolley",
+  transport:"ट्रक truck ट्रांसपोर्ट ट्रेलर ट्रॉला tipper टिपर गाड़ी लोडिंग गाड़ी",
+  borewell:"बोरवेल borewell बोर tubewell ट्यूबवेल हैंडपंप handpump पानी जमीन drilling",
+  plumber:"प्लंबर plumber नल पाइप नलसाज़ टोंटी बाथरूम plumbing",
+  electrician:"इलेक्ट्रीशियन electrician बिजली लाइट वायरिंग बिजली मिस्त्री पंखा wiring light",
+  construction:"मिस्त्री राजमिस्त्री मज़दूर mazdoor mistri painter पेंटर कारपेंटर बढ़ई carpenter टाइल्स construction निर्माण",
+};
+const workMatches = q => {
+  const G_ = window.KaamoGeo, k = G_ ? G_.skey(q) : q.toLowerCase(), lq = q.trim().toLowerCase();
+  if (!lq) return [];
+  const hit = txt => { const t_ = (txt || "").toLowerCase(); return t_.includes(lq) || (G_ && k.length >= 2 && (txt || "").split(/[\s/›,]+/).some(w => { const sw = G_.skey(w); return sw && (k.length >= 3 ? sw.includes(k) : sw.startsWith(k)); })); };
+  const out = [];
+  cats().forEach(c => {
+    const hay = [c.label_en, c.label_hi, WORD_HINTS[c.code], ...(c.keywords || [])].join(" ");
+    const catHit = hit(hay);
+    if (catHit) out.push({ code:c.code, sub:null });
+    (c.subs || []).forEach(sb => { if (hit(sb.en + " " + sb.hi + " " + (sb.keywords || []).join(" "))) out.push({ code:c.code, sub:sb.en }); });
+  });
+  return out.slice(0, 12);
+};
 const extrasHtml = p => {
   const ex = p.extra || {}; const parts = [];
   (CFG_LIVE.custom || []).forEach(cf => { if (!cf.show_public || ex[cf.id] === undefined) return;
@@ -511,11 +538,25 @@ const views = {
     const titles = { name:["pName","pNameSub"], work:["pWork","pWorkSub"], place:["pPlace","pPlaceSub"], more:["pMore","pMoreSub"] }[key];
     const body = {
       name: () => field("name", t("yourName"), S.name),
-      work: () => `<div class="field"><div class="catgrid">${cats().map(x => `<button class="catcard ${x.code===S.cat?"on":""}" data-cat="${x.code}" aria-pressed="${x.code===S.cat}">${KaamoIcon(x.code, 56)}<b>${esc(catName(x))}</b></button>`).join("")}</div></div>
-      ${(c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
-      ${c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
+      work: () => {
+        const row = (code, sub) => { const cc = catBy(code) || {}; const on = S.catSet && code === S.cat && (!sub || S.subs.includes(sub));
+          const sbl = sub ? ((cc.subs || []).find(x => x.en === sub) || {}) : null;
+          const label = sbl ? catName(cc) + " › " + (S.lang === "hi" ? sbl.hi || sbl.en : sbl.en) : catName(cc);
+          return `<button class="workrow ${on ? "on" : ""}" data-pick="${esc(code)}" ${sub ? `data-psub="${esc(sub)}"` : ""}>${catImg(code, 40)}<span>${esc(label)}</span><i aria-hidden="true">›</i></button>`; };
+        let top;
+        if (S.catSet) top = `<div class="card row" style="justify-content:space-between;align-items:center"><div class="row" style="gap:12px;align-items:center">${catImg(S.cat, 44)}<div><div class="xs muted">${esc(t("wChosen"))}</div><b>${esc(catName(c))}</b></div></div><button class="btn ghost sm" data-act="workChange">${esc(t("wChange"))}</button></div>`;
+        else {
+          const q = S.wq.trim(), found = q ? workMatches(q) : null;
+          top = `<div class="field ${S.err.work ? "err" : ""}"><input id="wq" type="search" value="${esc(S.wq)}" placeholder="${esc(t("wSearch"))}" autocomplete="off" aria-label="${esc(t("wPick"))}" style="font-size:17px">${S.err.work ? `<div class="errtxt">${esc(S.err.work)}</div>` : ""}</div>
+            ${q ? `<div class="worklist">${found.length ? found.map(f => row(f.code, f.sub)).join("") : `<p class="muted small">${esc(t("wNone"))}</p>`}</div>`
+                : `<p class="xs muted">${esc(t("wMore"))}</p><div class="xs muted" style="margin-top:2px"><b>${esc(t("wAll"))}</b></div><div class="worklist">${cats().map(x => row(x.code)).join("")}</div>`}`;
+        }
+        return top + `
+      ${S.catSet && (c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
+      ${S.catSet && c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
         <label class="check"><input type="radio" name="cev" value="on_site" ${S.cev==="on_site"?"checked":""}><span>${esc(t("cevOn"))}</span></label>
-        <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`,
+        <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`;
+      },
       place: () => `${locationBlock()}
       ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}${fstate("areas")==="required" ? " *" : ""}</label>
         <div class="row"><input id="areaIn" placeholder="${esc(t("areaPh"))}" style="flex:1;border:1px solid var(--border);border-radius:14px;padding:14px;font:inherit;font-size:16px"><button class="btn sm" data-act="addArea">${esc(t("addArea"))}</button></div>
@@ -761,6 +802,7 @@ const actions = {
     syncPartner(); S.err = {};
     const list = pSteps(), key = list[S.pstep], last = S.pstep >= list.length - 1;
     if (key === "name" && !S.name.trim()) S.err.name = t("required");
+    if (key === "work" && !S.catSet) S.err.work = t("required");
     if (key === "place") {
       if (fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
       if (fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
@@ -819,6 +861,7 @@ const actions = {
       await loadPartners();
     } catch(e){ S.locMsg = t("liveFail"); render(); }
   },
+  workChange(){ syncPartner(); S.catSet = false; S.wq = ""; S.err = {}; render(); },
   liveStop(){ S.userLoc = null; S.locLabel = ""; S.locMsg = ""; loadPartners(); },
   account(){ go("account"); },
   async editListing(){
@@ -827,7 +870,7 @@ const actions = {
     const d = r.data;
     if (!d || !d.category) return toast(t("editNone"));
     const dmy = v => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || ""); return m ? m[3] + "/" + m[2] + "/" + m[1] : ""; };
-    Object.assign(S, { editing:true, pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
+    Object.assign(S, { editing:true, catSet:true, wq:"", pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
       cev:d.cev_use || "on_site", rate:d.indicative_rate || "", rc:d.rc_number || "", insurance:dmy(d.insurance_until), fitnessDate:dmy(d.fitness_until),
       village:d.village || "", district:d.district || "", tehsil:d.tehsil || "", stateName:d.state || "", vcode:d.village_code || null, vq:"", vfree:!d.village_code && !!d.village,
       lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
@@ -874,13 +917,14 @@ function render(){
 }
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-lang],[data-act],[data-role],[data-cat],[data-rm],[data-filter],[data-call],[data-report],[data-nl],[data-close],[data-vpick]");
+  const el = e.target.closest("[data-lang],[data-act],[data-role],[data-cat],[data-pick],[data-rm],[data-filter],[data-call],[data-report],[data-nl],[data-close],[data-vpick]");
   if (!el) return;
   if (el.dataset.vpick) { const v = S.geo.villages.find(x => x.code === +el.dataset.vpick); if (v) { syncPartner(); pickVillage(v, true); render(); } return; }
   if (el.dataset.close && (el.classList.contains("scrim") ? e.target === el : true)) { if (el.dataset.close) return closeSheet(); }
   if (el.dataset.lang) return setLang(el.dataset.lang);
   if (el.dataset.act) return actions[el.dataset.act] && actions[el.dataset.act]();
   if (el.dataset.role) { S.role = el.dataset.role; S.otpStage = false; return go("auth"); }
+  if (el.dataset.pick) { syncPartner(); S.cat = el.dataset.pick; S.subs = el.dataset.psub ? [el.dataset.psub] : []; S.catSet = true; S.wq = ""; S.err = {}; return render(); }
   if (el.dataset.cat) { syncPartner(); S.cat = el.dataset.cat; S.subs = []; S.err = {}; return render(); }
   if (el.dataset.rm) { syncPartner(); S.areas.splice(+el.dataset.rm, 1); return render(); }
   if (el.dataset.filter) { S.filter = el.dataset.filter; return render(); }
@@ -910,6 +954,7 @@ document.addEventListener("change", async e => {
 document.addEventListener("input", e => {
   if (e.target.id === "q") { S.q = e.target.value; render(); }
   if (e.target.id === "vq") { S.vq = e.target.value; render(); }
+  if (e.target.id === "wq") { S.wq = e.target.value; render(); }
 });
 
 // Hardware back button in the app: returns true when the page handled it, false to let the app leave.

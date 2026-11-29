@@ -87,12 +87,10 @@ button.card{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer
 .bignum{font-size:26px;font-weight:700;letter-spacing:.5px;color:var(--forest);word-break:break-all}
 hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 
-/* category illustrations */
-.cicon{display:inline-block;flex:none}.cicon svg{width:100%;height:100%;display:block}
-.catgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.catcard{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:1.5px solid var(--border);border-radius:16px;background:#fff;font:inherit;color:inherit;cursor:pointer;text-align:center;min-height:128px;justify-content:center}
-.catcard b{font-size:15px;font-weight:600;line-height:1.25}
-.catcard.on{border-color:#0D9488;background:#F0FDFA;box-shadow:0 0 0 2px #0D9488 inset}
-.catcard:focus-visible{outline:3px solid #0D9488;outline-offset:2px}
-.pill .cicon{vertical-align:middle;margin-right:6px}
-.dir-card .cicon{margin-right:2px}
+/* work picker */
+.cicon{display:inline-block;flex:none}
+.worklist{display:flex;flex-direction:column;gap:8px}
+.workrow{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:14px;background:#fff;font:inherit;font-size:16px;color:inherit;text-align:left;cursor:pointer;min-height:56px}
+.workrow span{flex:1;font-weight:500}.workrow i{font-style:normal;color:#6B7280;font-size:22px}
+.workrow.on{border-color:#0D9488;background:#F0FDFA}
+.workrow:focus-visible{outline:3px solid #0D9488;outline-offset:2px}
