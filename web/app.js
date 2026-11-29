@@ -207,16 +207,26 @@ const api = {
     } catch(e){ return { ok:false, code:-1, json:null }; }
   },
   auth(p, body){ return this.raw("/auth/v1" + p, body); },
-  async refresh(){
-    if (!this.session || !this.session.refresh_token) return false;
-    const r = await this.raw("/auth/v1/token?grant_type=refresh_token", { refresh_token:this.session.refresh_token });
-    return r.ok && this.save(r.json);
+  // One refresh at a time: the refresh token rotates, so two parallel refreshes would make the second fail and log the user out.
+  refresh(){
+    if (!this.session || !this.session.refresh_token) return Promise.resolve(false);
+    if (this._rf) return this._rf;
+    const used = this.session.refresh_token;
+    this._net = false;
+    this._rf = (async () => {
+      const r = await this.raw("/auth/v1/token?grant_type=refresh_token", { refresh_token:used });
+      if (r.ok && this.save(r.json)) return true;
+      if (r.code === -1 || r.code >= 500) { this._net = true; return false; } // offline or server hiccup: keep the session
+      this.load(); // another tab may already have rotated it
+      return !!(this.session && this.session.refresh_token && this.session.refresh_token !== used);
+    })().finally(() => { this._rf = null; });
+    return this._rf;
   },
   async rpc(fn, args){
     if (!this.signedIn) return { ok:false, code:401, json:null };
     let r = await this.raw("/rest/v1/rpc/" + fn, args, this.session.access_token);
     if (r.code === 401 && await this.refresh()) r = await this.raw("/rest/v1/rpc/" + fn, args, this.session.access_token);
-    if (r.code === 401) this.clear();
+    if (r.code === 401 && !this._net) this.clear();
     return r;
   },
 };
@@ -968,7 +978,10 @@ document.addEventListener("change", async e => {
   }
 });
 
+// Dates: numeric keyboard has no "/", so add it automatically (DD/MM/YYYY).
+const fmtDate = v => { const d = v.replace(/\D/g, "").slice(0, 8); return d.length > 4 ? d.slice(0,2) + "/" + d.slice(2,4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; };
 document.addEventListener("input", e => {
+  if (e.target.id === "insurance" || e.target.id === "fitnessDate") { const f = fmtDate(e.target.value); if (f !== e.target.value) e.target.value = f; }
   if (e.target.id === "q") { S.q = e.target.value; render(); }
   if (e.target.id === "vq") { S.vq = e.target.value; render(); }
   if (e.target.id === "wq") { S.wq = e.target.value; render(); }
