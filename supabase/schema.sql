@@ -862,3 +862,4 @@ grant execute on function public.get_invite(text) to anon, authenticated;
 
 -- Work groups and search keywords (up to 300 work types): migrations/008_work_groups_keywords.sql
 -- 009: account_deletions, my_account(), delete_my_account(), append-only exception while erasing: see supabase/migrations/009_account_delete.sql
+-- 010_admin_dashboard.sql: admin_stats, admin_list_partners, admin_set_partner_status, admin_list_reports, admin_set_report_status (see migrations/)

@@ -46,6 +46,14 @@ const B = DEMO ? {
     store.set("kaamo.demo.invites", JSON.stringify(l)); return { ok:true, json:{ code } };
   },
   async listInvites(){ return { ok:true, json:demoInv() }; },
+  async stats(){ return { ok:true, json:{ providers:{ total:12, active:11, suspended:1, removed:0, new7:3, new30:9, demo:12 }, customers:24, reveals:{ total:58, d7:17 }, reports_open:2, invites_active:1, deletions:0,
+      by_category:[{category:"plumber",n:4},{category:"electrician",n:3},{category:"jcb",n:2},{category:"tractor",n:2}], by_district:[{district:"Bhopal",n:6},{district:"Indore",n:3},{district:"Sehore",n:2}] } }; },
+  async listPartners(q, st){ const all = [["Ramesh Verma","plumber","Bhopal","9800000001","active"],["Sunil Patel","electrician","Indore","9800000002","active"],["Mohan Lal","jcb","Sehore","9800000003","suspended"]]
+      .map((x, i) => ({ id:"d" + i, full_name:x[0], category:x[1], district:x[2], village:"", phone:x[3], status:x[4], is_demo:true, created_at:new Date(Date.now() - i * 864e5 * 3).toISOString() }));
+    return { ok:true, json:all.filter(p => (!st || p.status === st) && (!q || (p.full_name + p.district + p.phone).toLowerCase().includes(q.toLowerCase()))) }; },
+  async setPartnerStatus(){ return { ok:true }; },
+  async listReports(){ return { ok:true, json:[{ id:"r1", partner_name:"Mohan Lal", category:"jcb", reason:"wrong_info", details:"Phone number is switched off.", status:"open", created_at:new Date().toISOString() }] }; },
+  async setReportStatus(){ return { ok:true }; },
   async revoke(id){ const l = demoInv(); l.forEach(i => { if (i.id === id) i.status = "revoked"; }); store.set("kaamo.demo.invites", JSON.stringify(l)); return { ok:true }; },
 } : {
   async sendOtp(m){ return (await raw("/auth/v1/otp", { phone:"+91" + m, create_user:true })).ok; },
@@ -56,6 +64,11 @@ const B = DEMO ? {
   async createInvite(name, mobile, category, days){ return rpc("admin_create_invite", { p_name:name, p_mobile:mobile || null, p_category:category || null, p_days:days }); },
   async listInvites(){ return rpc("admin_list_invites", {}); },
   async revoke(id){ return rpc("admin_revoke_invite", { p_id:id }); },
+  async stats(){ return rpc("admin_stats", {}); },
+  async listPartners(q, st){ return rpc("admin_list_partners", { p_q:q || null, p_status:st || null, p_limit:100 }); },
+  async setPartnerStatus(id, st){ return rpc("admin_set_partner_status", { p_id:id, p_status:st }); },
+  async listReports(){ return rpc("admin_list_reports", {}); },
+  async setReportStatus(id, st){ return rpc("admin_set_report_status", { p_id:id, p_status:st }); },
 };
 
 
@@ -64,6 +77,19 @@ let LANG = (store.get("kaamo.admin.lang") === "en") ? "en" : "hi";
 const TX = {
   en: {
     appName:"Kaamo", console:"Admin console", demo:"Demo",
+    nHome:"Overview", hHome:"Overview", dHome:"How Kaamo is doing, and what needs your attention.",
+    nProviders:"Service providers", hProviders:"Service providers", dProviders:"Everyone who has listed a service. Search, and suspend a listing if something is wrong.",
+    nReports:"Reports", hReports:"Reports from users", dReports:"People report fake, unsafe or wrong listings here. Check each one and close it.",
+    gMain:"Dashboard", gPeople:"People", gForm:"Registration form", menu:"Menu", close:"Close",
+    hello:"Welcome back", statProv:"Active providers", statNew:"New this week", statCust:"Customers", statReveal:"Calls viewed (7 days)", statTotal:"in total",
+    attn:"Needs your attention", attnNone:"Nothing needs attention right now.", attnReports:n => n + " open report" + (n === 1 ? "" : "s") + " to check", attnInvites:n => n + " active invite" + (n === 1 ? "" : "s"),
+    byCat:"Providers by category", byDist:"Top districts", quick:"Quick actions", qInvite:"Invite a provider", qCats:"Edit categories", qForm:"Edit the form", qReports:"Check reports",
+    noData:"No data yet.", open:"Open",
+    search:"Search by name, mobile or place", allStatus:"All", sActive:"Active", sSuspended:"Suspended", sRemoved:"Removed", thProv:"Provider", thPlace:"Place", thJoined:"Joined",
+    suspend:"Suspend", restore:"Restore", suspendAsk:"Suspend this listing?", suspendBody:"It will disappear from search until you restore it.", noProv:"No providers found.", demoTag:"Sample",
+    rOpen:"Open", rAck:"Seen", rResolved:"Closed", rAckBtn:"Mark as seen", rResolveBtn:"Close report", rReopen:"Reopen", noReports:"No reports. Good news.",
+    rsn:{ stolen_or_illegal:"Stolen or illegal", fake:"Fake listing", unsafe_use:"Unsafe use", wrong_info:"Wrong information", other:"Other" }, listing:"Listing", unknownProv:"Removed provider",
+    updated:"Updated.",
     signIn:"Admin sign in", signInSub:"Sign in with the mobile number that was added as admin.", mobile:"Mobile number", sendOtp:"Send OTP",
     enterOtp:"Enter the OTP", otpSub:"We sent a 6-digit code to +91 ", verify:"Verify and sign in", demoOtp:"Demo mode: any 6 digits work.",
     noAccess:"No access", noAccessSub:"This number has not been given admin access. Ask the owner to add it.", signOut:"Sign out",
@@ -107,6 +133,19 @@ const TX = {
   },
   hi: {
     appName:"Kaamo", console:"एडमिन कंसोल", demo:"डेमो",
+    nHome:"ओवरव्यू", hHome:"ओवरव्यू", dHome:"Kaamo कैसा चल रहा है और किस पर आपका ध्यान चाहिए।",
+    nProviders:"सेवा देने वाले", hProviders:"सेवा देने वाले", dProviders:"जिन्होंने अपनी सेवा लिस्ट की है। खोजें, और कुछ गलत हो तो लिस्टिंग रोक दें।",
+    nReports:"शिकायतें", hReports:"यूज़र की शिकायतें", dReports:"लोग यहाँ नकली, असुरक्षित या गलत लिस्टिंग की शिकायत करते हैं। हर एक को देखें और बंद करें।",
+    gMain:"डैशबोर्ड", gPeople:"लोग", gForm:"रजिस्ट्रेशन फ़ॉर्म", menu:"मेन्यू", close:"बंद करें",
+    hello:"वापस स्वागत है", statProv:"सक्रिय सेवा देने वाले", statNew:"इस हफ़्ते नए", statCust:"ग्राहक", statReveal:"देखे गए नंबर (7 दिन)", statTotal:"कुल",
+    attn:"आपके ध्यान के लिए", attnNone:"अभी किसी चीज़ पर ध्यान देने की ज़रूरत नहीं।", attnReports:n => n + " शिकायत जाँचनी बाकी", attnInvites:n => n + " चालू इनवाइट",
+    byCat:"श्रेणी के हिसाब से", byDist:"सबसे ज़्यादा ज़िले", quick:"जल्दी के काम", qInvite:"किसी को इनवाइट भेजें", qCats:"श्रेणियाँ बदलें", qForm:"फ़ॉर्म बदलें", qReports:"शिकायतें देखें",
+    noData:"अभी कोई डेटा नहीं।", open:"खोलें",
+    search:"नाम, मोबाइल या जगह से खोजें", allStatus:"सभी", sActive:"चालू", sSuspended:"रोके गए", sRemoved:"हटाए गए", thProv:"सेवा देने वाला", thPlace:"जगह", thJoined:"जुड़े",
+    suspend:"रोकें", restore:"वापस चालू करें", suspendAsk:"यह लिस्टिंग रोकें?", suspendBody:"वापस चालू करने तक यह खोज में नहीं दिखेगी।", noProv:"कोई नहीं मिला।", demoTag:"नमूना",
+    rOpen:"नई", rAck:"देखी गई", rResolved:"बंद", rAckBtn:"देख ली", rResolveBtn:"शिकायत बंद करें", rReopen:"फिर खोलें", noReports:"कोई शिकायत नहीं। अच्छी बात है।",
+    rsn:{ stolen_or_illegal:"चोरी या अवैध", fake:"नकली लिस्टिंग", unsafe_use:"असुरक्षित इस्तेमाल", wrong_info:"गलत जानकारी", other:"अन्य" }, listing:"लिस्टिंग", unknownProv:"हटाया गया",
+    updated:"हो गया।",
     signIn:"एडमिन लॉगिन", signInSub:"जिस मोबाइल नंबर को एडमिन बनाया गया है, उसी से लॉगिन करें।", mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें",
     enterOtp:"OTP डालें", otpSub:"6 अंकों का कोड +91 ", verify:"जाँचें और लॉगिन करें", demoOtp:"डेमो मोड: कोई भी 6 अंक चलेंगे।",
     noAccess:"पहुँच नहीं है", noAccessSub:"इस नंबर को एडमिन का अधिकार नहीं मिला है। मालिक से जुड़वाएँ।", signOut:"साइन आउट",
@@ -169,7 +208,7 @@ const t = k => { const v = TX[LANG][k]; return v === undefined ? k : v; };
 const errMsg = r => { const m = (r && r.json && r.json.message) || ""; return ERR[LANG][m] || (t("unknown") + (m ? ": " + m : "") + ". " + t("tryAgain")); };
 
 /* ---------- state ---------- */
-const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"form", cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set() };
+const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"home", menu:false, stats:null, partners:null, pq:"", pst:"", reports:null, cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set() };
 const slug = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28);
 const catLabel = c => (LANG === "hi" ? (c.label_hi || c.label_en) : (c.label_en || c.label_hi)) || c.code;
 const BUILTIN_FIELDS = [
@@ -185,6 +224,8 @@ const ICON = {
   form:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>', cats:'<path d="M4 4h7l9 9-7 7-9-9z"/><circle cx="8.5" cy="8.5" r="1"/>',
   custom:'<path d="M12 5v14M5 12h14"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/>', policy:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   invites:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>', search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  providers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', reports:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', plus:'<path d="M12 5v14M5 12h14"/>', out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>',
 };
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -307,15 +348,61 @@ function tabInvites(){
       <div><button class="btn" data-a="createInvite">${t("create")}</button></div></div></div>
     <div class="panel"><header><h2>${t("allInvites")}</h2></header>${rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thName")}</th><th>${t("thMobile")}</th><th>${t("thCat")}</th><th>${t("thStatus")}</th><th>${t("thExpires")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
 }
-const TABS = [["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
+
+const catName = code => { const c = A.cfg && A.cfg.categories.find(x => x.code === code); return c ? catLabel(c) : (code || "—"); };
+const ago = iso => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? (LANG === "hi" ? "आज" : "Today") : d === 1 ? (LANG === "hi" ? "कल" : "Yesterday") : d + (LANG === "hi" ? " दिन पहले" : " days ago"); };
+function tabHome(){
+  const S = A.stats; if (!S) return `<div class="panel"><div class="empty">…</div></div>`;
+  const P = S.providers || {}, nR = S.reports_open || 0, nI = S.invites_active || 0;
+  const card = (n, label, sub, tone) => `<div class="stat ${tone || ""}"><div class="n">${n}</div><div class="l">${esc(label)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+  const attn = [];
+  if (nR) attn.push(`<button class="todo bad" data-tab="reports">${ic("flag")}<span>${esc(t("attnReports")(nR))}</span>${ic("chev")}</button>`);
+  if (nI) attn.push(`<button class="todo" data-tab="invites">${ic("invites")}<span>${esc(t("attnInvites")(nI))}</span>${ic("chev")}</button>`);
+  const bars = (rows, key, label) => { const max = Math.max(1, ...rows.map(r => r.n)); return rows.length ? rows.map(r => `<div class="bar-row"><span class="bl">${esc(label(r[key]))}</span><span class="bt"><i style="width:${Math.max(4, Math.round(r.n / max * 100))}%"></i></span><b>${r.n}</b></div>`).join("") : `<div class="empty" style="padding:16px">${t("noData")}</div>`; };
+  return `<div class="stats">${card(P.active ?? 0, t("statProv"), (P.total ?? 0) + " " + t("statTotal"))}${card(P.new7 ?? 0, t("statNew"), "", P.new7 ? "up" : "")}${card(S.customers ?? 0, t("statCust"))}${card((S.reveals || {}).d7 ?? 0, t("statReveal"), ((S.reveals || {}).total ?? 0) + " " + t("statTotal"))}</div>
+    <div class="cols"><div>
+      <div class="panel"><header><h2>${t("attn")}</h2></header><div class="body todos">${attn.join("") || `<p class="lbl" style="margin:0">${t("attnNone")}</p>`}</div></div>
+      <div class="panel"><header><h2>${t("byCat")}</h2></header><div class="body">${bars(S.by_category || [], "category", catName)}</div></div>
+    </div><div>
+      <div class="panel"><header><h2>${t("quick")}</h2></header><div class="body quick">
+        <button class="qa" data-tab="invites">${ic("invites")}<span>${t("qInvite")}</span></button><button class="qa" data-tab="cats">${ic("cats")}<span>${t("qCats")}</span></button>
+        <button class="qa" data-tab="form">${ic("form")}<span>${t("qForm")}</span></button><button class="qa" data-tab="reports">${ic("flag")}<span>${t("qReports")}</span></button></div></div>
+      <div class="panel"><header><h2>${t("byDist")}</h2></header><div class="body">${bars(S.by_district || [], "district", x => x)}</div></div>
+    </div></div>`;
+}
+const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" ? "lock" : "bad"}">${esc(t(s === "active" ? "sActive" : s === "suspended" ? "sSuspended" : "sRemoved"))}</span>`;
+function tabProviders(){
+  const L = A.partners, flt = [["", "allStatus"], ["active", "sActive"], ["suspended", "sSuspended"]];
+  const rows = (L || []).map(p => `<tr><td><b>${esc(p.full_name || "—")}</b>${p.is_demo ? ` <span class="chip">${t("demoTag")}</span>` : ""}<div class="sm">${esc(p.phone || "")}</div></td>
+    <td>${esc(catName(p.category))}</td><td>${esc([p.village, p.district].filter(Boolean).join(", ") || "—")}</td><td>${stChip(p.status)}</td><td class="mut">${esc(ago(p.created_at))}</td>
+    <td style="text-align:right;white-space:nowrap">${p.status === "active" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(p.id)}">${t("suspend")}</button>` : `<button class="btn ghost sm" data-a="restoreP" data-id="${esc(p.id)}">${t("restore")}</button>`}</td></tr>`).join("");
+  return `<div class="toolbar"><div class="searchbox">${ic("search")}<input type="text" id="pq" value="${esc(A.pq)}" placeholder="${esc(t("search"))}" autocomplete="off"></div>
+      <div class="seg" role="radiogroup">${flt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${A.pst === v}" data-a="pFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>
+    <div class="panel">${L === null ? `<div class="empty">…</div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thProv")}</th><th>${t("thCat")}</th><th>${t("thPlace")}</th><th>${t("thStatus")}</th><th>${t("thJoined")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noProv")}</div>`}</div>`;
+}
+function tabReports(){
+  const L = A.reports; const tone = { open:"bad", acknowledged:"lock", resolved:"ok" }, nm = { open:"rOpen", acknowledged:"rAck", resolved:"rResolved" };
+  const items = (L || []).map(r => `<div class="report ${r.status}"><div class="rh"><b>${esc(r.partner_name || t("unknownProv"))}</b><span class="chip ${tone[r.status] || ""}">${esc(t(nm[r.status] || "rOpen"))}</span><span class="mut">${esc(ago(r.created_at))}</span></div>
+      <div class="rs">${esc(t("rsn")[r.reason] || r.reason)}${r.category ? " · " + esc(catName(r.category)) : ""}</div>${r.details ? `<p class="rd">${esc(r.details)}</p>` : ""}
+      <div class="ra">${r.status === "open" ? `<button class="btn ghost sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="acknowledged">${t("rAckBtn")}</button>` : ""}${r.status !== "resolved" ? `<button class="btn sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="resolved">${t("rResolveBtn")}</button>` : `<button class="btn ghost sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="open">${t("rReopen")}</button>`}
+      ${r.partner_id && r.status !== "resolved" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(r.partner_id)}">${t("suspend")}</button>` : ""}</div></div>`).join("");
+  return L === null ? `<div class="panel"><div class="empty">…</div></div>` : items ? `<div class="reports">${items}</div>` : `<div class="panel"><div class="empty">${t("noReports")}</div></div>`;
+}
+const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
+const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "invites"]], ["gForm", ["form", "cats", "custom", "policy"]]];
 function viewMain(){
   const cur = TABS.find(x => x[0] === A.tab);
-  const body = { form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
-  return `<div class="shell"><aside class="side"><div class="brand">${LOGO}<div><b>${t("appName")}</b><small>${t("console")}${DEMO ? `<span class="demo">${t("demo")}</span>` : ""}</small></div></div>
-      <nav class="nav" aria-label="${esc(t("console"))}">${TABS.map(([k, n]) => `<button data-tab="${k}" ${A.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t(n)}</span></button>`).join("")}</nav>
+  const body = { home:tabHome, providers:tabProviders, reports:tabReports, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
+  const badge = k => k === "reports" && A.stats && A.stats.reports_open ? `<em class="badge">${A.stats.reports_open}</em>` : "";
+  const nav = NAVG.map(([g, keys]) => `<div class="grp">${t(g)}</div>` + keys.map(k => { const x = TABS.find(y => y[0] === k); return `<button data-tab="${k}" ${A.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t(x[1])}</span>${badge(k)}</button>`; }).join("")).join("");
+  const isCfg = ["form", "cats", "custom"].includes(A.tab);
+  return `<div class="shell ${A.menu ? "menu-open" : ""}"><header class="topbar"><button class="ico menubtn" data-a="toggleMenu" aria-label="${esc(t("menu"))}">${ic("menu")}</button><div class="brand">${LOGO}<b>${t("appName")}</b></div><div class="tt">${t(cur[1])}</div></header>
+    <div class="scrim" data-a="toggleMenu"></div>
+    <aside class="side"><div class="brand">${LOGO}<div><b>${t("appName")}</b><small>${t("console")}${DEMO ? `<span class="demo">${t("demo")}</span>` : ""}</small></div></div>
+      <nav class="nav" aria-label="${esc(t("console"))}">${nav}</nav>
       <div class="foot">${langSeg(false)}<button class="signout" data-a="signOut">${ic("out")}<span>${t("signOut")}</span></button></div></aside>
-    <main class="main"><div class="head"><h1>${t(cur[2])}</h1><p>${t(cur[3])}</p>${A.tab !== "invites" && A.tab !== "policy" ? `<div class="meta"><span class="chip">${t("formVer")} ${A.version}</span></div>` : ""}</div>${body}</main>
-    <div class="bar" id="bar" ${A.dirty ? "" : "hidden"}><span class="msg">${t("unsaved")}</span><button class="btn ghost" data-a="discard">${t("discard")}</button><button class="btn" data-a="save">${t("save")}</button></div></div>`;
+    <main class="main"><div class="head"><h1>${t(cur[2])}</h1><p>${t(cur[3])}</p>${isCfg ? `<div class="meta"><span class="chip">${t("formVer")} ${A.version}</span></div>` : ""}</div>${body}</main>
+    <div class="bar" id="bar" ${A.dirty ? "" : "hidden"}><span class="msg">${t("unsaved")}</span><button class="ghost btn" data-a="discard">${t("discard")}</button><button class="btn" data-a="save">${t("save")}</button></div></div>`;
 }
 function render(){
   const ae = document.activeElement, keep = ae && ae.id, scroll = window.scrollY;
@@ -333,9 +420,13 @@ async function loadAll(){
   if (!r) { A.err = t("loadFail"); A.stage = "login"; return render(); }
   A.cfg = clone(r.config); A.version = r.version; A.dirty = false;
   A.cfg.custom = A.cfg.custom || []; A.cfg.registration = A.cfg.registration || { invite_only:false };
-  A.stage = "main"; render();
+  A.stage = "main"; render(); loadStats().then(render);
   const iv = await B.listInvites(); if (iv.ok && Array.isArray(iv.json)) { A.invites = iv.json; if (A.tab === "invites") render(); }
 }
+async function loadStats(){ const r = await B.stats(); if (r.ok && r.json) A.stats = r.json; }
+async function loadPartners(){ const r = await B.listPartners(A.pq, A.pst); if (r.ok && Array.isArray(r.json)) A.partners = r.json; }
+async function loadReports(){ const r = await B.listReports(); if (r.ok && Array.isArray(r.json)) A.reports = r.json; }
+async function loadTab(){ if (A.tab === "home") await loadStats(); else if (A.tab === "providers") await loadPartners(); else if (A.tab === "reports") { await loadReports(); await loadStats(); } else if (A.tab === "invites") await refreshInvites(); render(); }
 const refreshInvites = async () => { const iv = await B.listInvites(); if (iv.ok && Array.isArray(iv.json)) A.invites = iv.json; };
 const act = {
   async sendOtp(){ A.mobile = ($("#mobile").value || "").replace(/\D/g, ""); if (!/^[6-9]\d{9}$/.test(A.mobile)) { A.err = t("badMobile"); return render(); }
@@ -371,14 +462,21 @@ const act = {
     A.lastInvite = { code:r.json.code, name, mobile }; await refreshInvites(); render(); },
   async revoke(el){ if (!(await ask({ title:t("revokeAsk"), body:t("revokeBody"), ok:t("revoke"), danger:true }))) return;
     const r = await B.revoke(el.dataset.id); if (!r.ok) return toast(errMsg(r)); await refreshInvites(); render(); },
+  toggleMenu(){ A.menu = !A.menu; render(); },
+  pFilter(el){ A.pst = el.dataset.v; loadPartners().then(render); },
+  async suspendP(el){ if (!(await ask({ title:t("suspendAsk"), body:t("suspendBody"), ok:t("suspend"), danger:true }))) return;
+    const r = await B.setPartnerStatus(el.dataset.id, "suspended"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats(), A.tab === "reports" ? loadReports() : 0]); render(); },
+  async restoreP(el){ const r = await B.setPartnerStatus(el.dataset.id, "active"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats()]); render(); },
+  async rStatus(el){ const r = await B.setReportStatus(el.dataset.id, el.dataset.v); if (!r.ok) return toast(errMsg(r)); await Promise.all([loadReports(), loadStats()]); render(); },
   async copy(el){ try { await navigator.clipboard.writeText(el.dataset.v); toast(t("copied")); } catch(e){ await ask({ title:t("copyManual"), input:true, value:el.dataset.v }); } },
 };
 document.addEventListener("click", e => {
   const l = e.target.closest("[data-lang]"); if (l) { LANG = l.dataset.lang; store.set("kaamo.admin.lang", LANG); return render(); }
-  const tb = e.target.closest("[data-tab]"); if (tb) { A.tab = tb.dataset.tab; render(); return window.scrollTo(0, 0); }
+  const tb = e.target.closest("[data-tab]"); if (tb) { A.tab = tb.dataset.tab; A.menu = false; render(); window.scrollTo(0, 0); return loadTab(); }
   const a = e.target.closest("[data-a]"); if (a && act[a.dataset.a]) act[a.dataset.a](a);
 });
-document.addEventListener("input", e => { const el = e.target; if (!el.dataset || !el.dataset.p || !A.cfg || el.dataset.t === "bool") return;
+let pqT; document.addEventListener("input", e => { if (e.target.id === "pq") { clearTimeout(pqT); pqT = setTimeout(async () => { A.pq = e.target.value.trim(); await loadPartners(); render(); const i = $("#pq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); return; }
+  const el = e.target; if (!el.dataset || !el.dataset.p || !A.cfg || el.dataset.t === "bool") return;
   setPath(A.cfg, el.dataset.p, el.dataset.t === "list" ? el.value.split(/[,\n،]/).map(x => x.trim()).filter(Boolean).slice(0, 20) : el.value); dirty(); });
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.item")) return; d.open ? A.open.add(d.dataset.k) : A.open.delete(d.dataset.k); }, true);
 document.addEventListener("change", e => {
