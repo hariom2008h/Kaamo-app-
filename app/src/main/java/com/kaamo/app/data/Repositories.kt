@@ -25,7 +25,8 @@ interface AuthRepository {
 
 interface PartnerRepository {
     /** [location] is the live GPS fix (null = unknown). It is used for distance only and never stored. */
-    suspend fun listPartners(location: DeviceLocation? = null): List<Partner>
+    /** Returns null when the list could not be loaded (no internet or a server problem), so the screen can say so. */
+    suspend fun listPartners(location: DeviceLocation? = null): List<Partner>?
 }
 
 sealed interface RevealResult {

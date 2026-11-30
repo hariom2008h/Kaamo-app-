@@ -62,7 +62,7 @@ const T = {
     phoneToggle:"Show my number to Kaamo customers", phoneConsent:"Done — open directory",
     search:"Search plumber, JCB, borewell…", all:"All", live:"Use my live location", liveOn:"Showing nearest first", liveNear:"Showing results near", liveNoName:"your current GPS position", liveStop:"Stop", liveFinding:"Finding your location…", liveHint:"Distances are approximate, in a straight line.", liveFail:"Location not available. Allow location access in your browser.",
     away:"km away", verifiedAcc:"Phone verified account", selfDecl:"Self-declared by provider", call:"Call", report:"Report",
-    noResults:"No one found. Try another category or clear search.", loading:"Loading…",
+    noResults:"No one found. Try another category or clear search.", loading:"Loading…", offline:"No internet. Turn on mobile data or Wi-Fi and try again.", retry:"Try again", pendTitle:"We have your details", pendBody:"We will check your listing and may call you on your mobile number. It will show in search once approved.", pendOk:"OK, go to the app", bPending:"Your listing is under review. It will show in search after approval.", bRejected:"Your listing was not approved. Edit your details and send again.", bSuspended:"Your listing is paused. Contact us if this is a mistake.",
     precallTitle:"Before you call", precall:"You are speaking directly with the service provider. Kaamo does not verify the person, machine, licence, insurance or skill. Please check these yourself and agree the price before any work begins.",
     precallCheck:"I understand and will check the provider, documents and site safety myself.", callNow:"Call now", cancel:"Cancel",
     signIn:"Please sign in to call.", rateLimited:"You have reached the call limit. Try again later.", unavailable:"This listing is no longer available.", netErr:"Network problem. Try again.",
@@ -106,7 +106,7 @@ const T = {
     phoneToggle:"मेरा नंबर Kaamo के ग्राहकों को दिखाएँ", phoneConsent:"हो गया — डायरेक्टरी खोलें",
     search:"प्लंबर, JCB, बोरवेल खोजें…", all:"सभी", live:"मेरी लाइव लोकेशन लें", liveOn:"सबसे पास वाले पहले", liveNear:"इस जगह के पास के नतीजे दिख रहे हैं", liveNoName:"आपकी मौजूदा GPS लोकेशन", liveStop:"बंद करें", liveFinding:"आपकी लोकेशन ढूँढ रहे हैं…", liveHint:"दूरी अनुमानित है, सीधी रेखा में।", liveFail:"लोकेशन नहीं मिली। ब्राउज़र में लोकेशन की अनुमति दें।",
     away:"किमी दूर", verifiedAcc:"फ़ोन सत्यापित अकाउंट", selfDecl:"सेवा देने वाले की स्वयं-घोषणा", call:"कॉल करें", report:"रिपोर्ट",
-    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…",
+    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…", offline:"इंटरनेट बंद है। मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।", retry:"फिर कोशिश करें", pendTitle:"आपकी जानकारी हमें मिल गई", pendBody:"हम आपकी लिस्टिंग की जाँच करेंगे और ज़रूरत हो तो आपके मोबाइल नंबर पर फ़ोन करेंगे। मंज़ूरी के बाद यह खोज में दिखेगी।", pendOk:"ठीक है, ऐप खोलें", bPending:"आपकी लिस्टिंग की जाँच चल रही है। मंज़ूरी के बाद यह खोज में दिखेगी।", bRejected:"आपकी लिस्टिंग मंज़ूर नहीं हुई। अपनी जानकारी सुधारकर फिर भेजें।", bSuspended:"आपकी लिस्टिंग रोकी गई है। गलती लगे तो हमसे संपर्क करें।",
     precallTitle:"कॉल से पहले", precall:"आप सीधे सेवा देने वाले से बात कर रहे हैं। Kaamo किसी व्यक्ति, मशीन, लाइसेंस, बीमा या हुनर की जाँच नहीं करता। काम शुरू करने से पहले इन्हें खुद जाँच लें और दाम पहले तय कर लें।",
     precallCheck:"मैं समझता/समझती हूँ और सेवा देने वाले, दस्तावेज़ व साइट की सुरक्षा खुद जाँचूँगा/जाँचूँगी।", callNow:"अभी कॉल करें", cancel:"रद्द करें",
     signIn:"कॉल करने के लिए साइन इन करें।", rateLimited:"कॉल की सीमा पूरी हो गई। बाद में कोशिश करें।", unavailable:"यह लिस्टिंग अब उपलब्ध नहीं है।", netErr:"नेटवर्क में दिक्कत। फिर कोशिश करें।",
@@ -175,6 +175,7 @@ const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 function toast(msg){
+  if (api._netAt && Date.now() - api._netAt < 4000) msg = t("offline"); // a failed request just now means no internet, not "something went wrong"
   const el = $("#toast"); el.textContent = msg; el.hidden = false;
   clearTimeout(toast.t); toast.t = setTimeout(() => { el.hidden = true; }, 3200);
 }
@@ -204,7 +205,7 @@ const api = {
       const text = await r.text();
       let json = null; try { json = text ? JSON.parse(text) : null; } catch(e){}
       return { ok:r.ok, code:r.status, json };
-    } catch(e){ return { ok:false, code:-1, json:null }; }
+    } catch(e){ this._netAt = Date.now(); return { ok:false, code:-1, json:null }; }
   },
   auth(p, body){ return this.raw("/auth/v1" + p, body); },
   // One refresh at a time: the refresh token rotates, so two parallel refreshes would make the second fail and log the user out.
@@ -261,7 +262,7 @@ const repo = {
     }
     const args = S.userLoc ? { p_lat:S.userLoc.lat, p_lng:S.userLoc.lng } : {};
     const r = await api.rpc("list_partners", args);
-    return r.ok && Array.isArray(r.json) ? r.json : [];
+    return r.ok && Array.isArray(r.json) ? r.json : (r.code === -1 || r.code >= 500 ? null : []);
   },
   async reveal(id){
     if (DEMO) return { status:"ok", phone:demoPhone(id) };
@@ -297,7 +298,7 @@ const repo = {
     if (DEMO) return null;
     const rl = Number(lat).toFixed(3), rn = Number(lng).toFixed(3);
     try {
-      const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=en&lat=" + rl + "&lon=" + rn, { headers: { "Accept": "application/json" } });
+      const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=16&accept-language=en&lat=" + rl + "&lon=" + rn, { headers: { "Accept": "application/json" } });
       if (!r.ok) return null;
       const a = (await r.json()).address || {};
       return { state: a.state || null, district: a.state_district || null, county: a.county || null,
@@ -378,6 +379,9 @@ const logo = () => { const i="lg"+(++_lg); return LOGO_T.replace(/lg/g,i); };
 const LOGO_T = `<svg viewBox="0 0 525 780" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="525" y2="780"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><path fill="url(#lg)" d="M0,0 H88 A88,88 0 0 1 176,88 V692 A88,88 0 0 1 88,780 H0 Z M349,88 A88,88 0 0 1 437,0 H525 V290 A88,88 0 0 1 437,378 H196 V290 A88,88 0 0 1 284,202 H337 A12,12 0 0 0 349,190 Z M349,692 A88,88 0 0 0 437,780 H525 V490 A88,88 0 0 0 437,402 H196 V490 A88,88 0 0 0 284,578 H337 A12,12 0 0 1 349,590 Z"/></svg>`;
 
 /* ---------------- navigation ---------------- */
+function netBar(){ let b = document.getElementById("netbar"); if (!b) { b = document.createElement("div"); b.id = "netbar"; b.setAttribute("role", "status"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;background:#B42318;color:#fff;text-align:center;padding:8px 12px;font-size:14px"; document.body.appendChild(b); }
+  b.textContent = t("offline"); b.hidden = navigator.onLine !== false; }
+window.addEventListener("offline", netBar); window.addEventListener("online", netBar);
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
 function setLang(l){ S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
@@ -636,6 +640,10 @@ const views = {
       <button class="btn" data-act="partnerFinish">${esc(t("phoneConsent"))}</button></div></div>`;
   },
 
+  pending(){
+    return `<div class="screen">${topbar(false)}<div class="stack" style="text-align:center;padding-top:24px"><div style="font-size:54px" aria-hidden="true">✅</div><h2>${esc(t("pendTitle"))}</h2><p class="muted">${esc(t("pendBody"))}</p><button class="btn" data-act="pendOk">${esc(t("pendOk"))}</button></div></div>`;
+  },
+
   directory(){
     const f = S.filter;
     let rows = S.partners.filter(p => (f === "all" || p.service_category === f));
@@ -652,13 +660,13 @@ const views = {
         <div class="row"><button class="btn sm grow" data-call="${esc(p.id)}">${esc(t("call"))}</button><button class="btn ghost sm" data-report="${esc(p.id)}">${esc(t("report"))}</button></div></div>`;
     }).join("");
     return `<div class="screen">${topbar(false, `<div class="row">${langSeg()}<button class="link" data-act="account">${esc(t("account"))}</button></div>`)}
-      <div class="stack"><h1>${esc(t("ask"))}</h1>
+      <div class="stack">${{pending:"bPending", rejected:"bRejected", suspended:"bSuspended"}[S.myStatus] ? `<div class="notice small">${esc(t({pending:"bPending", rejected:"bRejected", suspended:"bSuspended"}[S.myStatus]))}</div>` : ""}<h1>${esc(t("ask"))}</h1>
       <div class="field"><input id="q" type="search" value="${esc(S.q)}" placeholder="${esc(t("search"))}" aria-label="search"></div>
       <div class="pills"><button class="pill ${f==="all"?"on":""}" data-filter="all">${esc(t("all"))}</button>${cats().map(c => `<button class="pill ${f===c.code?"on":""}" data-filter="${c.code}">${esc(catName(c))}</button>`).join("")}</div>
       ${S.userLoc ? `<div class="card" style="padding:12px 14px;border-color:#0D9488;background:#F0FDFA"><div class="spread" style="align-items:flex-start;gap:10px"><div><div class="xs muted">📍 ${esc(t("liveNear"))}</div><b>${esc(S.locLabel || t("liveNoName"))}</b><div class="xs muted" style="margin-top:2px">${esc(t("liveOn"))} · ${esc(t("liveHint"))}</div></div><div class="stack" style="gap:4px;align-items:flex-end"><button class="link" data-act="live">${esc(t("live").replace(/^.*$/, S.lang === "hi" ? "फिर से लें" : "Refresh"))}</button><button class="link mut" data-act="liveStop">${esc(t("liveStop"))}</button></div></div></div>`
         : `<div class="row wrap"><button class="btn ghost sm" data-act="live">📍 ${esc(t("live"))}</button>${S.locMsg ? `<span class="xs muted">${esc(S.locMsg)}</span>` : ""}</div>`}
       <div class="notice xs">${esc(t("directoryOnly"))}</div>
-      <div class="list">${S.loading ? `<p class="empty">${esc(t("loading"))}</p>` : cards || `<p class="empty">${esc(t("noResults"))}</p>`}</div></div></div>`;
+      <div class="list">${S.loading ? `<p class="empty">${esc(t("loading"))}</p>` : S.listErr ? `<div class="card" style="text-align:center"><p>${esc(t("offline"))}</p><button class="btn sm" data-act="retry">${esc(t("retry"))}</button></div>` : cards || `<p class="empty">${esc(t("noResults"))}</p>`}</div></div></div>`;
   },
 
   account(){
@@ -717,7 +725,8 @@ function reportSheet(p){
 /* ---------------- actions ---------------- */
 async function loadPartners(){
   S.loading = true; render();
-  S.partners = await repo.list();
+  const rows = await repo.list();
+  S.listErr = rows === null; if (rows !== null || !S.partners) S.partners = rows || [];
   S.loading = false; render();
 }
 
@@ -739,6 +748,8 @@ async function enterDirectory(){
   S.preCat = null;
   go("directory");
   loadPartners();
+  S.myStatus = null;
+  if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => { S.myStatus = r && r.data ? r.data.status : null; if (S.screen === "directory") render(); });
 }
 
 const actions = {
@@ -885,8 +896,11 @@ const actions = {
     S.pstep = 0;
     if (S.editing) { S.editing = false; toast(t("editSaved")); }
     if (BR) return bridge("done", S.phonePublic);
+    if (!DEMO) { const mp = await repo.myPartner(); if (mp && mp.data && mp.data.status === "pending") return go("pending"); }
     enterDirectory();
   },
+  retry(){ loadPartners(); },
+  pendOk(){ enterDirectory(); },
   async live(){
     try {
       S.locMsg = t("liveFinding"); render();

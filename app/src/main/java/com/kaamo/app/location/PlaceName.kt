@@ -17,7 +17,7 @@ suspend fun placeLabel(location: DeviceLocation): String? = withContext(Dispatch
         val url = URL(
             String.format(
                 Locale.US,
-                "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=14&accept-language=en&lat=%.3f&lon=%.3f",
+                "https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=16&accept-language=en&lat=%.3f&lon=%.3f",
                 location.latitude, location.longitude,
             ),
         )
@@ -67,8 +67,9 @@ private fun httpGet(u: String): String? {
  * Finds places in India by name while the user types. Uses Photon (OpenStreetMap, built for search-as-you-type, forgives
  * spelling mistakes, understands Hindi and English), falling back to Nominatim. Answers are cached on the device so the
  * same text is never asked twice; the caller waits for a short typing pause (debounce) before calling.
+ * Returns null when the server could not be reached (no internet), so the screen can say so.
  */
-suspend fun searchPlaces(query: String): List<PlaceHit> = withContext(Dispatchers.IO) {
+suspend fun searchPlaces(query: String): List<PlaceHit>? = withContext(Dispatchers.IO) {
     val q = query.trim().replace(Regex("\\s+"), " ")
     if (q.isEmpty()) return@withContext emptyList()
     val key = q.lowercase(Locale.ROOT)
@@ -106,5 +107,5 @@ suspend fun searchPlaces(query: String): List<PlaceHit> = withContext(Dispatcher
         null
     }
     if (result != null) synchronized(placeCache) { placeCache[key] = result }
-    result ?: emptyList()
+    result
 }

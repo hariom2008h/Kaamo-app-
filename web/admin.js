@@ -40,15 +40,15 @@ const B = DEMO ? {
   async isAdmin(){ return true; },
   async getCfg(){ try { const o = JSON.parse(store.get("kaamo.demo.cfg") || "null"); if (o) return { version:1, config:o }; } catch(e){} return { version:1, config:clone(window.KAAMO_DEFAULT_CFG) }; },
   async saveCfg(c){ store.set("kaamo.demo.cfg", JSON.stringify(c)); return { ok:true, json:1 }; },
-  async createInvite(name, mobile, category, days){
+  async createInvite(name, mobile, category, days, skip){
     const code = Array.from(crypto.getRandomValues(new Uint8Array(6))).map(b => b.toString(16).padStart(2,"0")).join("").toUpperCase();
-    const l = demoInv(); l.unshift({ id:code, code, name, mobile, category, status:"active", expires_at:new Date(Date.now()+days*864e5).toISOString(), created_at:new Date().toISOString() });
+    const l = demoInv(); l.unshift({ id:code, code, name, mobile, category, status:"active", skip_review:!!skip, expires_at:new Date(Date.now()+days*864e5).toISOString(), created_at:new Date().toISOString() });
     store.set("kaamo.demo.invites", JSON.stringify(l)); return { ok:true, json:{ code } };
   },
   async listInvites(){ return { ok:true, json:demoInv() }; },
-  async stats(){ return { ok:true, json:{ providers:{ total:12, active:11, suspended:1, removed:0, new7:3, new30:9, demo:12 }, customers:24, reveals:{ total:58, d7:17 }, reports_open:2, invites_active:1, deletions:0,
+  async stats(){ return { ok:true, json:{ providers:{ total:12, active:11, pending:2, suspended:1, removed:0, new7:3, new30:9, demo:12 }, customers:24, reveals:{ total:58, d7:17 }, reports_open:2, invites_active:1, deletions:0,
       by_category:[{category:"plumber",n:4},{category:"electrician",n:3},{category:"jcb",n:2},{category:"tractor",n:2}], by_district:[{district:"Bhopal",n:6},{district:"Indore",n:3},{district:"Sehore",n:2}] } }; },
-  async listPartners(q, st){ const all = [["Ramesh Verma","plumber","Bhopal","9800000001","active"],["Sunil Patel","electrician","Indore","9800000002","active"],["Mohan Lal","jcb","Sehore","9800000003","suspended"]]
+  async listPartners(q, st){ const all = [["Ramesh Verma","plumber","Bhopal","9800000001","active"],["Sunil Patel","electrician","Indore","9800000002","active"],["Mohan Lal","jcb","Sehore","9800000003","suspended"],["Geeta Devi","plumber","Bhopal","9800000004","pending"]]
       .map((x, i) => ({ id:"d" + i, full_name:x[0], category:x[1], district:x[2], village:"", phone:x[3], status:x[4], is_demo:true, created_at:new Date(Date.now() - i * 864e5 * 3).toISOString() }));
     return { ok:true, json:all.filter(p => (!st || p.status === st) && (!q || (p.full_name + p.district + p.phone).toLowerCase().includes(q.toLowerCase()))) }; },
   async setPartnerStatus(){ return { ok:true }; },
@@ -61,7 +61,7 @@ const B = DEMO ? {
   async isAdmin(){ const r = await rpc("is_admin", {}); return r.ok && r.json === true; },
   async getCfg(){ const r = await rpc("get_form_config", {}); return r.ok ? r.json : null; },
   async saveCfg(c){ return rpc("admin_save_form_config", { p_config:c }); },
-  async createInvite(name, mobile, category, days){ return rpc("admin_create_invite", { p_name:name, p_mobile:mobile || null, p_category:category || null, p_days:days }); },
+  async createInvite(name, mobile, category, days, skip){ return rpc("admin_create_invite", { p_name:name, p_mobile:mobile || null, p_category:category || null, p_days:days, p_skip_review:!!skip }); },
   async listInvites(){ return rpc("admin_list_invites", {}); },
   async revoke(id){ return rpc("admin_revoke_invite", { p_id:id }); },
   async stats(){ return rpc("admin_stats", {}); },
@@ -89,7 +89,8 @@ const TX = {
     suspend:"Suspend", restore:"Restore", suspendAsk:"Suspend this listing?", suspendBody:"It will disappear from search until you restore it.", noProv:"No providers found.", demoTag:"Sample",
     rOpen:"Open", rAck:"Seen", rResolved:"Closed", rAckBtn:"Mark as seen", rResolveBtn:"Close report", rReopen:"Reopen", noReports:"No reports. Good news.",
     rsn:{ stolen_or_illegal:"Stolen or illegal", fake:"Fake listing", unsafe_use:"Unsafe use", wrong_info:"Wrong information", other:"Other" }, listing:"Listing", unknownProv:"Removed provider",
-    updated:"Updated.",
+    updated:"Updated.", sPending:"Waiting for approval", sRejected:"Not approved", approve:"Approve", reject:"Reject", callP:"Call", attnPending:n => n + " listing" + (n === 1 ? "" : "s") + " waiting for approval",
+    invReview:"When they register", invReviewOn:"I approve it first (recommended)", invReviewOff:"Goes live straight away", invReviewHint:"Use \"straight away\" only for people you already know.", directTag:"Straight away", rejectAsk:"Reject this listing?", rejectBody:"It will not show in search. The person can fix their details and send it again.", approved:"Approved. The listing is live.",
     signIn:"Admin sign in", signInSub:"Sign in with the mobile number that was added as admin.", mobile:"Mobile number", sendOtp:"Send OTP",
     enterOtp:"Enter the OTP", otpSub:"We sent a 6-digit code to +91 ", verify:"Verify and sign in", demoOtp:"Demo mode: any 6 digits work.",
     noAccess:"No access", noAccessSub:"This number has not been given admin access. Ask the owner to add it.", signOut:"Sign out",
@@ -145,7 +146,8 @@ const TX = {
     suspend:"रोकें", restore:"वापस चालू करें", suspendAsk:"यह लिस्टिंग रोकें?", suspendBody:"वापस चालू करने तक यह खोज में नहीं दिखेगी।", noProv:"कोई नहीं मिला।", demoTag:"नमूना",
     rOpen:"नई", rAck:"देखी गई", rResolved:"बंद", rAckBtn:"देख ली", rResolveBtn:"शिकायत बंद करें", rReopen:"फिर खोलें", noReports:"कोई शिकायत नहीं। अच्छी बात है।",
     rsn:{ stolen_or_illegal:"चोरी या अवैध", fake:"नकली लिस्टिंग", unsafe_use:"असुरक्षित इस्तेमाल", wrong_info:"गलत जानकारी", other:"अन्य" }, listing:"लिस्टिंग", unknownProv:"हटाया गया",
-    updated:"हो गया।",
+    updated:"हो गया।", sPending:"मंज़ूरी बाकी", sRejected:"मंज़ूर नहीं", approve:"मंज़ूर करें", reject:"अस्वीकार करें", callP:"फ़ोन करें", attnPending:n => n + " लिस्टिंग की मंज़ूरी बाकी",
+    invReview:"रजिस्टर करने पर", invReviewOn:"पहले मैं मंज़ूर करूँगा (सही रहेगा)", invReviewOff:"सीधे चालू हो जाए", invReviewHint:"\"सीधे चालू\" सिर्फ़ उनके लिए रखें जिन्हें आप पहले से जानते हैं।", directTag:"सीधे चालू", rejectAsk:"यह लिस्टिंग अस्वीकार करें?", rejectBody:"यह खोज में नहीं दिखेगी। व्यक्ति अपनी जानकारी सुधारकर फिर भेज सकता है।", approved:"मंज़ूर हो गई। लिस्टिंग चालू है।",
     signIn:"एडमिन लॉगिन", signInSub:"जिस मोबाइल नंबर को एडमिन बनाया गया है, उसी से लॉगिन करें।", mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें",
     enterOtp:"OTP डालें", otpSub:"6 अंकों का कोड +91 ", verify:"जाँचें और लॉगिन करें", demoOtp:"डेमो मोड: कोई भी 6 अंक चलेंगे।",
     noAccess:"पहुँच नहीं है", noAccessSub:"इस नंबर को एडमिन का अधिकार नहीं मिला है। मालिक से जुड़वाएँ।", signOut:"साइन आउट",
@@ -338,13 +340,14 @@ function tabInvites(){
   const st = { active:["stActive","ok"], used:["stUsed",""], revoked:["stRevoked","bad"], expired:["stExpired",""] };
   const rows = A.invites.map(i => { const s = st[i.status] || [i.status, ""]; return `<tr><td>${esc(i.name || "—")}</td><td>${esc(i.mobile ? "•••••• " + i.mobile.slice(-4) : "—")}</td>
     <td>${esc(i.category ? catLabel(A.cfg.categories.find(c => c.code === i.category) || { code:i.category, label_en:i.category }) : "—")}</td>
-    <td><span class="chip ${s[1]}">${esc(t(s[0]))}</span></td><td>${esc((i.expires_at || "").slice(0,10))}</td>
+    <td><span class="chip ${s[1]}">${esc(t(s[0]))}</span>${i.skip_review ? ` <span class="chip lock">${t("directTag")}</span>` : ""}</td><td>${esc((i.expires_at || "").slice(0,10))}</td>
     <td style="text-align:right;white-space:nowrap">${i.status === "active" ? `<button class="btn ghost sm" data-a="copy" data-v="${esc(inviteLink(i.code))}">${t("invCopy")}</button> <button class="btn ghost sm" data-a="revoke" data-id="${esc(i.id)}">${t("revoke")}</button>` : ""}</td></tr>`; }).join("");
   return `${last}<div class="panel"><header><h2>${t("newInvite")}</h2></header><div class="body">
       <div class="grid2"><div class="fld"><label for="invName">${t("invName")}</label><input type="text" id="invName" maxlength="80"></div>
         <div class="fld"><label for="invMobile">${t("invMobile")}</label><input type="text" id="invMobile" inputmode="numeric" maxlength="10"><p class="lbl" style="margin:5px 0 0">${t("invMobileHint")}</p></div></div>
       <div class="grid2"><div class="fld"><label for="invCat">${t("invCat")}</label><select id="invCat"><option value="">—</option>${A.cfg.categories.filter(c => c.enabled !== false).map(c => `<option value="${esc(c.code)}">${esc(catLabel(c))}</option>`).join("")}</select><p class="lbl" style="margin:5px 0 0">${t("invCatHint")}</p></div>
         <div class="fld"><label for="invDays">${t("invDays")}</label><input type="text" id="invDays" inputmode="numeric" value="14" maxlength="2"></div></div>
+      <div class="fld"><label for="invSkip">${t("invReview")}</label><select id="invSkip"><option value="0">${t("invReviewOn")}</option><option value="1">${t("invReviewOff")}</option></select><p class="lbl" style="margin:5px 0 0">${t("invReviewHint")}</p></div>
       <div><button class="btn" data-a="createInvite">${t("create")}</button></div></div></div>
     <div class="panel"><header><h2>${t("allInvites")}</h2></header>${rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thName")}</th><th>${t("thMobile")}</th><th>${t("thCat")}</th><th>${t("thStatus")}</th><th>${t("thExpires")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
 }
@@ -356,6 +359,7 @@ function tabHome(){
   const P = S.providers || {}, nR = S.reports_open || 0, nI = S.invites_active || 0;
   const card = (n, label, sub, tone) => `<div class="stat ${tone || ""}"><div class="n">${n}</div><div class="l">${esc(label)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
   const attn = [];
+  if (P.pending) attn.unshift(`<button class="todo bad" data-a="goPending">${ic("providers")}<span>${esc(t("attnPending")(P.pending))}</span>${ic("chev")}</button>`);
   if (nR) attn.push(`<button class="todo bad" data-tab="reports">${ic("flag")}<span>${esc(t("attnReports")(nR))}</span>${ic("chev")}</button>`);
   if (nI) attn.push(`<button class="todo" data-tab="invites">${ic("invites")}<span>${esc(t("attnInvites")(nI))}</span>${ic("chev")}</button>`);
   const bars = (rows, key, label) => { const max = Math.max(1, ...rows.map(r => r.n)); return rows.length ? rows.map(r => `<div class="bar-row"><span class="bl">${esc(label(r[key]))}</span><span class="bt"><i style="width:${Math.max(4, Math.round(r.n / max * 100))}%"></i></span><b>${r.n}</b></div>`).join("") : `<div class="empty" style="padding:16px">${t("noData")}</div>`; };
@@ -370,12 +374,14 @@ function tabHome(){
       <div class="panel"><header><h2>${t("byDist")}</h2></header><div class="body">${bars(S.by_district || [], "district", x => x)}</div></div>
     </div></div>`;
 }
-const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" ? "lock" : "bad"}">${esc(t(s === "active" ? "sActive" : s === "suspended" ? "sSuspended" : "sRemoved"))}</span>`;
+const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" || s === "pending" ? "lock" : "bad"}">${esc(t({ active:"sActive", suspended:"sSuspended", pending:"sPending", rejected:"sRejected" }[s] || "sRemoved"))}</span>`;
 function tabProviders(){
-  const L = A.partners, flt = [["", "allStatus"], ["active", "sActive"], ["suspended", "sSuspended"]];
+  const L = A.partners, flt = [["", "allStatus"], ["pending", "sPending"], ["active", "sActive"], ["suspended", "sSuspended"]];
   const rows = (L || []).map(p => `<tr><td><b>${esc(p.full_name || "—")}</b>${p.is_demo ? ` <span class="chip">${t("demoTag")}</span>` : ""}<div class="sm">${esc(p.phone || "")}</div></td>
     <td>${esc(catName(p.category))}</td><td>${esc([p.village, p.district].filter(Boolean).join(", ") || "—")}</td><td>${stChip(p.status)}</td><td class="mut">${esc(ago(p.created_at))}</td>
-    <td style="text-align:right;white-space:nowrap">${p.status === "active" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(p.id)}">${t("suspend")}</button>` : `<button class="btn ghost sm" data-a="restoreP" data-id="${esc(p.id)}">${t("restore")}</button>`}</td></tr>`).join("");
+    <td style="text-align:right;white-space:nowrap">${p.status === "active" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(p.id)}">${t("suspend")}</button>`
+      : p.status === "pending" ? `<a class="btn ghost sm" href="tel:+91${esc(p.phone)}">${t("callP")}</a> <button class="btn sm" data-a="approveP" data-id="${esc(p.id)}">${t("approve")}</button> <button class="btn ghost sm" data-a="rejectP" data-id="${esc(p.id)}">${t("reject")}</button>`
+      : `<button class="btn ghost sm" data-a="restoreP" data-id="${esc(p.id)}">${t("restore")}</button>`}</td></tr>`).join("");
   return `<div class="toolbar"><div class="searchbox">${ic("search")}<input type="text" id="pq" value="${esc(A.pq)}" placeholder="${esc(t("search"))}" autocomplete="off"></div>
       <div class="seg" role="radiogroup">${flt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${A.pst === v}" data-a="pFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>
     <div class="panel">${L === null ? `<div class="empty">…</div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thProv")}</th><th>${t("thCat")}</th><th>${t("thPlace")}</th><th>${t("thStatus")}</th><th>${t("thJoined")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noProv")}</div>`}</div>`;
@@ -393,7 +399,7 @@ const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "invites
 function viewMain(){
   const cur = TABS.find(x => x[0] === A.tab);
   const body = { home:tabHome, providers:tabProviders, reports:tabReports, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
-  const badge = k => k === "reports" && A.stats && A.stats.reports_open ? `<em class="badge">${A.stats.reports_open}</em>` : "";
+  const badge = k => { const n = !A.stats ? 0 : k === "reports" ? A.stats.reports_open : k === "providers" ? (A.stats.providers || {}).pending : 0; return n ? `<em class="badge">${n}</em>` : ""; };
   const nav = NAVG.map(([g, keys]) => `<div class="grp">${t(g)}</div>` + keys.map(k => { const x = TABS.find(y => y[0] === k); return `<button data-tab="${k}" ${A.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t(x[1])}</span>${badge(k)}</button>`; }).join("")).join("");
   const isCfg = ["form", "cats", "custom"].includes(A.tab);
   return `<div class="shell ${A.menu ? "menu-open" : ""}"><header class="topbar"><button class="ico menubtn" data-a="toggleMenu" aria-label="${esc(t("menu"))}">${ic("menu")}</button><div class="brand">${LOGO}<b>${t("appName")}</b></div><div class="tt">${t(cur[1])}</div></header>
@@ -458,7 +464,7 @@ const act = {
   async createInvite(){
     const name = ($("#invName").value || "").trim(), mobile = ($("#invMobile").value || "").replace(/\D/g, ""), cat = $("#invCat").value, days = parseInt($("#invDays").value, 10) || 14;
     if (mobile && !/^[6-9]\d{9}$/.test(mobile)) return toast(t("badMobile"));
-    const r = await B.createInvite(name, mobile, cat, days); if (!r.ok) return toast(errMsg(r));
+    const r = await B.createInvite(name, mobile, cat, days, $("#invSkip").value === "1"); if (!r.ok) return toast(errMsg(r));
     A.lastInvite = { code:r.json.code, name, mobile }; await refreshInvites(); render(); },
   async revoke(el){ if (!(await ask({ title:t("revokeAsk"), body:t("revokeBody"), ok:t("revoke"), danger:true }))) return;
     const r = await B.revoke(el.dataset.id); if (!r.ok) return toast(errMsg(r)); await refreshInvites(); render(); },
@@ -466,6 +472,10 @@ const act = {
   pFilter(el){ A.pst = el.dataset.v; loadPartners().then(render); },
   async suspendP(el){ if (!(await ask({ title:t("suspendAsk"), body:t("suspendBody"), ok:t("suspend"), danger:true }))) return;
     const r = await B.setPartnerStatus(el.dataset.id, "suspended"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats(), A.tab === "reports" ? loadReports() : 0]); render(); },
+  async approveP(el){ const r = await B.setPartnerStatus(el.dataset.id, "active"); if (!r.ok) return toast(errMsg(r)); toast(t("approved")); await Promise.all([loadPartners(), loadStats()]); render(); },
+  async rejectP(el){ if (!(await ask({ title:t("rejectAsk"), body:t("rejectBody"), ok:t("reject"), danger:true }))) return;
+    const r = await B.setPartnerStatus(el.dataset.id, "rejected"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats()]); render(); },
+  goPending(){ A.tab = "providers"; A.pst = "pending"; A.partners = null; render(); loadTab(); },
   async restoreP(el){ const r = await B.setPartnerStatus(el.dataset.id, "active"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats()]); render(); },
   async rStatus(el){ const r = await B.setReportStatus(el.dataset.id, el.dataset.v); if (!r.ok) return toast(errMsg(r)); await Promise.all([loadReports(), loadStats()]); render(); },
   async copy(el){ try { await navigator.clipboard.writeText(el.dataset.v); toast(t("copied")); } catch(e){ await ask({ title:t("copyManual"), input:true, value:el.dataset.v }); } },

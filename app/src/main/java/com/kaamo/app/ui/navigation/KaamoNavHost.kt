@@ -97,6 +97,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
     var policyNext by remember { mutableStateOf(Routes.CUSTOMER) }
 
     var partners by remember { mutableStateOf(emptyList<Partner>()) }
+    var listFailed by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableStateOf(0) }
     var userLocation by remember { mutableStateOf<DeviceLocation?>(null) }
     var locationLabel by remember { mutableStateOf<String?>(null) }
@@ -104,7 +105,11 @@ fun KaamoNavHost(inviteCode: String? = null) {
         locationLabel = null
         userLocation?.let { locationLabel = placeLabel(it) }
     }
-    LaunchedEffect(reloadKey, userLocation) { partners = services.partners.listPartners(userLocation) }
+    LaunchedEffect(reloadKey, userLocation) {
+        val rows = services.partners.listPartners(userLocation)
+        listFailed = rows == null
+        if (rows != null) partners = rows
+    }
 
     fun record(type: ConsentType, action: ConsentAction, version: String) {
         scope.launch { services.consent.record(ConsentEvent(type, action, version, vm.language.code)) }
@@ -352,6 +357,8 @@ fun KaamoNavHost(inviteCode: String? = null) {
         composable(Routes.DIRECTORY) {
             DirectoryScreen(
                 partners = partners,
+                loadFailed = listFailed,
+                onRetry = { reloadKey++ },
                 hasLocation = userLocation != null,
                 locationLabel = locationLabel,
                 onLocation = { userLocation = it },

@@ -40,10 +40,11 @@ class SupabaseAuthRepository(private val api: SupabaseApi) : AuthRepository {
 }
 
 class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepository {
-    override suspend fun listPartners(location: DeviceLocation?): List<Partner> {
+    override suspend fun listPartners(location: DeviceLocation?): List<Partner>? {
         val args = JSONObject()
         if (location != null) args.put("p_lat", location.latitude).put("p_lng", location.longitude)
         val response = api.rpc("list_partners", args)
+        if (response.code == -1 || response.code >= 500) return null
         if (!response.ok) return emptyList()
         return try {
             val rows = JSONArray(response.body)

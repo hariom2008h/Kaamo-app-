@@ -109,6 +109,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun DirectoryScreen(
     partners: List<Partner>,
+    loadFailed: Boolean = false,
+    onRetry: () -> Unit = {},
     hasLocation: Boolean,
     locationLabel: String? = null,
     onLocation: (DeviceLocation?) -> Unit,
@@ -286,7 +288,17 @@ fun DirectoryScreen(
                         color = KaamoColors.Muted,
                     )
                 }
-                if (results.isEmpty()) {
+                if (loadFailed && results.isEmpty()) {
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("No internet", style = MaterialTheme.typography.titleMedium)
+                            Spacer(Modifier.height(6.dp))
+                            Text("Turn on mobile data or Wi-Fi, then try again.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                            Spacer(Modifier.height(16.dp))
+                            GradientButton(text = "Try again", onClick = onRetry, height = 48.dp)
+                        }
+                    }
+                } else if (results.isEmpty()) {
                     item {
                         Text(
                             text = "No one found. Try a different search or filter.",
@@ -527,11 +539,13 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
     var hits by remember { mutableStateOf<List<PlaceHit>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
+    var offline by remember { mutableStateOf(false) }
     // Search as the user types: wait for a short pause (saves the server), cancel the older lookup when typing continues.
     LaunchedEffect(text) {
         val q = text.trim()
         if (q.isEmpty()) { hits = emptyList(); searching = false; searched = false; return@LaunchedEffect }
         // 1) Instant, offline, spelling-tolerant suggestions from the very first letter (no server load).
+        offline = false
         val local = localPlaces(q)
         hits = local
         searched = local.isNotEmpty()
@@ -539,7 +553,9 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
         if (q.length < 3) { searching = false; return@LaunchedEffect }
         searching = true
         delay(450)
-        val remote = searchPlaces(q)
+        val found = searchPlaces(q)
+        offline = found == null
+        val remote = found ?: emptyList()
         hits = (local + remote).distinctBy { it.label.substringBefore(",").lowercase() }.take(8)
         searching = false
         searched = true
@@ -553,7 +569,7 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Text("Change place", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
-            Text("Results are shown near this place.", style = MaterialTheme.typography.bodyMedium)
+            Text("Results are shown near this place. If the village name looks wrong, search for your village below.", style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(16.dp))
             GradientButton(text = "Use my current location", onClick = onUseGps, height = 48.dp)
             Spacer(Modifier.height(16.dp))
@@ -568,6 +584,7 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
             Spacer(Modifier.height(8.dp))
             when {
                 searching && hits.isEmpty() -> Text("Searching…", style = MaterialTheme.typography.bodyMedium)
+                offline && !searching && hits.isEmpty() -> Text("No internet. Turn on mobile data or Wi-Fi to search for villages.", style = MaterialTheme.typography.bodyMedium)
                 searched && !searching && hits.isEmpty() -> Text("No place found. Try another spelling.", style = MaterialTheme.typography.bodyMedium)
                 else -> hits.forEach { hit ->
                     Text(
