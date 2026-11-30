@@ -384,7 +384,7 @@ function netBar(){ let b = document.getElementById("netbar"); if (!b) { b = docu
   b.textContent = t("offline"); b.hidden = navigator.onLine !== false; }
 window.addEventListener("offline", netBar); window.addEventListener("online", netBar);
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
-function setLang(l){ S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
+function setLang(l){ bridge("setLanguage", l); S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
 const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${logo()}${APP_NAME}</div>`}${right || langSeg()}</div>`;
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
@@ -919,7 +919,7 @@ const actions = {
     enterDirectory();
   },
   retry(){ loadPartners(); },
-  pickLang(el){ S.lang = el.dataset.v; store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); document.documentElement.lang = S.lang; go("auth"); },
+  pickLang(el){ S.lang = el.dataset.v; bridge("setLanguage", S.lang); store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); document.documentElement.lang = S.lang; go("auth"); },
   async saveProfile(){
     S.name = ($("#name").value || "").trim(); syncPartner();
     if (!geoNeeded()) S.area = ($("#area").value || "").trim();
@@ -1106,6 +1106,6 @@ render();
       return gate(() => needForm ? go("partner") : enterDirectory());
     }
   }
-  go(S.invite || roleGiven || store.get("kaamo.langSet") ? "auth" : "lang");
+  go(S.invite || roleGiven || (store.get("kaamo.langSet") || (BR && QS.get("langSet"))) ? "auth" : "lang");
 })();
 })();

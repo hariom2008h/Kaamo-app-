@@ -26,6 +26,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         inviteCode = inviteFrom(intent)
         ThemeState.dark = AppPrefs.dark(this)
+        com.kaamo.app.ui.i18n.Lang.init(this)
         setContent {
             val dark = ThemeState.dark
             // Status/navigation bar icons follow the theme.

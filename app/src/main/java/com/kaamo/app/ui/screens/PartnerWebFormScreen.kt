@@ -27,7 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
+import com.kaamo.app.ui.i18n.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -105,7 +105,7 @@ fun PartnerWebFormScreen(
                     settings.setGeolocationEnabled(true)
                     setBackgroundColor(android.graphics.Color.WHITE)
                     addJavascriptInterface(
-                        KaamoBridge(api, onClose = { latestClose() }, onDone = { latestDone(it) }),
+                        KaamoBridge(api, context.applicationContext, onClose = { latestClose() }, onDone = { latestDone(it) }),
                         "KaamoAndroid",
                     )
                     webViewClient = object : WebViewClient() {
@@ -180,6 +180,7 @@ fun PartnerWebFormScreen(
 /** What the embedded page may call. Only the app's own https page is ever loaded into this WebView. */
 private class KaamoBridge(
     private val api: SupabaseApi,
+    private val appContext: android.content.Context,
     private val onClose: () -> Unit,
     private val onDone: (Boolean) -> Unit,
 ) {
@@ -196,6 +197,11 @@ private class KaamoBridge(
     /** The sign-up page tells the app which kind of account was chosen ("partner" or "customer"). */
     @JavascriptInterface fun setRole(role: String) {
         api.role = if (role == "partner") com.kaamo.app.model.UserRole.Partner.name else com.kaamo.app.model.UserRole.Customer.name
+    }
+
+    /** The page reports the language picked at the start so the whole app follows it. */
+    @JavascriptInterface fun setLanguage(code: String) {
+        main.post { com.kaamo.app.ui.i18n.Lang.set(appContext, code == "hi") }
     }
 
     @JavascriptInterface fun close() {

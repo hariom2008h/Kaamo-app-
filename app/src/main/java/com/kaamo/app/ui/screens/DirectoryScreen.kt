@@ -65,7 +65,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
+import com.kaamo.app.ui.i18n.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -133,7 +133,7 @@ fun DirectoryScreen(
     val requestLocation = rememberLocationRequester { fix ->
         onLocation(fix)
         if (fix == null) {
-            scope.launch { snackbar.showSnackbar("Couldn't get your location. Turn on location and allow permission.") }
+            scope.launch { snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Couldn't get your location. Turn on location and allow permission.")) }
         }
     }
     // Permission was asked on first launch; if it was granted, pick the position up straight away.
@@ -349,7 +349,7 @@ fun DirectoryScreen(
             onSubmit = { reason ->
                 reporting = null
                 onReport(partner.id, reason)
-                scope.launch { snackbar.showSnackbar("Report received. We acknowledge every report within 24 hours.") }
+                scope.launch { snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Report received. We acknowledge every report within 24 hours.")) }
             },
         )
     }
@@ -370,13 +370,13 @@ fun DirectoryScreen(
                             Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", result.phoneNumber, null)),
                         )
                         RevealResult.RateLimited ->
-                            snackbar.showSnackbar("You've reached the hourly call limit. Please try again later.")
+                            snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("You've reached the hourly call limit. Please try again later."))
                         RevealResult.ListingUnavailable ->
-                            snackbar.showSnackbar("This listing is no longer available.")
+                            snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("This listing is no longer available."))
                         RevealResult.SignInRequired ->
-                            snackbar.showSnackbar("Please sign in to call.")
+                            snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Please sign in to call."))
                         RevealResult.NetworkError ->
-                            snackbar.showSnackbar("Couldn't connect. Check your internet and try again.")
+                            snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Couldn't connect. Check your internet and try again."))
                     }
                 }
             },

@@ -8,5 +8,7 @@ object AppPrefs {
     fun dark(c: Context): Boolean = p(c).getBoolean("dark", false)
     fun setDark(c: Context, v: Boolean) = p(c).edit().putBoolean("dark", v).apply()
     fun askedLocation(c: Context): Boolean = p(c).getBoolean("asked_location", false)
+    fun lang(c: Context): String? = p(c).getString("lang", null)
+    fun setLang(c: Context, v: String) = p(c).edit().putString("lang", v).apply()
     fun setAskedLocation(c: Context) = p(c).edit().putBoolean("asked_location", true).apply()
 }

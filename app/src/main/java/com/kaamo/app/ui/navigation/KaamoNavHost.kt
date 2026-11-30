@@ -31,6 +31,7 @@ import com.kaamo.app.location.DeviceLocation
 import com.kaamo.app.location.placeLabel
 import com.kaamo.app.legal.LegalConfig
 import com.kaamo.app.model.ConsentAction
+import com.kaamo.app.model.NoticeLanguage
 import com.kaamo.app.model.ConsentEvent
 import com.kaamo.app.model.ConsentType
 import com.kaamo.app.model.Partner
@@ -71,6 +72,9 @@ fun KaamoNavHost(inviteCode: String? = null) {
     var editListing by remember { mutableStateOf(false) }
     val nav = rememberNavController()
     val context = LocalContext.current
+    LaunchedEffect(com.kaamo.app.ui.i18n.Lang.hindi) {
+        vm.language = if (com.kaamo.app.ui.i18n.Lang.hindi) NoticeLanguage.Hindi else NoticeLanguage.English
+    }
     val scope = rememberCoroutineScope()
     val vm: OnboardingViewModel = viewModel()
 
@@ -117,7 +121,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
         scope.launch { services.consent.record(ConsentEvent(type, action, version, vm.language.code)) }
     }
 
-    fun toast(message: String) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    fun toast(message: String) = Toast.makeText(context, com.kaamo.app.ui.i18n.tr(message), Toast.LENGTH_SHORT).show()
 
     fun openUrl(url: String) = context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
 
@@ -195,7 +199,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 LaunchedEffect(Unit) { nav.navigate(Routes.ROLE) { popUpTo(Routes.ONBOARD) { inclusive = true } } }
             } else {
                 val url = remember(inviteCode) {
-                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&flow=onboard"
+                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&flow=onboard" + (if (com.kaamo.app.ui.i18n.Lang.chosen) "&lang=${com.kaamo.app.ui.i18n.Lang.code}&langSet=1" else "")
                     if (inviteCode != null) "$base&invite=${Uri.encode(inviteCode)}" else base
                 }
                 PartnerWebFormScreen(
@@ -216,7 +220,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
         composable(Routes.ROLE) {
             RoleSelectionScreen(
                 language = vm.language,
-                onLanguageChange = { vm.language = it },
+                onLanguageChange = { vm.language = it; com.kaamo.app.ui.i18n.Lang.set(context, it == NoticeLanguage.Hindi) },
                 onRequestLanguage = ::requestLanguage,
                 onContinue = { role ->
                     vm.role = role
@@ -320,7 +324,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
             if (api == null) {
                 LaunchedEffect(Unit) { nav.navigate(Routes.PARTNER_DETAILS) { popUpTo(Routes.PARTNER_WEB) { inclusive = true } } }
             } else {
-                val lang = vm.language.code
+                val lang = com.kaamo.app.ui.i18n.Lang.code
                 val url = remember(lang, inviteCode, editListing) {
                     val base = "${AppConfig.WEB_URL}/app.html?embed=1&lang=$lang" + if (editListing) "&edit=1" else ""
                     if (inviteCode != null) "$base&invite=${Uri.encode(inviteCode)}" else base
@@ -402,7 +406,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
             AccountScreen(
                 role = vm.role,
                 language = vm.language,
-                onLanguageChange = { vm.language = it },
+                onLanguageChange = { vm.language = it; com.kaamo.app.ui.i18n.Lang.set(context, it == NoticeLanguage.Hindi) },
                 onRequestLanguage = ::requestLanguage,
                 phonePublic = vm.phonePublic,
                 lastConsentChange = vm.lastConsentChange,
