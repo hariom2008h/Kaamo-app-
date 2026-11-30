@@ -526,14 +526,15 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
     var hits by remember { mutableStateOf<List<PlaceHit>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searched by remember { mutableStateOf(false) }
-    fun search() {
-        if (text.trim().length < 2 || searching) return
-        scope.launch {
-            searching = true
-            hits = searchPlaces(text)
-            searching = false
-            searched = true
-        }
+    // Search as the user types: wait for a short pause (saves the server), cancel the older lookup when typing continues.
+    LaunchedEffect(text) {
+        val q = text.trim()
+        if (q.isEmpty()) { hits = emptyList(); searching = false; searched = false; return@LaunchedEffect }
+        delay(300)
+        searching = true
+        hits = searchPlaces(q)
+        searching = false
+        searched = true
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -551,15 +552,15 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
             KaamoTextField(
                 value = text,
                 onValueChange = { text = it },
-                placeholder = "Or type a village, town or area",
+                placeholder = "Type a village, town or area (हिंदी भी चलेगा)",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search place") },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { search() }),
+                keyboardActions = KeyboardActions(onSearch = { }),
             )
             Spacer(Modifier.height(8.dp))
             when {
-                searching -> Text("Searching…", style = MaterialTheme.typography.bodyMedium)
-                searched && hits.isEmpty() -> Text("No place found. Try another spelling.", style = MaterialTheme.typography.bodyMedium)
+                searching && hits.isEmpty() -> Text("Searching…", style = MaterialTheme.typography.bodyMedium)
+                searched && !searching && hits.isEmpty() -> Text("No place found. Try another spelling.", style = MaterialTheme.typography.bodyMedium)
                 else -> hits.forEach { hit ->
                     Text(
                         text = hit.label,

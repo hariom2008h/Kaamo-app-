@@ -45,24 +45,55 @@ suspend fun placeLabel(location: DeviceLocation): String? = withContext(Dispatch
 /** A place the user typed to search for (a village, town or area). */
 data class PlaceHit(val label: String, val location: DeviceLocation)
 
-/** Finds places in India by name from OpenStreetMap (straight from the device). Empty when nothing matches or offline. */
+private val placeCache = object : LinkedHashMap<String, List<PlaceHit>>(64, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<PlaceHit>>?) = size > 80
+}
+
+private fun httpGet(u: String): String? {
+    val conn = (URL(u).openConnection() as HttpURLConnection).apply {
+        connectTimeout = 6000
+        readTimeout = 6000
+        setRequestProperty("User-Agent", "Kaamo-directory-android/1.0 (https://kaamo-web.vercel.app)")
+        setRequestProperty("Accept", "application/json")
+    }
+    return try {
+        if (conn.responseCode == 200) conn.inputStream.bufferedReader().readText() else null
+    } finally {
+        conn.disconnect()
+    }
+}
+
+/**
+ * Finds places in India by name while the user types. Uses Photon (OpenStreetMap, built for search-as-you-type, forgives
+ * spelling mistakes, understands Hindi and English), falling back to Nominatim. Answers are cached on the device so the
+ * same text is never asked twice; the caller waits for a short typing pause (debounce) before calling.
+ */
 suspend fun searchPlaces(query: String): List<PlaceHit> = withContext(Dispatchers.IO) {
-    val q = query.trim()
-    if (q.length < 2) return@withContext emptyList()
-    try {
-        val url = URL(
-            "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=in&accept-language=en&q=" +
-                java.net.URLEncoder.encode(q, "UTF-8"),
-        )
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            connectTimeout = 8000
-            readTimeout = 8000
-            setRequestProperty("User-Agent", "Kaamo-directory-android/1.0 (https://kaamo-web.vercel.app)")
-            setRequestProperty("Accept", "application/json")
+    val q = query.trim().replace(Regex("\\s+"), " ")
+    if (q.isEmpty()) return@withContext emptyList()
+    val key = q.lowercase(Locale.ROOT)
+    synchronized(placeCache) { placeCache[key] }?.let { return@withContext it }
+    val enc = java.net.URLEncoder.encode(q, "UTF-8")
+    val hits: List<PlaceHit>? = try {
+        httpGet("https://photon.komoot.io/api/?limit=8&bbox=68.1,6.7,97.5,35.7&lat=22.5&lon=79&q=$enc")?.let { body ->
+            val arr = JSONObject(body).optJSONArray("features") ?: return@let emptyList()
+            (0 until arr.length()).mapNotNull { i ->
+                val f = arr.optJSONObject(i) ?: return@mapNotNull null
+                val pr = f.optJSONObject("properties") ?: return@mapNotNull null
+                if (pr.optString("countrycode").let { it.isNotEmpty() && it != "IN" }) return@mapNotNull null
+                val c = f.optJSONObject("geometry")?.optJSONArray("coordinates") ?: return@mapNotNull null
+                fun s(k: String) = pr.optString(k).takeIf { it.isNotBlank() }
+                val name = s("name") ?: return@mapNotNull null
+                val label = listOfNotNull(name, s("district") ?: s("county"), s("state")).distinct().joinToString(", ")
+                PlaceHit(label, DeviceLocation(c.optDouble(1), c.optDouble(0)))
+            }.distinctBy { it.label }.take(6)
         }
-        try {
-            if (conn.responseCode != 200) return@withContext emptyList()
-            val arr = org.json.JSONArray(conn.inputStream.bufferedReader().readText())
+    } catch (e: Exception) {
+        null
+    }
+    val result = hits ?: try {
+        httpGet("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=in&accept-language=en&q=$enc")?.let { body ->
+            val arr = org.json.JSONArray(body)
             (0 until arr.length()).mapNotNull { i ->
                 val o = arr.optJSONObject(i) ?: return@mapNotNull null
                 val lat = o.optString("lat").toDoubleOrNull() ?: return@mapNotNull null
@@ -70,10 +101,10 @@ suspend fun searchPlaces(query: String): List<PlaceHit> = withContext(Dispatcher
                 val name = o.optString("display_name").split(",").map { it.trim() }.filter { it.isNotEmpty() }.take(3).joinToString(", ")
                 PlaceHit(name.ifBlank { q }, DeviceLocation(lat, lon))
             }
-        } finally {
-            conn.disconnect()
         }
     } catch (e: Exception) {
-        emptyList()
+        null
     }
+    if (result != null) synchronized(placeCache) { placeCache[key] = result }
+    result ?: emptyList()
 }
