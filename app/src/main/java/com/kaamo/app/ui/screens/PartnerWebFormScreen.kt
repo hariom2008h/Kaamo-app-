@@ -193,6 +193,11 @@ private class KaamoBridge(
 
     @JavascriptInterface fun clearSession() = api.clearSession()
 
+    /** The sign-up page tells the app which kind of account was chosen ("partner" or "customer"). */
+    @JavascriptInterface fun setRole(role: String) {
+        api.role = if (role == "partner") com.kaamo.app.model.UserRole.Partner.name else com.kaamo.app.model.UserRole.Customer.name
+    }
+
     @JavascriptInterface fun close() {
         main.post { onClose() }
     }

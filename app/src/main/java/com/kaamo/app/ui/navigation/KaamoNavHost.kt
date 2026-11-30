@@ -59,6 +59,7 @@ private object Routes {
     const val CUSTOMER = "customer-details"
     const val PARTNER_DETAILS = "partner-details"
     const val PARTNER_WEB = "partner-web"
+    const val ONBOARD = "onboard"
     const val PARTNER_DECLARATION = "partner-declaration"
     const val PARTNER_CONSENT = "partner-consent"
     const val DIRECTORY = "directory"
@@ -90,7 +91,8 @@ fun KaamoNavHost(inviteCode: String? = null) {
             vm.role = UserRole.Partner
             services.api?.role = UserRole.Partner.name
             val route = nav.currentDestination?.route
-            if (route != null && route != Routes.SPLASH && route != Routes.AUTH) nav.navigate(Routes.AUTH) { launchSingleTop = true }
+            val target = if (services.api != null) Routes.ONBOARD else Routes.AUTH
+            if (route != null && route != Routes.SPLASH && route != target) nav.navigate(target) { launchSingleTop = true }
         }
     }
     var policyStatus by remember { mutableStateOf<PolicyStatus?>(null) }
@@ -128,7 +130,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
 
     fun signOutToStart() {
         services.api?.clearSession()
-        nav.navigate(Routes.ROLE) { popUpTo(nav.graph.id) { inclusive = true } }
+        nav.navigate(if (services.api != null) Routes.ONBOARD else Routes.ROLE) { popUpTo(nav.graph.id) { inclusive = true } }
     }
 
     fun goToDirectory() {
@@ -179,10 +181,36 @@ fun KaamoNavHost(inviteCode: String? = null) {
                             }
                         }
                     } else {
-                        nav.navigate(if (inviteCode != null) Routes.AUTH else Routes.ROLE) { popUpTo(Routes.SPLASH) { inclusive = true } }
+                        // Live backend: sign-in and sign-up run in the shared Hindi/English page (language, mobile, name, place, role).
+                        val first = if (api != null) Routes.ONBOARD else if (inviteCode != null) Routes.AUTH else Routes.ROLE
+                        nav.navigate(first) { popUpTo(Routes.SPLASH) { inclusive = true } }
                     }
                 },
             )
+        }
+
+        composable(Routes.ONBOARD) {
+            val api = services.api
+            if (api == null) {
+                LaunchedEffect(Unit) { nav.navigate(Routes.ROLE) { popUpTo(Routes.ONBOARD) { inclusive = true } } }
+            } else {
+                val url = remember(inviteCode) {
+                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&flow=onboard"
+                    if (inviteCode != null) "$base&invite=${Uri.encode(inviteCode)}" else base
+                }
+                PartnerWebFormScreen(
+                    url = url,
+                    api = api,
+                    onClose = { (context as? android.app.Activity)?.finish() },
+                    onDone = { phonePublic ->
+                        vm.phonePublic = phonePublic
+                        if (phonePublic) vm.lastConsentChange = Instant.now()
+                        vm.role = UserRole.values().firstOrNull { it.name == api.role } ?: UserRole.Customer
+                        goToDirectory()
+                    },
+                    onOpenExternal = ::openUrl,
+                )
+            }
         }
 
         composable(Routes.ROLE) {

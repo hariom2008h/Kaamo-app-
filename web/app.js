@@ -8,6 +8,7 @@ const VER = "v1.0_2026";
 // through the KaamoAndroid bridge, so the service-provider form is one shared codebase.
 const QS = new URLSearchParams(location.search);
 const BR = QS.get("embed") === "1" && window.KaamoAndroid ? window.KaamoAndroid : null;
+const ONB = !!(window.KaamoAndroid && QS.get("embed") === "1" && QS.get("flow") === "onboard"); // Android: the whole sign-up runs here, in Hindi/English
 const bridge = (fn, ...a) => { try { return BR && typeof BR[fn] === "function" ? BR[fn](...a) : null; } catch(e){ return null; } };
 const GRIEVANCE_EMAIL = "grievance@kaamo.com";
 
@@ -62,7 +63,7 @@ const T = {
     phoneToggle:"Show my number to Kaamo customers", phoneConsent:"Done — open directory",
     search:"Search plumber, JCB, borewell…", all:"All", live:"Use my live location", liveOn:"Showing nearest first", liveNear:"Showing results near", liveNoName:"your current GPS position", liveStop:"Stop", liveFinding:"Finding your location…", liveHint:"Distances are approximate, in a straight line.", liveFail:"Location not available. Allow location access in your browser.",
     away:"km away", verifiedAcc:"Phone verified account", selfDecl:"Self-declared by provider", call:"Call", report:"Report",
-    noResults:"No one found. Try another category or clear search.", loading:"Loading…", offline:"No internet. Turn on mobile data or Wi-Fi and try again.", retry:"Try again", pendTitle:"We have your details", pendBody:"We will check your listing and may call you on your mobile number. It will show in search once approved.", pendOk:"OK, go to the app", bPending:"Your listing is under review. It will show in search after approval.", bRejected:"Your listing was not approved. Edit your details and send again.", bSuspended:"Your listing is paused. Contact us if this is a mistake.",
+    noResults:"No one found. Try another category or clear search.", loading:"Loading…", langTitle:"Choose your language", profTitle:"Your name and place", profSub:"Tell us once. We will remember it.", intentTitle:"What do you want to do?", intentCust:"I need work done", intentCustSub:"Find plumbers, JCB, workers and more near you.", intentProv:"I do this work", intentProvSub:"List your service and get calls from people nearby.", offline:"No internet. Turn on mobile data or Wi-Fi and try again.", retry:"Try again", pendTitle:"We have your details", pendBody:"We will check your listing and may call you on your mobile number. It will show in search once approved.", pendOk:"OK, go to the app", bPending:"Your listing is under review. It will show in search after approval.", bRejected:"Your listing was not approved. Edit your details and send again.", bSuspended:"Your listing is paused. Contact us if this is a mistake.",
     precallTitle:"Before you call", precall:"You are speaking directly with the service provider. Kaamo does not verify the person, machine, licence, insurance or skill. Please check these yourself and agree the price before any work begins.",
     precallCheck:"I understand and will check the provider, documents and site safety myself.", callNow:"Call now", cancel:"Cancel",
     signIn:"Please sign in to call.", rateLimited:"You have reached the call limit. Try again later.", unavailable:"This listing is no longer available.", netErr:"Network problem. Try again.",
@@ -106,7 +107,7 @@ const T = {
     phoneToggle:"मेरा नंबर Kaamo के ग्राहकों को दिखाएँ", phoneConsent:"हो गया — डायरेक्टरी खोलें",
     search:"प्लंबर, JCB, बोरवेल खोजें…", all:"सभी", live:"मेरी लाइव लोकेशन लें", liveOn:"सबसे पास वाले पहले", liveNear:"इस जगह के पास के नतीजे दिख रहे हैं", liveNoName:"आपकी मौजूदा GPS लोकेशन", liveStop:"बंद करें", liveFinding:"आपकी लोकेशन ढूँढ रहे हैं…", liveHint:"दूरी अनुमानित है, सीधी रेखा में।", liveFail:"लोकेशन नहीं मिली। ब्राउज़र में लोकेशन की अनुमति दें।",
     away:"किमी दूर", verifiedAcc:"फ़ोन सत्यापित अकाउंट", selfDecl:"सेवा देने वाले की स्वयं-घोषणा", call:"कॉल करें", report:"रिपोर्ट",
-    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…", offline:"इंटरनेट बंद है। मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।", retry:"फिर कोशिश करें", pendTitle:"आपकी जानकारी हमें मिल गई", pendBody:"हम आपकी लिस्टिंग की जाँच करेंगे और ज़रूरत हो तो आपके मोबाइल नंबर पर फ़ोन करेंगे। मंज़ूरी के बाद यह खोज में दिखेगी।", pendOk:"ठीक है, ऐप खोलें", bPending:"आपकी लिस्टिंग की जाँच चल रही है। मंज़ूरी के बाद यह खोज में दिखेगी।", bRejected:"आपकी लिस्टिंग मंज़ूर नहीं हुई। अपनी जानकारी सुधारकर फिर भेजें।", bSuspended:"आपकी लिस्टिंग रोकी गई है। गलती लगे तो हमसे संपर्क करें।",
+    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…", langTitle:"अपनी भाषा चुनें", profTitle:"आपका नाम और जगह", profSub:"बस एक बार बताइए। हम याद रखेंगे।", intentTitle:"आप क्या करना चाहते हैं?", intentCust:"मुझे काम करवाना है", intentCustSub:"प्लंबर, JCB, मज़दूर और बहुत कुछ अपने पास ढूँढें।", intentProv:"मैं यह काम करता हूँ", intentProvSub:"अपनी सेवा लिस्ट करें और पास के लोगों के फ़ोन पाएँ।", offline:"इंटरनेट बंद है। मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।", retry:"फिर कोशिश करें", pendTitle:"आपकी जानकारी हमें मिल गई", pendBody:"हम आपकी लिस्टिंग की जाँच करेंगे और ज़रूरत हो तो आपके मोबाइल नंबर पर फ़ोन करेंगे। मंज़ूरी के बाद यह खोज में दिखेगी।", pendOk:"ठीक है, ऐप खोलें", bPending:"आपकी लिस्टिंग की जाँच चल रही है। मंज़ूरी के बाद यह खोज में दिखेगी।", bRejected:"आपकी लिस्टिंग मंज़ूर नहीं हुई। अपनी जानकारी सुधारकर फिर भेजें।", bSuspended:"आपकी लिस्टिंग रोकी गई है। गलती लगे तो हमसे संपर्क करें।",
     precallTitle:"कॉल से पहले", precall:"आप सीधे सेवा देने वाले से बात कर रहे हैं। Kaamo किसी व्यक्ति, मशीन, लाइसेंस, बीमा या हुनर की जाँच नहीं करता। काम शुरू करने से पहले इन्हें खुद जाँच लें और दाम पहले तय कर लें।",
     precallCheck:"मैं समझता/समझती हूँ और सेवा देने वाले, दस्तावेज़ व साइट की सुरक्षा खुद जाँचूँगा/जाँचूँगी।", callNow:"अभी कॉल करें", cancel:"रद्द करें",
     signIn:"कॉल करने के लिए साइन इन करें।", rateLimited:"कॉल की सीमा पूरी हो गई। बाद में कोशिश करें।", unavailable:"यह लिस्टिंग अब उपलब्ध नहीं है।", netErr:"नेटवर्क में दिक्कत। फिर कोशिश करें।",
@@ -389,7 +390,7 @@ const topbar = (back, right) => `<div class="top">${back ? `<button class="link"
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
 const pSteps = () => {
   const cfs = customFor(S.cat);
-  const list = ["name", "work"];
+  const list = S.profileDone ? ["work"] : ["name", "work"];
   if (fstate("village") !== "off" || fstate("district") !== "off" || fstate("areas") !== "off" || fstate("gps") !== "off") list.push("place");
   if (fstate("rate") !== "off" || cfs.length) list.push("more");
   return list;
@@ -512,6 +513,25 @@ function locationBlock(){
 const views = {
   splash(){ return `<div class="center"><div class="splash-mark">${logo()}</div><div class="splash-name">${APP_NAME}</div><p class="muted">${esc(t("tagline"))}</p></div>`; },
 
+  lang(){
+    return `<div class="screen"><div class="top"><div class="brand">${logo()}${APP_NAME}</div></div><div class="gap24" style="margin-top:28px"><h1>भाषा चुनें<br><span class="muted" style="font-size:.6em;font-weight:500">Choose your language</span></h1>
+      <div class="stack"><button class="card bigpick" data-act="pickLang" data-v="hi"><h2 style="margin:0">हिन्दी</h2></button><button class="card bigpick" data-act="pickLang" data-v="en"><h2 style="margin:0">English</h2></button></div></div></div>`;
+  },
+
+  profile(){
+    const area = geoNeeded() ? locationBlock() : field("area", t("yourArea"), S.area);
+    return `<div class="screen">${topbar(true)}${steps(1, S.role === "partner" ? 4 : 2)}<div class="stack" style="margin-top:12px"><div><h2>${esc(t("profTitle"))}</h2><p class="muted small">${esc(t("profSub"))}</p></div>
+      ${field("name", t("yourName"), S.name)}${area}
+      <button class="btn" data-act="saveProfile">${esc(t("continue"))}</button></div></div>`;
+  },
+
+  intent(){
+    return `<div class="screen">${topbar(true)}${steps(2, 2)}<div class="gap24" style="margin-top:20px"><h1>${esc(t("intentTitle"))}</h1><div class="stack">
+      <button class="card bigpick" data-act="intent" data-v="customer"><h3>${esc(t("intentCust"))}</h3><p class="muted small">${esc(t("intentCustSub"))}</p></button>
+      <button class="card bigpick" data-act="intent" data-v="partner"><h3>${esc(t("intentProv"))}</h3><p class="muted small">${esc(t("intentProvSub"))}</p></button></div>
+      <div class="notice">${esc(t("directoryOnly"))}</div></div></div>`;
+  },
+
   role(){
     return `<div class="screen">${topbar(false)}
       <div class="gap24" style="margin-top:20px"><h1>${esc(t("chooseRole"))}</h1>
@@ -545,7 +565,7 @@ const views = {
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
         <p class="xs">${legalLinks()}</p>
         <button class="btn" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
-        ${S.role !== "partner" ? `<button class="link mut" data-act="authSwitch">${esc(t("useEmail"))}</button>` : ""}
+        
         <div class="notice">${esc(t("directoryOnly"))}</div>`}
       </div></div>`;
   },
@@ -592,7 +612,7 @@ const views = {
         <label class="check"><input type="radio" name="cev" value="on_site" ${S.cev==="on_site"?"checked":""}><span>${esc(t("cevOn"))}</span></label>
         <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`;
       },
-      place: () => `${locationBlock()}
+      place: () => `${S.profileDone ? "" : locationBlock()}
       ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}${fstate("areas")==="required" ? " *" : ""}</label>
         <div class="row"><input id="areaIn" placeholder="${esc(t("areaPh"))}" style="flex:1;border:1px solid var(--border);border-radius:14px;padding:14px;font:inherit;font-size:16px"><button class="btn sm" data-act="addArea">${esc(t("addArea"))}</button></div>
         ${S.err.areas ? `<div class="errtxt">${esc(S.err.areas)}</div>` : ""}
@@ -744,6 +764,7 @@ async function gate(next){
 }
 
 async function enterDirectory(){
+  if (BR && ONB) { bridge("setRole", S.role || "customer"); return bridge("done", !!S.phonePublic); } // hand back to the app
   if (S.preCat && catBy(S.preCat)) S.filter = S.preCat; // arrived from a landing-page job link
   S.preCat = null;
   go("directory");
@@ -756,10 +777,10 @@ const actions = {
   back(){
     if (S.screen === "partner" && S.pstep > 0) { syncPartner(); S.pstep--; S.err = {}; return render(); }
     if (S.screen === "partner" && S.editing && !BR) { S.editing = false; return go("account"); }
-    if (BR && (S.screen === "partner" || S.screen === "policy")) return bridge("close");
-    const prev = { policy:"role", auth:"role", customer:"auth", partner:"auth", declaration:"partner", consent:"declaration", account:"directory" }[S.screen];
+    if (BR && !ONB && (S.screen === "partner" || S.screen === "policy")) return bridge("close");
+    const prev = { policy:"auth", auth:"lang", profile:"auth", intent:"profile", customer:"auth", partner:S.profileDone && !S.invite && !S.role_given ? "intent" : "auth", declaration:"partner", consent:"declaration", account:"directory" }[S.screen];
     if (S.screen === "auth" && S.otpStage) { S.otpStage = false; return render(); }
-    go(prev || "role");
+    go(prev || "lang");
   },
   authSwitch(){ S.authMode = S.authMode === "email" ? "phone" : "email"; S.err = {}; render(); },
   async sendOtp(){
@@ -785,13 +806,11 @@ const actions = {
     S.otpStage = false;
     await loadCfg();
     const acc = S.invite ? null : await repo.account();
-    if (acc && (!S.role || acc.role === S.role || acc.role === "partner")) { // already registered: no form again
-      S.role = acc.role; store.set("kaamo.role", S.role);
+    if (acc) { // already registered: straight in, nothing to fill again
+      S.role = acc.role; store.set("kaamo.role", S.role); S.profileDone = true;
       return gate(() => enterDirectory());
     }
-    if (!S.role) { toast(t("noAccount")); return go("role"); }
-    store.set("kaamo.role", S.role);
-    gate(() => go(S.role === "partner" ? "partner" : "customer"));
+    gate(() => go("profile"));  // new person: name and place once, then "what do you want to do?"
   },
   async policyAccept(){
     if (!$("#polOk").checked) { S.err.pol = t("tick"); S.policyOk = false; return render(); }
@@ -853,8 +872,8 @@ const actions = {
     if (key === "name" && !S.name.trim()) S.err.name = t("required");
     if (key === "work" && !S.catSet) S.err.work = t("required");
     if (key === "place") {
-      if (fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
-      if (fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
+      if (!S.profileDone && fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
+      if (!S.profileDone && fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
       if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
       if (fstate("gps") === "required" && S.lat == null) S.err.gps = t("gpsFail");
     }
@@ -895,11 +914,33 @@ const actions = {
     if (S.phonePublic) { S.lastChange = new Date().toISOString(); await repo.consent("PublicDirectoryPhone", "Granted", VER); }
     S.pstep = 0;
     if (S.editing) { S.editing = false; toast(t("editSaved")); }
-    if (BR) return bridge("done", S.phonePublic);
+    if (BR && !ONB) return bridge("done", S.phonePublic);
     if (!DEMO) { const mp = await repo.myPartner(); if (mp && mp.data && mp.data.status === "pending") return go("pending"); }
     enterDirectory();
   },
   retry(){ loadPartners(); },
+  pickLang(el){ S.lang = el.dataset.v; store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); document.documentElement.lang = S.lang; go("auth"); },
+  async saveProfile(){
+    S.name = ($("#name").value || "").trim(); syncPartner();
+    if (!geoNeeded()) S.area = ($("#area").value || "").trim();
+    S.err = {};
+    if (!S.name) S.err.name = t("required");
+    const place = geoNeeded() ? [S.village, S.district].filter(x => x && x.trim()).join(", ") : S.area;
+    if (!place) S.err[geoNeeded() ? "village" : "area"] = t("required");
+    if (flagged(place + " " + S.name)) S.err.name = t("flagged");
+    if (Object.keys(S.err).length) return render();
+    S.area = place; S.cmobile = "";
+    if (!(await repo.saveCustomer())) return toast(t("fail"));
+    S.profileDone = true; S.pstep = 0;
+    if (S.role === "partner") return go("partner");   // invite link or landing-page link: already known to be a provider
+    if (S.role === "customer") { store.set("kaamo.role", "customer"); return enterDirectory(); }
+    go("intent");
+  },
+  intent(el){
+    S.role = el.dataset.v; store.set("kaamo.role", S.role);
+    if (S.role === "partner") return go("partner");
+    enterDirectory();
+  },
   pendOk(){ enterDirectory(); },
   async live(){
     try {
@@ -1027,7 +1068,7 @@ document.addEventListener("input", e => {
 // Hardware back button in the app: returns true when the page handled it, false to let the app leave.
 window.kaamoBack = () => {
   if (BR && S.screen === "partner" && S.pstep > 0) { actions.back(); return true; }
-  if (!BR || ["partner","policy","splash"].includes(S.screen)) return false;
+  if (!BR || (!ONB && ["partner","policy","splash"].includes(S.screen)) || ["lang","splash"].includes(S.screen)) return false;
   actions.back(); return true;
 };
 
@@ -1044,7 +1085,7 @@ render();
       await loadCfg(); if (inv.category && cats().find(c => c.code === inv.category)) S.cat = inv.category;
     } else toast(t("inviteInvalid"));
   }
-  if (BR) { // inside the Android app: straight to the form, no splash, role or sign-in screens
+  if (BR && !ONB) { // inside the Android app: straight to the form, no splash, role or sign-in screens
     S.role = "partner";
     if (!api.signedIn && !DEMO) return bridge("close");
     await loadCfg();
@@ -1065,6 +1106,6 @@ render();
       return gate(() => needForm ? go("partner") : enterDirectory());
     }
   }
-  go(S.invite || roleGiven ? "auth" : "role");
+  go(S.invite || roleGiven || store.get("kaamo.langSet") ? "auth" : "lang");
 })();
 })();
