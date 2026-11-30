@@ -373,13 +373,15 @@ function getPosition(){
 }
 const round2 = n => Math.round(n * 100) / 100; // ~1 km
 
-const LOGO = `<svg viewBox="0 0 525 781" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="177" x2="0" y2="958"><stop offset="0" stop-color="#036450"/><stop offset="1" stop-color="#05918A"/></linearGradient></defs><g transform="translate(-377,-177)"><path fill="url(#lg)" d="M377,180H464A88,88 0 0 1 552,268V870A88,88 0 0 1 464,958H377Z M815,177H902V453A88,88 0 0 1 814,541H572V453A88,88 0 0 1 660,365H727V265A88,88 0 0 1 815,177Z M572,653A88,88 0 0 1 660,565H814A88,88 0 0 1 902,653V955H815A88,88 0 0 1 727,867V740H660A88,88 0 0 1 572,653Z"/></g></svg>`;
+let _lg=0;
+const logo = () => { const i="lg"+(++_lg); return LOGO_T.replace(/lg/g,i); };
+const LOGO_T = `<svg viewBox="0 0 525 780" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="525" y2="780"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><path fill="url(#lg)" d="M0,0 H88 A88,88 0 0 1 176,88 V692 A88,88 0 0 1 88,780 H0 Z M349,88 A88,88 0 0 1 437,0 H525 V290 A88,88 0 0 1 437,378 H196 V290 A88,88 0 0 1 284,202 H337 A12,12 0 0 0 349,190 Z M349,692 A88,88 0 0 0 437,780 H525 V490 A88,88 0 0 0 437,402 H196 V490 A88,88 0 0 0 284,578 H337 A12,12 0 0 1 349,590 Z"/></svg>`;
 
 /* ---------------- navigation ---------------- */
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
 function setLang(l){ S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
-const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${LOGO}${APP_NAME}</div>`}${right || langSeg()}</div>`;
+const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${logo()}${APP_NAME}</div>`}${right || langSeg()}</div>`;
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
 const pSteps = () => {
   const cfs = customFor(S.cat);
@@ -504,7 +506,7 @@ function locationBlock(){
 }
 
 const views = {
-  splash(){ return `<div class="center"><div class="splash-mark">${LOGO}</div><div class="splash-name">${APP_NAME}</div><p class="muted">${esc(t("tagline"))}</p></div>`; },
+  splash(){ return `<div class="center"><div class="splash-mark">${logo()}</div><div class="splash-name">${APP_NAME}</div><p class="muted">${esc(t("tagline"))}</p></div>`; },
 
   role(){
     return `<div class="screen">${topbar(false)}
