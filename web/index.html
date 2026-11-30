@@ -10,6 +10,7 @@
 <script>
 // Old links: the app used to live at "/". Invite links, the Android form and demo links still arrive here.
 if(/[?&](invite|embed|demo|role)=?/.test(location.search))location.replace("app.html"+location.search);
+try{if(!/[?&]home\b/.test(location.search)&&localStorage.getItem("kaamo.session")&&localStorage.getItem("kaamo.role"))location.replace("app.html");}catch(e){}
 </script>
 <title>Kaamo | पास के प्लंबर, JCB, बोरवेल और मज़दूर | Local service providers in India</title>
 <meta name="description" content="Kaamo: अपने इलाके के प्लंबर, इलेक्ट्रीशियन, बोरवेल, JCB, ट्रैक्टर, ट्रांसपोर्ट और निर्माण मज़दूर ढूँढें और सीधे फ़ोन पर बात करें। Find local service providers in India and call them directly.">
