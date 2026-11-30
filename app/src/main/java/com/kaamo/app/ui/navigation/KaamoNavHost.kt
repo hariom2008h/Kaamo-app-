@@ -72,11 +72,11 @@ fun KaamoNavHost(inviteCode: String? = null) {
     var editListing by remember { mutableStateOf(false) }
     val nav = rememberNavController()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val vm: OnboardingViewModel = viewModel()
     LaunchedEffect(com.kaamo.app.ui.i18n.Lang.hindi) {
         vm.language = if (com.kaamo.app.ui.i18n.Lang.hindi) NoticeLanguage.Hindi else NoticeLanguage.English
     }
-    val scope = rememberCoroutineScope()
-    val vm: OnboardingViewModel = viewModel()
 
     // Ask for location once, right after install (first launch), so the directory can show people near them.
     val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { }
