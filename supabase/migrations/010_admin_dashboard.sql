@@ -51,7 +51,7 @@ begin
     order by (l.status = 'resolved'), l.created_at desc limit 100) r), '[]'::jsonb);
 end $$;
 
-create or replace function public.admin_set_report_status(p_id uuid, p_status text) returns void
+create or replace function public.admin_set_report_status(p_id bigint, p_status text) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if not public.is_admin() then raise exception 'not_admin'; end if;
@@ -60,6 +60,6 @@ begin
 end $$;
 
 revoke all on function public.admin_stats(), public.admin_list_partners(text,text,int), public.admin_set_partner_status(uuid,text),
-  public.admin_list_reports(), public.admin_set_report_status(uuid,text) from public, anon;
+  public.admin_list_reports(), public.admin_set_report_status(bigint,text) from public, anon;
 grant execute on function public.admin_stats(), public.admin_list_partners(text,text,int), public.admin_set_partner_status(uuid,text),
-  public.admin_list_reports(), public.admin_set_report_status(uuid,text) to authenticated;
+  public.admin_list_reports(), public.admin_set_report_status(bigint,text) to authenticated;
