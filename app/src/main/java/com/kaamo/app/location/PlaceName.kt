@@ -73,7 +73,7 @@ suspend fun searchPlaces(query: String): List<PlaceHit> = withContext(Dispatcher
     if (q.isEmpty()) return@withContext emptyList()
     val key = q.lowercase(Locale.ROOT)
     synchronized(placeCache) { placeCache[key] }?.let { return@withContext it }
-    val enc = java.net.URLEncoder.encode(q, "UTF-8")
+    val enc = java.net.URLEncoder.encode(romanize(q), "UTF-8")
     val hits: List<PlaceHit>? = try {
         httpGet("https://photon.komoot.io/api/?limit=8&bbox=68.1,6.7,97.5,35.7&lat=22.5&lon=79&q=$enc")?.let { body ->
             val arr = JSONObject(body).optJSONArray("features") ?: return@let emptyList()

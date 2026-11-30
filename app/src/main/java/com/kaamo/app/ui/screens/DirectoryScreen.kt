@@ -26,6 +26,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import com.kaamo.app.location.PlaceHit
 import com.kaamo.app.location.hasLocationPermission
+import com.kaamo.app.location.localPlaces
 import com.kaamo.app.location.searchPlaces
 import kotlinx.coroutines.delay
 import android.net.Uri
@@ -530,9 +531,16 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
     LaunchedEffect(text) {
         val q = text.trim()
         if (q.isEmpty()) { hits = emptyList(); searching = false; searched = false; return@LaunchedEffect }
-        delay(300)
+        // 1) Instant, offline, spelling-tolerant suggestions from the very first letter (no server load).
+        val local = localPlaces(q)
+        hits = local
+        searched = local.isNotEmpty()
+        // 2) Villages and small places come from the map server, only after 3 letters and a typing pause.
+        if (q.length < 3) { searching = false; return@LaunchedEffect }
         searching = true
-        hits = searchPlaces(q)
+        delay(450)
+        val remote = searchPlaces(q)
+        hits = (local + remote).distinctBy { it.label.substringBefore(",").lowercase() }.take(8)
         searching = false
         searched = true
     }
