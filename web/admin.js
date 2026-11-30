@@ -124,7 +124,7 @@ const TX = {
     polHow:"How it works", polHowBody:"Update the Terms and Privacy pages first, then change the version here. After you save, every user sees a “terms have changed” screen the next time they open the app and must accept it to continue. Even without a change, each user sees it once a year.",
     polVersion:"Current version", polVersionPh:"For example: v1.1_2026", polSumHi:"Summary of changes (Hindi)", polSumEn:"Summary of changes (English)", polSumHint:"Shown to users on the screen. Keep it short and plain.",
     newInvite:"Create an invite", invName:"Name (optional)", invMobile:"Mobile number (optional)", invMobileHint:"If set, only this number can use the invite.",
-    invCat:"Category (optional)", invCatHint:"Pre-selected in the form.", invDays:"Valid for (days)", create:"Create invite",
+    noName:"No name", anyMobile:"Any mobile", invCat:"Category (optional)", invCatHint:"Pre-selected in the form.", invDays:"Valid for (days)", create:"Create invite",
     invDone:"Invite created", invWa:"Send on WhatsApp", invCopy:"Copy link", copied:"Link copied.", copyManual:"Copy this link",
     allInvites:"All invites", thName:"Name", thMobile:"Mobile", thCat:"Category", thStatus:"Status", thExpires:"Expires", noInvites:"No invites yet. Create one above.",
     stActive:"Active", stUsed:"Used", stRevoked:"Revoked", stExpired:"Expired", revoke:"Revoke", revokeAsk:"Revoke this invite?", revokeBody:"The link will stop working straight away.",
@@ -181,7 +181,7 @@ const TX = {
     polHow:"यह कैसे काम करता है", polHowBody:"पहले टर्म्स और प्राइवेसी पेज अपडेट करें, फिर यहाँ संस्करण बदलें। सेव करने के बाद हर यूज़र को अगली बार ऐप खोलने पर “शर्तें बदली हैं” स्क्रीन दिखेगी और आगे बढ़ने के लिए स्वीकार करना होगा। बदलाव न हो तब भी हर यूज़र को साल में एक बार यह स्क्रीन दिखती है।",
     polVersion:"वर्तमान संस्करण", polVersionPh:"जैसे: v1.1_2026", polSumHi:"बदलाव का सार (हिंदी)", polSumEn:"बदलाव का सार (English)", polSumHint:"यह यूज़र को स्क्रीन पर दिखेगा। छोटा और सरल रखें।",
     newInvite:"नया इनवाइट बनाएँ", invName:"नाम (वैकल्पिक)", invMobile:"मोबाइल नंबर (वैकल्पिक)", invMobileHint:"डालने पर सिर्फ़ इसी नंबर से इनवाइट चलेगा।",
-    invCat:"श्रेणी (वैकल्पिक)", invCatHint:"फ़ॉर्म में पहले से चुनी मिलेगी।", invDays:"कितने दिन चले", create:"इनवाइट बनाएँ",
+    noName:"बिना नाम", anyMobile:"कोई भी नंबर", invCat:"श्रेणी (वैकल्पिक)", invCatHint:"फ़ॉर्म में पहले से चुनी मिलेगी।", invDays:"कितने दिन चले", create:"इनवाइट बनाएँ",
     invDone:"इनवाइट बन गया", invWa:"WhatsApp पर भेजें", invCopy:"लिंक कॉपी करें", copied:"लिंक कॉपी हो गया।", copyManual:"यह लिंक कॉपी करें",
     allInvites:"सभी इनवाइट", thName:"नाम", thMobile:"मोबाइल", thCat:"श्रेणी", thStatus:"स्थिति", thExpires:"समाप्ति", noInvites:"अभी कोई इनवाइट नहीं। ऊपर से बनाएँ।",
     stActive:"चालू", stUsed:"इस्तेमाल हुआ", stRevoked:"रद्द", stExpired:"समाप्त", revoke:"रद्द करें", revokeAsk:"यह इनवाइट रद्द करें?", revokeBody:"लिंक तुरंत काम करना बंद कर देगा।",
@@ -342,14 +342,23 @@ function tabInvites(){
     <td>${esc(i.category ? catLabel(A.cfg.categories.find(c => c.code === i.category) || { code:i.category, label_en:i.category }) : "—")}</td>
     <td><span class="chip ${s[1]}">${esc(t(s[0]))}</span>${i.skip_review ? ` <span class="chip lock">${t("directTag")}</span>` : ""}</td><td>${esc((i.expires_at || "").slice(0,10))}</td>
     <td style="text-align:right;white-space:nowrap">${i.status === "active" ? `<button class="btn ghost sm" data-a="copy" data-v="${esc(inviteLink(i.code))}">${t("invCopy")}</button> <button class="btn ghost sm" data-a="revoke" data-id="${esc(i.id)}">${t("revoke")}</button>` : ""}</td></tr>`; }).join("");
-  return `${last}<div class="panel"><header><h2>${t("newInvite")}</h2></header><div class="body">
+  const cnt = k => A.invites.filter(i => i.status === k).length;
+  const stat = (k, lbl, cls) => `<div class="ist ${cls}"><b>${cnt(k)}</b><span>${t(lbl)}</span></div>`;
+  const cards = A.invites.map(i => { const s = st[i.status] || [i.status, ""];
+    const cat = i.category ? catLabel(A.cfg.categories.find(c => c.code === i.category) || { code:i.category, label_en:i.category }) : "";
+    return `<div class="icard"><div class="ictop"><div><b>${esc(i.name || t("noName"))}</b><div class="lbl">${esc(i.mobile ? "•••••• " + i.mobile.slice(-4) : t("anyMobile"))}${cat ? " · " + esc(cat) : ""}</div></div>
+      <div><span class="chip ${s[1]}">${esc(t(s[0]))}</span>${i.skip_review ? ` <span class="chip lock">${t("directTag")}</span>` : ""}</div></div>
+      <div class="icfoot"><span class="lbl">${t("thExpires")}: ${esc((i.expires_at || "").slice(0,10))}</span>${i.status === "active" ? `<span><button class="btn ghost sm" data-a="copy" data-v="${esc(inviteLink(i.code))}">${t("invCopy")}</button> <button class="btn ghost sm" data-a="revoke" data-id="${esc(i.id)}">${t("revoke")}</button></span>` : ""}</div></div>`; }).join("");
+  const form = A.invForm ? `<div class="panel"><header><h2>${t("newInvite")}</h2><button class="btn ghost sm" data-a="invToggle">${t("cancel")}</button></header><div class="body">
       <div class="grid2"><div class="fld"><label for="invName">${t("invName")}</label><input type="text" id="invName" maxlength="80"></div>
         <div class="fld"><label for="invMobile">${t("invMobile")}</label><input type="text" id="invMobile" inputmode="numeric" maxlength="10"><p class="lbl" style="margin:5px 0 0">${t("invMobileHint")}</p></div></div>
       <div class="grid2"><div class="fld"><label for="invCat">${t("invCat")}</label><select id="invCat"><option value="">—</option>${A.cfg.categories.filter(c => c.enabled !== false).map(c => `<option value="${esc(c.code)}">${esc(catLabel(c))}</option>`).join("")}</select><p class="lbl" style="margin:5px 0 0">${t("invCatHint")}</p></div>
         <div class="fld"><label for="invDays">${t("invDays")}</label><input type="text" id="invDays" inputmode="numeric" value="14" maxlength="2"></div></div>
       <div class="fld"><label for="invSkip">${t("invReview")}</label><select id="invSkip"><option value="0">${t("invReviewOn")}</option><option value="1">${t("invReviewOff")}</option></select><p class="lbl" style="margin:5px 0 0">${t("invReviewHint")}</p></div>
-      <div><button class="btn" data-a="createInvite">${t("create")}</button></div></div></div>
-    <div class="panel"><header><h2>${t("allInvites")}</h2></header>${rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thName")}</th><th>${t("thMobile")}</th><th>${t("thCat")}</th><th>${t("thStatus")}</th><th>${t("thExpires")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
+      <div><button class="btn" data-a="createInvite">${t("create")}</button></div></div></div>`
+    : `<button class="btn newinv" data-a="invToggle">+ ${t("create")}</button>`;
+  return `${last}${form}<div class="istats">${stat("active","stActive","ok")}${stat("used","stUsed","")}${stat("expired","stExpired","")}${stat("revoked","stRevoked","bad")}</div>
+    <div class="panel"><header><h2>${t("allInvites")}</h2></header>${cards ? `<div class="icards">${cards}</div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
 }
 
 const catName = code => { const c = A.cfg && A.cfg.categories.find(x => x.code === code); return c ? catLabel(c) : (code || "—"); };
@@ -461,11 +470,12 @@ const act = {
   async rmCustom(el){ if (!(await ask({ title:t("rmCfAsk"), body:t("rmCfBody"), ok:t("del"), danger:true }))) return; A.cfg.custom.splice(+el.dataset.i, 1); dirty(); render(); },
   addOpt(el){ A.cfg.custom[+el.dataset.i].options.push({ en:"", hi:"" }); dirty(); render(); },
   rmOpt(el){ A.cfg.custom[+el.dataset.i].options.splice(+el.dataset.j, 1); dirty(); render(); },
+  invToggle(){ A.invForm = !A.invForm; render(); },
   async createInvite(){
     const name = ($("#invName").value || "").trim(), mobile = ($("#invMobile").value || "").replace(/\D/g, ""), cat = $("#invCat").value, days = parseInt($("#invDays").value, 10) || 14;
     if (mobile && !/^[6-9]\d{9}$/.test(mobile)) return toast(t("badMobile"));
     const r = await B.createInvite(name, mobile, cat, days, $("#invSkip").value === "1"); if (!r.ok) return toast(errMsg(r));
-    A.lastInvite = { code:r.json.code, name, mobile }; await refreshInvites(); render(); },
+    A.lastInvite = { code:r.json.code, name, mobile }; A.invForm = false; await refreshInvites(); render(); },
   async revoke(el){ if (!(await ask({ title:t("revokeAsk"), body:t("revokeBody"), ok:t("revoke"), danger:true }))) return;
     const r = await B.revoke(el.dataset.id); if (!r.ok) return toast(errMsg(r)); await refreshInvites(); render(); },
   toggleMenu(){ A.menu = !A.menu; render(); },
