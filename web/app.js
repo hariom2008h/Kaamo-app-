@@ -245,7 +245,8 @@ const DEMO_PARTNERS = [
 ];
 const demoPhone = id => "+91 98765 4" + String(1000 + (id.charCodeAt(1) || 0)).slice(-4) ;
 
-const tcAvailable = () => { if (DEMO || !BR) return false; const v = bridge("truecallerAvailable"); return v === true || v === "true"; };
+const tcWebOk = () => !!CFG.tcWebKey && /Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent);
+const tcAvailable = () => { if (DEMO) return false; if (!BR) return tcWebOk(); const v = bridge("truecallerAvailable"); return v === true || v === "true"; };
 
 const repo = {
   async sendOtp(m, email){
@@ -764,6 +765,33 @@ async function afterLogin(){
   gate(() => go("profile"));  // new person: name and place once, then "what do you want to do?"
 }
 
+// Truecaller in a normal Android browser: open Truecaller's sheet by deep link, then ask our server for the result.
+async function tcWeb(){
+  const fail = d => { S.otpBusy = false; toast(t("tcFail") + (d ? " [" + d + "]" : "")); render(); };
+  const rnd = new Uint8Array(24); crypto.getRandomValues(rnd);
+  const id = Array.from(rnd, b => "abcdefghijklmnopqrstuvwxyz0123456789"[b % 36]).join("");
+  const base = location.origin + location.pathname.replace(/[^/]*$/, "");
+  const q = new URLSearchParams({ type:"btmsheet", requestNonce:id, partnerKey:CFG.tcWebKey, partnerName:"Kaamo", lang:S.lang === "hi" ? "hi" : "en",
+    privacyUrl:base + "privacy.html", termsUrl:base + "terms.html", loginPrefix:"getstarted", ctaPrefix:"continue", btnShape:"rounded", skipOption:"useanothernumber", ttl:"60000" });
+  window.location = "truecallersdk://truesdk/web_verify?" + q.toString();
+  await new Promise(r => setTimeout(r, 900));
+  if (document.hasFocus()) return fail("no Truecaller app");   // app not installed: carry on with OTP
+  const call = body => fetch(CFG.url + "/functions/v1/truecaller-web", { method:"POST", headers:{ "apikey":CFG.anonKey, "Content-Type":"application/json" }, body:JSON.stringify(body) }).then(r => r.json()).catch(() => null);
+  for (let i = 0; i < 25; i++) {            // about 75 seconds
+    await new Promise(r => setTimeout(r, 3000));
+    const j = await call({ poll:id });
+    if (!j) continue;
+    if (j.status === "rejected") { S.otpBusy = false; return render(); }
+    if (j.status === "error") return fail("server");
+    if (j.status === "ready") {
+      if (!api.save(j)) return fail("session");
+      S.mobile = j.mobile || S.mobile; S.otpBusy = false;
+      return afterLogin();
+    }
+  }
+  fail("timeout");
+}
+
 // The Android app calls this with the result of Truecaller's one-tap screen.
 window.onTruecaller = async res => {
   const fail = d => { S.otpBusy = false; toast(t("tcFail") + (d ? " [" + d + "]" : "")); render(); };
@@ -836,7 +864,8 @@ const actions = {
     S.termsOk = $("#terms") ? $("#terms").checked : S.termsOk; S.err = {};
     if (!S.termsOk) { S.err.terms = t("tick"); return render(); }
     S.mobile = ($("#mobile") ? $("#mobile").value : S.mobile).replace(/\D/g, "");
-    S.otpBusy = true; render(); bridge("truecallerStart");
+    S.otpBusy = true; render();
+    if (BR) bridge("truecallerStart"); else tcWeb();
   },
   async policyAccept(){
     if (!$("#polOk").checked) { S.err.pol = t("tick"); S.policyOk = false; return render(); }
