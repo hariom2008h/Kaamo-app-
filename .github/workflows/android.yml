@@ -47,6 +47,12 @@ jobs:
           KAAMO_KEY_PASSWORD: ${{ secrets.KAAMO_KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace
 
+      - name: Print signing certificate fingerprints (public values, needed for Truecaller)
+        run: |
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | grep -E "SHA-(1|256) digest" || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: kaamo-release-apk
