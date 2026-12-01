@@ -62,7 +62,8 @@ object TruecallerAuth {
     fun init(activity: FragmentActivity) {
         activityRef = WeakReference(activity)
         initialised = runCatching {
-            TcSdk.init(TcSdkOptions.Builder(activity, callback).build())
+            // Only people who have the Truecaller app (the non-Truecaller "missed call" mode is off in the console).
+            TcSdk.init(TcSdkOptions.Builder(activity, callback).sdkOptions(TcSdkOptions.OPTION_VERIFY_ONLY_TC_USERS).build())
             true
         }.getOrDefault(false)
     }
