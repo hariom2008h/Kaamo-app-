@@ -3,7 +3,7 @@ package com.kaamo.app
 import android.graphics.Color as AndroidColor
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -19,14 +19,21 @@ import com.kaamo.app.ui.theme.KaamoTheme
 import com.kaamo.app.ui.theme.ThemeState
 import androidx.compose.runtime.LaunchedEffect
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private var inviteCode by mutableStateOf<String?>(null)
+
+    @Deprecated("Truecaller's SDK returns its result here")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        TruecallerAuth.onActivityResult(this, requestCode, resultCode, data)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         inviteCode = inviteFrom(intent)
         ThemeState.dark = AppPrefs.dark(this)
         com.kaamo.app.ui.i18n.Lang.init(this)
+        TruecallerAuth.init(this)
         setContent {
             val dark = ThemeState.dark
             // Status/navigation bar icons follow the theme.

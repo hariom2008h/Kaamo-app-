@@ -78,5 +78,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("androidx.fragment:fragment:1.8.5")
+    implementation("com.truecaller.android.sdk:truecaller-sdk:3.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }

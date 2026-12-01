@@ -41,7 +41,7 @@ const T = {
     wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wBack:"Back to all work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
     editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
-    mobile:"Mobile number", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
+    mobile:"Mobile number", tcBtn:"Continue with Truecaller", tcOr:"or use OTP", tcFail:"Truecaller sign-in did not work. Please use OTP.", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
     email:"Email address", emailBad:"Enter a valid email address.", sendCode:"Send code", enterCode:"Enter the 6-digit code", codeSentTo:"Code sent to ", useEmail:"Use email instead", usePhone:"Use mobile number instead", custMobile:"Mobile number (optional for now)", custMobileNote:"Service providers may call you on this number. It is not verified yet.",
     otpSent:"OTP sent to +91 ", otpFail:"Could not send OTP. Try again.", otpBad:"Wrong or expired OTP.",
     demoNote:"Demo mode: any 6-digit code works.",
@@ -85,7 +85,7 @@ const T = {
     wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wBack:"सभी काम पर वापस", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
     editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
-    mobile:"मोबाइल नंबर", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
+    mobile:"मोबाइल नंबर", tcBtn:"Truecaller से जारी रखें", tcOr:"या OTP से", tcFail:"Truecaller से साइन-इन नहीं हुआ। कृपया OTP इस्तेमाल करें।", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
     email:"ईमेल पता", emailBad:"सही ईमेल पता डालें।", sendCode:"कोड भेजें", enterCode:"6 अंकों का कोड डालें", codeSentTo:"कोड भेजा गया: ", useEmail:"ईमेल से लॉगिन करें", usePhone:"मोबाइल नंबर से लॉगिन करें", custMobile:"मोबाइल नंबर (अभी वैकल्पिक)", custMobileNote:"सेवा देने वाले इस नंबर पर आपसे बात कर सकते हैं। यह अभी सत्यापित नहीं है।",
     otpSent:"OTP भेजा गया: +91 ", otpFail:"OTP नहीं भेज पाए। फिर कोशिश करें।", otpBad:"OTP गलत है या समाप्त हो गया।",
     demoNote:"डेमो मोड: कोई भी 6 अंकों का कोड चलेगा।",
@@ -244,6 +244,8 @@ const DEMO_PARTNERS = [
   {id:"d7", full_name:"Kailash Transport", service_category:"transport", sub_categories:[], village:"Mandideep", district:"Raisen", distance_km:21, masked_phone:"91•••••560", phone_verified:true, indicative_rate:null},
 ];
 const demoPhone = id => "+91 98765 4" + String(1000 + (id.charCodeAt(1) || 0)).slice(-4) ;
+
+const tcAvailable = () => { if (DEMO || !BR) return false; const v = bridge("truecallerAvailable"); return v === true || v === "true"; };
 
 const repo = {
   async sendOtp(m, email){
@@ -564,7 +566,8 @@ const views = {
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
         <p class="xs">${legalLinks()}</p>
-        <button class="btn" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
+        ${tcAvailable() ? `<button class="btn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}>${esc(t("tcBtn"))}</button><p class="muted small" style="text-align:center;margin:2px 0">${esc(t("tcOr"))}</p>` : ""}
+        <button class="${tcAvailable() ? "btn ghost" : "btn"}" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
         
         <div class="notice">${esc(t("directoryOnly"))}</div>`}
       </div></div>`;
@@ -750,6 +753,30 @@ async function loadPartners(){
   S.loading = false; render();
 }
 
+async function afterLogin(){
+  S.otpStage = false;
+  await loadCfg();
+  const acc = S.invite ? null : await repo.account();
+  if (acc) { // already registered: straight in, nothing to fill again
+    S.role = acc.role; store.set("kaamo.role", S.role); S.profileDone = true;
+    return gate(() => enterDirectory());
+  }
+  gate(() => go("profile"));  // new person: name and place once, then "what do you want to do?"
+}
+
+// The Android app calls this with the result of Truecaller's one-tap screen.
+window.onTruecaller = async res => {
+  const fail = () => { S.otpBusy = false; toast(t("tcFail")); render(); };
+  if (!res || res.error || !res.code) { S.otpBusy = false; if (res && res.error === "failed") return render(); return fail(); }
+  try {
+    const r = await fetch(CFG.url + "/functions/v1/truecaller-login", { method:"POST", headers:{ "apikey":CFG.anonKey, "Content-Type":"application/json" }, body: JSON.stringify({ code:res.code, verifier:res.verifier }) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !api.save(j)) return fail();
+    S.mobile = j.mobile || S.mobile; S.otpBusy = false;
+    afterLogin();
+  } catch(e){ api._netAt = Date.now(); fail(); }
+};
+
 async function loadCfg(){ try { CFG_LIVE = await repo.config() || DEFAULT_CFG; } catch(e){ CFG_LIVE = DEFAULT_CFG; } if (!cats().find(c => c.code === S.cat)) S.cat = (cats()[0] || {}).code; }
 
 // Policy gate: a new user who ticked the box on the sign-in screen is recorded silently.
@@ -803,14 +830,12 @@ const actions = {
     const ok = await repo.verifyOtp(S.mobile, code, S.authMode === "email" && S.role !== "partner" ? S.email : null);
     S.otpBusy = false;
     if (!ok) { S.err.otp = t("otpBad"); return render(); }
-    S.otpStage = false;
-    await loadCfg();
-    const acc = S.invite ? null : await repo.account();
-    if (acc) { // already registered: straight in, nothing to fill again
-      S.role = acc.role; store.set("kaamo.role", S.role); S.profileDone = true;
-      return gate(() => enterDirectory());
-    }
-    gate(() => go("profile"));  // new person: name and place once, then "what do you want to do?"
+    afterLogin();
+  },
+  truecaller(){
+    S.termsOk = $("#terms") ? $("#terms").checked : S.termsOk; S.err = {};
+    if (!S.termsOk) { S.err.terms = t("tick"); return render(); }
+    S.otpBusy = true; render(); bridge("truecallerStart");
   },
   async policyAccept(){
     if (!$("#polOk").checked) { S.err.pol = t("tick"); S.policyOk = false; return render(); }
