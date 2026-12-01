@@ -37,7 +37,7 @@ object TruecallerAuth {
         }
 
         override fun onFailure(tcOAuthError: TcOAuthError) {
-            emit(JSONObject().put("error", "failed").put("errorCode", tcOAuthError.errorCode))
+            emit(JSONObject().put("error", "failed").put("errorCode", tcOAuthError.errorCode).put("msg", tcOAuthError.errorMessage ?: ""))
         }
 
         override fun onVerificationRequired(tcOAuthError: TcOAuthError?) {
@@ -60,7 +60,7 @@ object TruecallerAuth {
 
     fun start(hindi: Boolean) {
         val activity = activityRef?.get() ?: return emit(JSONObject().put("error", "no_activity"))
-        if (!available()) return emit(JSONObject().put("error", "unavailable"))
+        if (!available()) return emit(JSONObject().put("error", "unavailable").put("msg", "SDK not usable: Truecaller app missing/old, or init failed"))
         runCatching {
             val rnd = SecureRandom()
             val st = BigInteger(130, rnd).toString(32)
@@ -77,7 +77,7 @@ object TruecallerAuth {
             sdk.setOAuthScopes(arrayOf("openid", "phone"))
             sdk.setCodeChallenge(challenge)
             sdk.getAuthorizationCode(activity)
-        }.onFailure { emit(JSONObject().put("error", "start")) }
+        }.onFailure { emit(JSONObject().put("error", "start").put("msg", it.javaClass.simpleName + ": " + (it.message ?: ""))) }
     }
 
     /** Called from the activity's onActivityResult; returns true if Truecaller's result was handled. */

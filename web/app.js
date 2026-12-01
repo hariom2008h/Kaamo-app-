@@ -766,12 +766,12 @@ async function afterLogin(){
 
 // The Android app calls this with the result of Truecaller's one-tap screen.
 window.onTruecaller = async res => {
-  const fail = () => { S.otpBusy = false; toast(t("tcFail")); render(); };
-  if (!res || res.error || !res.code) { S.otpBusy = false; if (res && res.error === "failed") return render(); return fail(); }
+  const fail = d => { S.otpBusy = false; toast(t("tcFail") + (d ? " [" + d + "]" : "")); render(); };
+  if (!res || res.error || !res.code) return fail(res ? [res.error, res.errorCode, res.msg].filter(x => x !== undefined && x !== "").join(" ") : "");
   try {
     const r = await fetch(CFG.url + "/functions/v1/truecaller-login", { method:"POST", headers:{ "apikey":CFG.anonKey, "Content-Type":"application/json" }, body: JSON.stringify({ code:res.code, verifier:res.verifier }) });
     const j = await r.json().catch(() => null);
-    if (!r.ok || !j || !api.save(j)) return fail();
+    if (!r.ok || !j || !api.save(j)) return fail("server " + r.status + " " + ((j && j.error) || ""));
     S.mobile = j.mobile || S.mobile; S.otpBusy = false;
     afterLogin();
   } catch(e){ api._netAt = Date.now(); fail(); }
@@ -835,6 +835,7 @@ const actions = {
   truecaller(){
     S.termsOk = $("#terms") ? $("#terms").checked : S.termsOk; S.err = {};
     if (!S.termsOk) { S.err.terms = t("tick"); return render(); }
+    S.mobile = ($("#mobile") ? $("#mobile").value : S.mobile).replace(/\D/g, "");
     S.otpBusy = true; render(); bridge("truecallerStart");
   },
   async policyAccept(){
