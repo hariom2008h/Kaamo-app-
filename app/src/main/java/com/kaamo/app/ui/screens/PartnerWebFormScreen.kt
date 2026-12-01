@@ -84,7 +84,7 @@ fun PartnerWebFormScreen(
         }
     }
 
-    DisposableEffect(Unit) { onDispose { com.kaamo.app.TruecallerAuth.listener = null; webView?.destroy(); webView = null } }
+    DisposableEffect(Unit) { onDispose { webView?.destroy(); webView = null } }
 
     Box(
         modifier = Modifier
@@ -108,9 +108,6 @@ fun PartnerWebFormScreen(
                         KaamoBridge(api, context.applicationContext, onClose = { latestClose() }, onDone = { latestDone(it) }),
                         "KaamoAndroid",
                     )
-                    com.kaamo.app.TruecallerAuth.listener = { json ->
-                        post { evaluateJavascript("window.onTruecaller && window.onTruecaller($json)", null) }
-                    }
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val target = request.url
@@ -217,10 +214,6 @@ private class KaamoBridge(
     @JavascriptInterface fun truecallerAvailable(): Boolean = runCatching {
         appContext.packageManager.getLaunchIntentForPackage("com.truecaller") != null
     }.getOrDefault(false)
-
-    @JavascriptInterface fun truecallerStart() {
-        main.post { com.kaamo.app.TruecallerAuth.start(com.kaamo.app.ui.i18n.Lang.hindi) }
-    }
 
     @JavascriptInterface fun close() {
         main.post { onClose() }

@@ -31,8 +31,6 @@
                 <data android:scheme="https" android:host="kaamo-web.vercel.app" android:path="/" />
             </intent-filter>
         </activity>
-        <!-- Truecaller one-tap sign-in (public client id from the Truecaller developer console) -->
-        <meta-data android:name="com.truecaller.android.sdk.ClientId" android:value="_ypfxtubohus90rmkx13bf_pam_oh2xfys-kkddespk" />
     </application>
 
     <queries>
