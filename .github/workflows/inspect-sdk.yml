@@ -1,0 +1,16 @@
+name: Inspect Truecaller SDK
+on: { workflow_dispatch: {} }
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for v in 3.0.0 3.1.0; do
+            mkdir -p x$v && cd x$v
+            curl -sSLo sdk.aar https://repo1.maven.org/maven2/com/truecaller/android/sdk/truecaller-sdk/$v/truecaller-sdk-$v.aar
+            unzip -q sdk.aar -d a && mkdir c && cd c && unzip -q ../a/classes.jar && cd ..
+            echo "##### $v: classes using MessageDigest / signatures"
+            grep -rlaE "MessageDigest|GET_SIGNATURES|signingInfo|getPackageInfo" c | head -20
+            for k in $(grep -rlaE "MessageDigest" c | sed 's/^c\///;s/\.class$//;s/\//./g'); do echo "== $k"; javap -classpath c -p -c "$k" | grep -E "ldc|invoke.*(MessageDigest|PackageInfo|Signature|getInstance|digest)|Method|static|public" | grep -E "ldc|MessageDigest|Signature|digest|\(" | head -60; done
+            cd ..
+          done
