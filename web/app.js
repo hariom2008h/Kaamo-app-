@@ -246,7 +246,7 @@ const DEMO_PARTNERS = [
 const demoPhone = id => "+91 98765 4" + String(1000 + (id.charCodeAt(1) || 0)).slice(-4) ;
 
 const tcWebOk = () => !!CFG.tcWebKey && /Android/i.test(navigator.userAgent) && !/; wv\)/.test(navigator.userAgent);
-const tcAvailable = () => { if (DEMO) return false; if (!BR) return tcWebOk(); const v = bridge("truecallerAvailable"); return v === true || v === "true"; };
+const tcAvailable = () => { if (DEMO) return false; if (!BR) return tcWebOk(); if (!CFG.tcWebKey) return false; const v = bridge("truecallerAvailable"); return v === true || v === "true"; };
 
 const repo = {
   async sendOtp(m, email){
@@ -865,7 +865,7 @@ const actions = {
     if (!S.termsOk) { S.err.terms = t("tick"); return render(); }
     S.mobile = ($("#mobile") ? $("#mobile").value : S.mobile).replace(/\D/g, "");
     S.otpBusy = true; render();
-    if (BR) bridge("truecallerStart"); else tcWeb();
+    tcWeb();   // same Truecaller web flow in the browser and inside the app
   },
   async policyAccept(){
     if (!$("#polOk").checked) { S.err.pol = t("tick"); S.policyOk = false; return render(); }

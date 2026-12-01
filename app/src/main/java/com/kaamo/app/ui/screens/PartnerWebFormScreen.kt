@@ -114,6 +114,12 @@ fun PartnerWebFormScreen(
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val target = request.url
+                            if (target.scheme == "truecallersdk") {   // Truecaller's sign-in sheet, opened by the page
+                                runCatching {
+                                    view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, target).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }
+                                return true
+                            }
                             val inForm = target.scheme == "https" && target.host == host &&
                                 target.path == "/app.html"
                             if (inForm) return false
@@ -208,7 +214,9 @@ private class KaamoBridge(
     }
 
     /** "true" only when the Truecaller app is on this phone, so the page shows the one-tap button only then. */
-    @JavascriptInterface fun truecallerAvailable(): Boolean = com.kaamo.app.TruecallerAuth.available()
+    @JavascriptInterface fun truecallerAvailable(): Boolean = runCatching {
+        appContext.packageManager.getLaunchIntentForPackage("com.truecaller") != null
+    }.getOrDefault(false)
 
     @JavascriptInterface fun truecallerStart() {
         main.post { com.kaamo.app.TruecallerAuth.start(com.kaamo.app.ui.i18n.Lang.hindi) }
