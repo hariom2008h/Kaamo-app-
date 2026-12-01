@@ -39,10 +39,7 @@ object TruecallerAuth {
         override fun onFailure(tcOAuthError: TcOAuthError) {
             emit(JSONObject().put("error", "failed").put("errorCode", tcOAuthError.errorCode).put("msg", (tcOAuthError.errorMessage ?: "") + " | app " + (activityRef?.get()?.packageName ?: "") + " " + ownSha1()))
         }
-
-        override fun onVerificationRequired(tcOAuthError: TcOAuthError?) {
-            emit(JSONObject().put("error", "not_truecaller_user"))
-        }
+    }
     }
 
     /** SHA-1 of the certificate this installed app is signed with; it must match the one in the Truecaller console. */
