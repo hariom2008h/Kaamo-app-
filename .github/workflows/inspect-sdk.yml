@@ -7,9 +7,7 @@ jobs:
       - run: |
           mkdir x && cd x
           curl -sSLo sdk.aar https://repo1.maven.org/maven2/com/truecaller/android/sdk/truecaller-sdk/3.1.0/truecaller-sdk-3.1.0.aar
-          curl -sSLo sdk.pom https://repo1.maven.org/maven2/com/truecaller/android/sdk/truecaller-sdk/3.1.0/truecaller-sdk-3.1.0.pom
-          grep -E "artifactId|version|scope" sdk.pom | head -40
-          unzip -q sdk.aar -d a
-          grep -n "meta-data\|minSdk\|uses-permission\|activity" a/AndroidManifest.xml
-          mkdir c && cd c && unzip -q ../a/classes.jar && cd ..
-          for k in $(cd c && find . -name '*.class' | grep -E "TcSdk(Options)?(\\$.*)?\.class|oAuth/(TcOAuthCallback|TcOAuthData|TcOAuthError|CodeVerifierUtil)\.class" | sed 's/^\.\///;s/\.class$//;s/\//./g'); do echo "=== $k"; javap -classpath c -public "$k" 2>/dev/null; done
+          unzip -q sdk.aar -d a && mkdir c && cd c && unzip -q ../a/classes.jar && cd ..
+          echo "--- strings with ClientId/meta"; grep -rhao "com\.truecaller[A-Za-z_.]*[Cc]lient[A-Za-z_.]*" c | sort -u
+          grep -rlai "getMetaData\|ClientId" c | head
+          echo "--- queries/intent"; cat a/AndroidManifest.xml
