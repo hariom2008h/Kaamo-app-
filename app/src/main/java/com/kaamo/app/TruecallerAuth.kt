@@ -37,13 +37,25 @@ object TruecallerAuth {
         }
 
         override fun onFailure(tcOAuthError: TcOAuthError) {
-            emit(JSONObject().put("error", "failed").put("errorCode", tcOAuthError.errorCode).put("msg", tcOAuthError.errorMessage ?: ""))
+            emit(JSONObject().put("error", "failed").put("errorCode", tcOAuthError.errorCode).put("msg", (tcOAuthError.errorMessage ?: "") + " | app " + (activityRef?.get()?.packageName ?: "") + " " + ownSha1()))
         }
 
         override fun onVerificationRequired(tcOAuthError: TcOAuthError?) {
             emit(JSONObject().put("error", "not_truecaller_user"))
         }
     }
+
+    /** SHA-1 of the certificate this installed app is signed with; it must match the one in the Truecaller console. */
+    @Suppress("DEPRECATION")
+    private fun ownSha1(): String = runCatching {
+        val a = activityRef?.get() ?: return@runCatching "?"
+        val pm = a.packageManager
+        val sig = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            pm.getPackageInfo(a.packageName, android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo?.apkContentsSigners?.firstOrNull()
+        } else pm.getPackageInfo(a.packageName, android.content.pm.PackageManager.GET_SIGNATURES).signatures?.firstOrNull()
+        val d = MessageDigest.getInstance("SHA-1").digest(sig!!.toByteArray())
+        d.joinToString(":") { "%02X".format(it) }
+    }.getOrDefault("?")
 
     private fun emit(j: JSONObject) { listener?.invoke(j.toString()) }
 
