@@ -186,6 +186,15 @@ class SupabaseAccountRepository(private val api: SupabaseApi) : AccountRepositor
 
     override suspend fun deleteAccount(): Boolean = api.rpc("delete_my_account").ok
 
+    override suspend fun profile(): Pair<String?, String?>? {
+        val r = api.rpc("my_account")
+        if (!r.ok) return null
+        return try {
+            val j = JSONObject(r.body)
+            Pair(j.optString("name").ifBlank { null }, j.optString("phone").ifBlank { null })
+        } catch (e: org.json.JSONException) { null }
+    }
+
     override suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean =
         api.rpc(
             "report_listing",

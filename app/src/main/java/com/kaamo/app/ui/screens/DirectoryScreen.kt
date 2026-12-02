@@ -116,6 +116,7 @@ fun DirectoryScreen(
     onLocation: (DeviceLocation?) -> Unit,
     contacts: ContactRepository,
     onOpenAccount: () -> Unit,
+    onSignIn: (() -> Unit)? = null,
     onReport: (partnerId: String, reason: ReportReason) -> Unit,
 ) {
     val context = LocalContext.current
@@ -180,6 +181,9 @@ fun DirectoryScreen(
                 Spacer(Modifier.width(8.dp))
                 Text(AppConfig.NAME, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.weight(1f))
+                if (onSignIn != null) {
+                    TextButton(onClick = onSignIn) { Text("Sign in", color = KaamoColors.Forest, style = MaterialTheme.typography.labelLarge) }
+                }
                 Box {
                     IconButton(onClick = { menuOpen = true }) {
                         Icon(Icons.Filled.MoreVert, contentDescription = "Filters and settings", tint = KaamoColors.Ink)

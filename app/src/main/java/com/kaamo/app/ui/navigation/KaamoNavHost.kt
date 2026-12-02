@@ -396,6 +396,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 onLocation = { userLocation = it },
                 contacts = services.contacts,
                 onOpenAccount = { nav.navigateSingleTop(Routes.ACCOUNT) },
+                onSignIn = if (services.api?.signedIn == false) ({ nav.navigate(Routes.ONBOARD) { popUpTo(nav.graph.id) { inclusive = true } } }) else null,
                 onReport = { partnerId, reason ->
                     scope.launch { services.account.report(partnerId, reason, null) }
                 },
@@ -403,7 +404,14 @@ fun KaamoNavHost(inviteCode: String? = null) {
         }
 
         composable(Routes.ACCOUNT) {
+            var profile by remember { mutableStateOf<Pair<String?, String?>?>(null) }
+            val signedInNow = services.api?.signedIn
+            LaunchedEffect(signedInNow) { if (signedInNow == true) profile = services.account.profile() }
             AccountScreen(
+                signedIn = signedInNow,
+                userName = profile?.first,
+                userMobile = profile?.second,
+                onSignIn = { nav.navigate(Routes.ONBOARD) { popUpTo(nav.graph.id) { inclusive = true } } },
                 role = vm.role,
                 language = vm.language,
                 onLanguageChange = { vm.language = it; com.kaamo.app.ui.i18n.Lang.set(context, it == NoticeLanguage.Hindi) },

@@ -517,8 +517,9 @@ const views = {
   splash(){ return `<div class="center"><div class="splash-mark">${logo()}</div><div class="splash-name">${APP_NAME}</div><p class="muted">${esc(t("tagline"))}</p></div>`; },
 
   lang(){
-    return `<div class="screen"><div class="top"><div class="brand">${logo()}${APP_NAME}</div></div><div class="gap24" style="margin-top:28px"><h1>भाषा चुनें<br><span class="muted" style="font-size:.6em;font-weight:500">Choose your language</span></h1>
-      <div class="stack"><button class="card bigpick" data-act="pickLang" data-v="hi"><h2 style="margin:0">हिन्दी</h2></button><button class="card bigpick" data-act="pickLang" data-v="en"><h2 style="margin:0">English</h2></button></div></div></div>`;
+    const opt = (v, label, badge, bg, fg) => `<button class="langcard${S.lang === v ? " on" : ""}" data-act="pickLang" data-v="${v}" aria-pressed="${S.lang === v}"><span class="langbadge" style="background:${bg};color:${fg}">${badge}</span><span class="langname">${label}</span></button>`;
+    return `<div class="screen"><div class="langhead"><div class="langlogo">${logo()}</div><h1>Kaamo में आपका स्वागत है</h1><p class="langsub">शुरू करने के लिए अपनी भाषा चुनें</p><p class="langsub en">Pick your language to get started</p></div>
+      <div class="langgrid">${opt("hi", "हिंदी", "हि", "#FEF3C7", "#B45309")}${opt("en", "English", "E", "#DBEAFE", "#1D4ED8")}</div></div>`;
   },
 
   profile(){
@@ -567,7 +568,7 @@ const views = {
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
         <p class="xs">${legalLinks()}</p>
-        ${tcAvailable() ? `<button class="btn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}>${esc(t("tcBtn"))}</button><p class="muted small" style="text-align:center;margin:2px 0">${esc(t("tcOr"))}</p>` : ""}
+        ${tcAvailable() ? `<button class="tcbtn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>${esc(t("tcBtn"))}</span></button><p class="tcor">${esc(t("tcOr"))}</p>` : ""}
         <button class="${tcAvailable() ? "btn ghost" : "btn"}" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
         
         <div class="notice">${esc(t("directoryOnly"))}</div>`}

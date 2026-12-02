@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.sp
+import com.kaamo.app.ui.components.GradientButton
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -65,6 +70,11 @@ fun AccountScreen(
     onDarkModeChange: ((Boolean) -> Unit)? = null,
     onSignOut: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
+    /** null = demo mode with no accounts. */
+    signedIn: Boolean? = null,
+    userName: String? = null,
+    userMobile: String? = null,
+    onSignIn: (() -> Unit)? = null,
 ) {
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf(false) }
@@ -85,8 +95,43 @@ fun AccountScreen(
                 .padding(horizontal = 24.dp),
         ) {
             Spacer(Modifier.height(16.dp))
-            Text("Settings", style = MaterialTheme.typography.headlineLarge)
-            Spacer(Modifier.height(24.dp))
+            Text(
+                "Settings",
+                style = MaterialTheme.typography.headlineLarge.copy(fontSize = 28.sp),
+                maxLines = 1,
+                softWrap = false,
+            )
+            Spacer(Modifier.height(20.dp))
+
+            // ---- Account card ----
+            if (signedIn == true) {
+                SectionLabel("Account")
+                Row(
+                    Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    val initial = (userName?.trim()?.firstOrNull() ?: 'K').uppercaseChar().toString()
+                    Box(Modifier.size(48.dp).clip(CircleShape).background(KaamoColors.Forest), contentAlignment = Alignment.Center) {
+                        Text(initial, style = MaterialTheme.typography.titleLarge, color = KaamoColors.White)
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(userName ?: "Kaamo user", style = MaterialTheme.typography.titleMedium)
+                        val mobile = formatMobile(userMobile)
+                        if (mobile != null) Text(mobile, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                    }
+                }
+                Spacer(Modifier.height(28.dp))
+            } else if (signedIn == false && onSignIn != null) {
+                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
+                    Text("You are not signed in", style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Sign in to call providers and manage your details.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                    Spacer(Modifier.height(16.dp))
+                    GradientButton(text = "Sign in", onClick = onSignIn, modifier = Modifier.fillMaxWidth())
+                }
+                Spacer(Modifier.height(28.dp))
+            }
 
             // ---- Privacy (partners) ----
             if (role == UserRole.Partner && onEditListing != null) {
@@ -174,10 +219,15 @@ fun AccountScreen(
             // ---- Grievance Officer (IT Rules 2021, Rule 3(2)) ----
             SectionLabel("Grievance Officer")
             Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
-                Text(LegalConfig.GRIEVANCE_OFFICER, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(LegalConfig.GRIEVANCE_ADDRESS, style = MaterialTheme.typography.bodyMedium)
-                Spacer(Modifier.height(2.dp))
+                // Until the real officer name / address are filled in LegalConfig, never show the "[...]" placeholders.
+                if (!LegalConfig.GRIEVANCE_OFFICER.startsWith("[")) {
+                    Text(LegalConfig.GRIEVANCE_OFFICER, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.height(4.dp))
+                }
+                if (!LegalConfig.GRIEVANCE_ADDRESS.startsWith("[")) {
+                    Text(LegalConfig.GRIEVANCE_ADDRESS, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(2.dp))
+                }
                 Text(LegalConfig.GRIEVANCE_EMAIL, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Forest)
                 Spacer(Modifier.height(12.dp))
                 Text(LegalCopy.GRIEVANCE_SLA, style = MaterialTheme.typography.bodyMedium)
@@ -187,11 +237,11 @@ fun AccountScreen(
             Spacer(Modifier.height(28.dp))
 
             // ---- Sign out / delete account ----
-            if (onSignOut != null) {
+            if (onSignOut != null && signedIn != false) {
                 OutlineButton(text = "Sign out", onClick = onSignOut)
                 Spacer(Modifier.height(12.dp))
             }
-            if (onDeleteAccount != null) {
+            if (onDeleteAccount != null && signedIn != false) {
                 OutlineButton(text = "Delete my account", onClick = { confirmDelete = true })
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -259,7 +309,7 @@ fun AccountScreen(
 
 @Composable
 private fun SectionLabel(text: String) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+    Text(com.kaamo.app.ui.i18n.tr(text).uppercase(), style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
     Spacer(Modifier.height(12.dp))
 }
 
@@ -274,6 +324,11 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink)
     }
+}
+
+private fun formatMobile(raw: String?): String? {
+    val d = raw?.filter { it.isDigit() }?.takeLast(10) ?: return null
+    return if (d.length == 10) "+91 ${d.take(5)} ${d.drop(5)}" else null
 }
 
 private fun formatTime(instant: Instant): String =

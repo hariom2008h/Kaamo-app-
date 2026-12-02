@@ -77,6 +77,8 @@ interface AccountRepository {
     suspend fun existingRole(): UserRole? = null
     /** Permanently erases the signed-in account. */
     suspend fun deleteAccount(): Boolean
+    /** Name and mobile of the signed-in account, for the Settings card (null if not available). */
+    suspend fun profile(): Pair<String?, String?>? = null
     suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean
 }
 
