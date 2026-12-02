@@ -110,3 +110,4 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 .langcard.on{border:2px solid #0A6B43;padding:13px}
 .langbadge{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
 .langname{font-size:17px;font-weight:600;color:inherit}
+.tcnote{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:#6B7280;text-align:center}

@@ -46,7 +46,7 @@ const T = {
     otpSent:"OTP sent to +91 ", otpFail:"Could not send OTP. Try again.", otpBad:"Wrong or expired OTP.",
     demoNote:"Demo mode: any 6-digit code works.",
     agreeTerms:"I have read and agree to the Terms of Use and Privacy Notice.", terms:"Terms", privacy:"Privacy",
-    yourName:"Your name", yourArea:"Your area / city (optional)", finish:"Finish",
+    yourName:"Your name", tcNote:"With Truecaller we save your name, mobile number and email to run your account and send legal notices. You can change them later in Account.", fromTc:"from Truecaller", myProfile:"My profile", emailLbl:"Email (optional)", editProfile:"Edit my details", saveBtn:"Save", notSet:"Not set", badEmail:"Enter a valid email or leave it empty.", yourArea:"Your area / city (optional)", finish:"Finish",
     homeVillage:"Home village / area", district:"District", category:"Service category", subs:"What do you do?",
     cevUse:"How will the machine be used?", cevOn:"On-site machine hire (excavation, demolition or loading at the worksite)", cevLow:"Low-bed trailer transport required (chain excavator)",
     serviceAreas:"Areas you serve", addArea:"Add", areaPh:"e.g. Hoshangabad Road", rate:"Indicative rate (optional)", ratePh:"e.g. ₹900 / hour",
@@ -90,7 +90,7 @@ const T = {
     otpSent:"OTP भेजा गया: +91 ", otpFail:"OTP नहीं भेज पाए। फिर कोशिश करें।", otpBad:"OTP गलत है या समाप्त हो गया।",
     demoNote:"डेमो मोड: कोई भी 6 अंकों का कोड चलेगा।",
     agreeTerms:"मैंने उपयोग की शर्तें और गोपनीयता सूचना पढ़ ली हैं और सहमत हूँ।", terms:"शर्तें", privacy:"गोपनीयता",
-    yourName:"आपका नाम", yourArea:"आपका इलाका / शहर (वैकल्पिक)", finish:"पूरा करें",
+    yourName:"आपका नाम", tcNote:"Truecaller से आपका नाम, मोबाइल नंबर और ईमेल Kaamo में सेव होंगे। इनसे आपका अकाउंट चलेगा और ज़रूरी कानूनी सूचनाएँ भेजी जाएँगी। बाद में आप इन्हें अकाउंट में बदल सकते हैं।", fromTc:"Truecaller से", myProfile:"मेरी प्रोफ़ाइल", emailLbl:"ईमेल (वैकल्पिक)", editProfile:"मेरी जानकारी बदलें", saveBtn:"सेव करें", notSet:"भरा नहीं है", badEmail:"सही ईमेल लिखें या खाली छोड़ दें।", yourArea:"आपका इलाका / शहर (वैकल्पिक)", finish:"पूरा करें",
     homeVillage:"गाँव / इलाका", district:"ज़िला", category:"सेवा की श्रेणी", subs:"आप क्या काम करते हैं?",
     cevUse:"मशीन का उपयोग कैसे होगा?", cevOn:"साइट पर मशीन किराये पर (खुदाई, तोड़फोड़ या लोडिंग)", cevLow:"लो-बेड ट्रेलर से ढुलाई चाहिए (चेन एक्सकेवेटर)",
     serviceAreas:"आप किन इलाकों में सेवा देते हैं", addArea:"जोड़ें", areaPh:"जैसे होशंगाबाद रोड", rate:"अनुमानित दाम (वैकल्पिक)", ratePh:"जैसे ₹900 / घंटा",
@@ -351,6 +351,7 @@ const repo = {
   },
   async setPhone(v){ if (DEMO) return true; return (await api.rpc("set_phone_visibility", { p_visible:v })).ok; },
   async account(){ if (DEMO) return null; const r = await api.rpc("my_account", {}); return r.ok && r.json ? r.json : null; },
+  async updateProfile(name, email){ if (DEMO) return true; return (await api.rpc("update_my_profile", { p_name:name, p_email:email })).ok; },
   async deleteAccount(){ if (DEMO) return true; const r = await api.rpc("delete_my_account", {}); return r.ok; },
   async myPartner(){ if (DEMO) return null; const r = await api.rpc("get_my_partner", {}); return r.ok ? { data: r.json } : null; },
   async remove(){ if (DEMO) return true; return (await api.rpc("remove_listing", {})).ok; },
@@ -525,7 +526,7 @@ const views = {
   profile(){
     const area = geoNeeded() ? locationBlock() : field("area", t("yourArea"), S.area);
     return `<div class="screen">${topbar(true)}${steps(1, S.role === "partner" ? 4 : 2)}<div class="stack" style="margin-top:12px"><div><h2>${esc(t("profTitle"))}</h2><p class="muted small">${esc(t("profSub"))}</p></div>
-      ${field("name", t("yourName"), S.name)}${area}
+      ${S.tcName ? `<div class="card gap8"><div class="xs muted">${esc(t("yourName"))} · ${esc(t("fromTc"))}</div><b>${esc(S.tcName)}</b>${S.tcEmail ? `<div class="small">${esc(S.tcEmail)}</div>` : ""}<p class="xs muted">${esc(t("tcNote"))}</p></div>` : field("name", t("yourName"), S.name)}${area}
       <button class="btn" data-act="saveProfile">${esc(t("continue"))}</button></div></div>`;
   },
 
@@ -568,7 +569,7 @@ const views = {
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
         <p class="xs">${legalLinks()}</p>
-        ${tcAvailable() ? `<button class="tcbtn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>${esc(t("tcBtn"))}</span></button><p class="tcor">${esc(t("tcOr"))}</p>` : ""}
+        ${tcAvailable() ? `<button class="tcbtn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>${esc(t("tcBtn"))}</span></button><p class="tcnote">${esc(t("tcNote"))}</p><p class="tcor">${esc(t("tcOr"))}</p>` : ""}
         <button class="${tcAvailable() ? "btn ghost" : "btn"}" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
         
         <div class="notice">${esc(t("directoryOnly"))}</div>`}
@@ -696,7 +697,13 @@ const views = {
 
   account(){
     const isPartner = S.role === "partner";
+    const a = S.acct || {}, ph = String(a.phone || "").replace(/\D/g, "").slice(-10);
+    const prof = `<div class="card gap8"><div class="spread"><h3 style="margin:0">${esc(t("myProfile"))}</h3><button class="link" data-act="editProfile">${esc(t("editProfile"))}</button></div>
+      <div class="small"><b>${esc(a.name || t("notSet"))}</b></div>
+      <div class="small muted">${ph ? "+91 " + esc(ph.slice(0, 5) + " " + ph.slice(5)) : esc(S.mobile ? "+91 " + S.mobile : "")}</div>
+      <div class="small muted">${esc(a.email || t("emailLbl") + ": " + t("notSet"))}</div></div>`;
     return `<div class="screen">${topbar(true)}<div class="stack"><h2>${esc(t("account"))}</h2>
+      ${api.signedIn || DEMO ? prof : ""}
       ${isPartner ? `<button class="btn" data-act="editListing">${esc(t("editListing"))}</button>
       <div class="card"><div class="spread"><span>${esc(t("yourPhone"))}</span><label class="switch"><input type="checkbox" id="phoneAcc" ${S.phonePublic ? "checked" : ""}><i></i></label></div>${S.lastChange ? `<p class="xs muted" style="margin-top:8px">${esc(t("lastChange"))}${esc(new Date(S.lastChange).toLocaleString())}</p>` : ""}</div>
       <button class="btn danger" data-act="remove">${esc(t("removeListing"))}</button>` : ""}
@@ -787,6 +794,7 @@ async function tcWeb(){
     if (j.status === "ready") {
       if (!api.save(j)) return fail("session");
       S.mobile = j.mobile || S.mobile; S.otpBusy = false;
+      S.tcName = j.name || ""; S.tcEmail = j.email || ""; if (S.tcName) S.name = S.tcName;
       return afterLogin();
     }
   }
@@ -964,7 +972,7 @@ const actions = {
   retry(){ loadPartners(); },
   pickLang(el){ S.lang = el.dataset.v; bridge("setLanguage", S.lang); store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); document.documentElement.lang = S.lang; go("auth"); },
   async saveProfile(){
-    S.name = ($("#name").value || "").trim(); syncPartner();
+    S.name = ($("#name") ? $("#name").value : S.tcName || S.name || "").trim(); syncPartner();
     if (!geoNeeded()) S.area = ($("#area").value || "").trim();
     S.err = {};
     if (!S.name) S.err.name = t("required");
@@ -974,6 +982,7 @@ const actions = {
     if (Object.keys(S.err).length) return render();
     S.area = place; S.cmobile = "";
     if (!(await repo.saveCustomer())) return toast(t("fail"));
+    if (S.tcEmail) repo.updateProfile(null, S.tcEmail);   // e-mail from Truecaller, saved for legal notices
     S.profileDone = true; S.pstep = 0;
     if (S.role === "partner") return go("partner");   // invite link or landing-page link: already known to be a provider
     if (S.role === "customer") { store.set("kaamo.role", "customer"); return enterDirectory(); }
@@ -1000,7 +1009,19 @@ const actions = {
   wopen(el){ S.wopen = S.wopen === el.dataset.g ? "" : el.dataset.g; render(); },
   workChange(){ syncPartner(); S.catSet = false; S.wq = ""; S.err = {}; render(); },
   liveStop(){ S.userLoc = null; S.locLabel = ""; S.locMsg = ""; loadPartners(); },
-  account(){ go("account"); },
+  async account(){ go("account"); const a = await repo.account(); if (a) { S.acct = a; render(); } },
+  editProfile(){
+    const a = S.acct || {};
+    openSheet(`<div class="stack"><h3>${esc(t("editProfile"))}</h3>${field("pfName", t("yourName"), a.name || "", { max:80 })}${field("pfEmail", t("emailLbl"), a.email || "", { max:254 })}
+      <button class="btn" data-act="saveMyProfile">${esc(t("saveBtn"))}</button></div>`);
+  },
+  async saveMyProfile(){
+    const name = ($("#pfName").value || "").trim(), email = ($("#pfEmail").value || "").trim().toLowerCase();
+    if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast(t("badEmail"));
+    if (!(await repo.updateProfile(name || null, email || null))) return toast(t("fail"));
+    S.acct = { ...(S.acct || {}), name: name || (S.acct || {}).name, email: email || (S.acct || {}).email };
+    closeSheet(); render(); toast(t("saved") || "OK");
+  },
   async editListing(){
     const r = await repo.myPartner();
     if (!r) return toast(t("editFail"));
