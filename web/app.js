@@ -63,7 +63,7 @@ const T = {
     phoneToggle:"Show my number to Kaamo customers", phoneConsent:"Done — open directory",
     search:"Search plumber, JCB, borewell…", all:"All", live:"Use my live location", liveOn:"Showing nearest first", liveNear:"Showing results near", liveNoName:"your current GPS position", liveStop:"Stop", liveFinding:"Finding your location…", liveHint:"Distances are approximate, in a straight line.", liveFail:"Location not available. Allow location access in your browser.",
     away:"km away", verifiedAcc:"Phone verified account", selfDecl:"Self-declared by provider", call:"Call", report:"Report",
-    noResults:"No one found. Try another category or clear search.", loading:"Loading…", langTitle:"Choose your language", profTitle:"Your name and place", profSub:"Tell us once. We will remember it.", intentTitle:"What do you want to do?", intentCust:"I need work done", intentCustSub:"Find plumbers, JCB, workers and more near you.", intentProv:"I do this work", intentProvSub:"List your service and get calls from people nearby.", offline:"No internet. Turn on mobile data or Wi-Fi and try again.", retry:"Try again", pendTitle:"We have your details", pendBody:"We will check your listing and may call you on your mobile number. It will show in search once approved.", pendOk:"OK, go to the app", bPending:"Your listing is under review. It will show in search after approval.", bRejected:"Your listing was not approved. Edit your details and send again.", bSuspended:"Your listing is paused. Contact us if this is a mistake.",
+    noResults:"No one found. Try another category or clear search.", noResultsFor:"Nothing found for", clearFilters:"Clear search and filters", loadFail:"Could not load the list. Check your internet and try again.", saving:"Saving…", resendIn:"Send again in", resendNow:"Send code again", tickToCall:"Tick the box above to enable the call button.", loading:"Loading…", langTitle:"Choose your language", profTitle:"Your name and place", profSub:"Tell us once. We will remember it.", intentTitle:"What do you want to do?", intentCust:"I need work done", intentCustSub:"Find plumbers, JCB, workers and more near you.", intentProv:"I do this work", intentProvSub:"List your service and get calls from people nearby.", offline:"No internet. Turn on mobile data or Wi-Fi and try again.", retry:"Try again", pendTitle:"We have your details", pendBody:"We will check your listing and may call you on your mobile number. It will show in search once approved.", pendOk:"OK, go to the app", bPending:"Your listing is under review. It will show in search after approval.", bRejected:"Your listing was not approved. Edit your details and send again.", bSuspended:"Your listing is paused. Contact us if this is a mistake.",
     precallTitle:"Before you call", precall:"You are speaking directly with the service provider. Kaamo does not verify the person, machine, licence, insurance or skill. Please check these yourself and agree the price before any work begins.",
     precallCheck:"I understand and will check the provider, documents and site safety myself.", callNow:"Call now", cancel:"Cancel",
     signIn:"Please sign in to call.", rateLimited:"You have reached the call limit. Try again later.", unavailable:"This listing is no longer available.", netErr:"Network problem. Try again.",
@@ -107,7 +107,7 @@ const T = {
     phoneToggle:"मेरा नंबर Kaamo के ग्राहकों को दिखाएँ", phoneConsent:"हो गया — डायरेक्टरी खोलें",
     search:"प्लंबर, JCB, बोरवेल खोजें…", all:"सभी", live:"मेरी लाइव लोकेशन लें", liveOn:"सबसे पास वाले पहले", liveNear:"इस जगह के पास के नतीजे दिख रहे हैं", liveNoName:"आपकी मौजूदा GPS लोकेशन", liveStop:"बंद करें", liveFinding:"आपकी लोकेशन ढूँढ रहे हैं…", liveHint:"दूरी अनुमानित है, सीधी रेखा में।", liveFail:"लोकेशन नहीं मिली। ब्राउज़र में लोकेशन की अनुमति दें।",
     away:"किमी दूर", verifiedAcc:"फ़ोन सत्यापित अकाउंट", selfDecl:"सेवा देने वाले की स्वयं-घोषणा", call:"कॉल करें", report:"रिपोर्ट",
-    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", loading:"लोड हो रहा है…", langTitle:"अपनी भाषा चुनें", profTitle:"आपका नाम और जगह", profSub:"बस एक बार बताइए। हम याद रखेंगे।", intentTitle:"आप क्या करना चाहते हैं?", intentCust:"मुझे काम करवाना है", intentCustSub:"प्लंबर, JCB, मज़दूर और बहुत कुछ अपने पास ढूँढें।", intentProv:"मैं यह काम करता हूँ", intentProvSub:"अपनी सेवा लिस्ट करें और पास के लोगों के फ़ोन पाएँ।", offline:"इंटरनेट बंद है। मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।", retry:"फिर कोशिश करें", pendTitle:"आपकी जानकारी हमें मिल गई", pendBody:"हम आपकी लिस्टिंग की जाँच करेंगे और ज़रूरत हो तो आपके मोबाइल नंबर पर फ़ोन करेंगे। मंज़ूरी के बाद यह खोज में दिखेगी।", pendOk:"ठीक है, ऐप खोलें", bPending:"आपकी लिस्टिंग की जाँच चल रही है। मंज़ूरी के बाद यह खोज में दिखेगी।", bRejected:"आपकी लिस्टिंग मंज़ूर नहीं हुई। अपनी जानकारी सुधारकर फिर भेजें।", bSuspended:"आपकी लिस्टिंग रोकी गई है। गलती लगे तो हमसे संपर्क करें।",
+    noResults:"कोई नहीं मिला। दूसरी श्रेणी चुनें या खोज साफ़ करें।", noResultsFor:"इसके लिए कुछ नहीं मिला:", clearFilters:"खोज और फ़िल्टर साफ़ करें", loadFail:"सूची लोड नहीं हो पाई। इंटरनेट जाँचकर फिर कोशिश करें।", saving:"सेव हो रहा है…", resendIn:"दोबारा भेजें:", resendNow:"कोड दोबारा भेजें", tickToCall:"कॉल बटन चालू करने के लिए ऊपर वाले डिब्बे पर टिक करें।", loading:"लोड हो रहा है…", langTitle:"अपनी भाषा चुनें", profTitle:"आपका नाम और जगह", profSub:"बस एक बार बताइए। हम याद रखेंगे।", intentTitle:"आप क्या करना चाहते हैं?", intentCust:"मुझे काम करवाना है", intentCustSub:"प्लंबर, JCB, मज़दूर और बहुत कुछ अपने पास ढूँढें।", intentProv:"मैं यह काम करता हूँ", intentProvSub:"अपनी सेवा लिस्ट करें और पास के लोगों के फ़ोन पाएँ।", offline:"इंटरनेट बंद है। मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।", retry:"फिर कोशिश करें", pendTitle:"आपकी जानकारी हमें मिल गई", pendBody:"हम आपकी लिस्टिंग की जाँच करेंगे और ज़रूरत हो तो आपके मोबाइल नंबर पर फ़ोन करेंगे। मंज़ूरी के बाद यह खोज में दिखेगी।", pendOk:"ठीक है, ऐप खोलें", bPending:"आपकी लिस्टिंग की जाँच चल रही है। मंज़ूरी के बाद यह खोज में दिखेगी।", bRejected:"आपकी लिस्टिंग मंज़ूर नहीं हुई। अपनी जानकारी सुधारकर फिर भेजें।", bSuspended:"आपकी लिस्टिंग रोकी गई है। गलती लगे तो हमसे संपर्क करें।",
     precallTitle:"कॉल से पहले", precall:"आप सीधे सेवा देने वाले से बात कर रहे हैं। Kaamo किसी व्यक्ति, मशीन, लाइसेंस, बीमा या हुनर की जाँच नहीं करता। काम शुरू करने से पहले इन्हें खुद जाँच लें और दाम पहले तय कर लें।",
     precallCheck:"मैं समझता/समझती हूँ और सेवा देने वाले, दस्तावेज़ व साइट की सुरक्षा खुद जाँचूँगा/जाँचूँगी।", callNow:"अभी कॉल करें", cancel:"रद्द करें",
     signIn:"कॉल करने के लिए साइन इन करें।", rateLimited:"कॉल की सीमा पूरी हो गई। बाद में कोशिश करें।", unavailable:"यह लिस्टिंग अब उपलब्ध नहीं है।", netErr:"नेटवर्क में दिक्कत। फिर कोशिश करें।",
@@ -386,7 +386,7 @@ const LOGO_T = `<svg viewBox="0 0 525 780" aria-hidden="true"><defs><linearGradi
 /* ---------------- navigation ---------------- */
 function netBar(){ let b = document.getElementById("netbar"); if (!b) { b = document.createElement("div"); b.id = "netbar"; b.setAttribute("role", "status"); b.style.cssText = "position:fixed;top:0;left:0;right:0;z-index:99;background:#B42318;color:#fff;text-align:center;padding:8px 12px;font-size:14px"; document.body.appendChild(b); }
   b.textContent = t("offline"); b.hidden = navigator.onLine !== false; }
-window.addEventListener("offline", netBar); window.addEventListener("online", netBar);
+window.addEventListener("offline", netBar); window.addEventListener("online", () => { netBar(); if (S.listErr && S.screen === "directory") loadPartners(); });
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
 function setLang(l){ bridge("setLanguage", l); S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
@@ -559,7 +559,7 @@ const views = {
         <div class="field ${S.err.otp ? "err" : ""}"><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="OTP" style="letter-spacing:8px;text-align:center;font-size:22px">${S.err.otp ? `<div class="errtxt">${esc(S.err.otp)}</div>` : ""}</div>
         ${DEMO ? `<p class="xs muted">${esc(t("demoNote"))}</p>` : ""}
         <button class="btn" data-act="verify" ${S.otpBusy ? "disabled" : ""}>${esc(t("verify"))}</button>
-        <button class="link mut" data-act="changeNum">${esc(t("resend"))}</button>`
+        <button class="link mut" data-act="changeNum">${esc(t("resend"))}</button><button class="link mut" data-act="resendOtp" id="resendBtn" ${otpWait() ? "disabled" : ""}>${otpWait() ? esc(t("resendIn")) + " " + otpWait() + "s" : esc(t("resendNow"))}</button>`
       : em ? `<div class="field ${S.err.email ? "err" : ""}"><label for="email">${esc(t("email"))}</label><input id="email" type="email" value="${esc(S.email)}" inputmode="email" autocomplete="email" maxlength="120">${S.err.email ? `<div class="errtxt">${esc(S.err.email)}</div>` : ""}</div>
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
@@ -694,7 +694,7 @@ const views = {
       ${S.userLoc ? `<div class="card" style="padding:12px 14px;border-color:#0D9488;background:#F0FDFA"><div class="spread" style="align-items:flex-start;gap:10px"><div><div class="xs muted">📍 ${esc(t("liveNear"))}</div><b>${esc(S.locLabel || t("liveNoName"))}</b><div class="xs muted" style="margin-top:2px">${esc(t("liveOn"))} · ${esc(t("liveHint"))}</div></div><div class="stack" style="gap:4px;align-items:flex-end"><button class="link" data-act="live">${esc(t("live").replace(/^.*$/, S.lang === "hi" ? "फिर से लें" : "Refresh"))}</button><button class="link mut" data-act="liveStop">${esc(t("liveStop"))}</button></div></div></div>`
         : `<div class="row wrap"><button class="btn ghost sm" data-act="live">📍 ${esc(t("live"))}</button>${S.locMsg ? `<span class="xs muted">${esc(S.locMsg)}</span>` : ""}</div>`}
       <div class="notice xs">${esc(t("directoryOnly"))}</div>
-      <div class="list">${S.loading ? `<p class="empty">${esc(t("loading"))}</p>` : S.listErr ? `<div class="card" style="text-align:center"><p>${esc(t("offline"))}</p><button class="btn sm" data-act="retry">${esc(t("retry"))}</button></div>` : cards || `<p class="empty">${esc(t("noResults"))}</p>`}</div></div></div>`;
+      <div class="list" aria-live="polite" aria-busy="${S.loading ? "true" : "false"}">${S.loading ? `<div class="skel" role="status" aria-label="${esc(t("loading"))}"><i></i><i></i><i></i></div>` : S.listErr ? `<div class="card" style="text-align:center"><p>${esc(t("loadFail"))}</p><button class="btn sm" data-act="retry">${esc(t("retry"))}</button></div>` : cards || `<div class="card" style="text-align:center"><p class="empty" style="margin:0 0 6px">${S.q.trim() ? esc(t("noResultsFor")) + " <b>“" + esc(S.q.trim()) + "”</b>" : esc(t("noResults"))}</p>${S.q.trim() || f !== "all" ? `<button class="btn ghost sm" data-act="clearFilters">${esc(t("clearFilters"))}</button>` : ""}</div>`}</div></div>`;
   },
 
   account(){
@@ -726,9 +726,9 @@ const closeSheet = () => { $("#sheet-root").innerHTML = ""; };
 function precallSheet(p){
   openSheet(`<div class="stack"><h2>${esc(t("precallTitle"))}</h2><p>${esc(t("precall"))}</p>
     <label class="check"><input type="checkbox" id="pcOk"><span>${esc(t("precallCheck"))}</span></label>
-    <button class="btn" id="pcGo" disabled>${esc(t("callNow"))}</button><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
+    <button class="btn" id="pcGo" disabled aria-describedby="pcHint">${esc(t("callNow"))}</button><p class="xs muted" id="pcHint">${esc(t("tickToCall"))}</p><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
   const cb = $("#pcOk"), go_ = $("#pcGo");
-  cb.onchange = () => { go_.disabled = !cb.checked; };
+  cb.onchange = () => { go_.disabled = !cb.checked; const h = $("#pcHint"); if (h) h.hidden = cb.checked; };
   go_.onclick = async () => {
     go_.disabled = true;
     const r = await repo.reveal(p.id);
@@ -826,6 +826,16 @@ async function enterDirectory(){
   if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => { S.myStatus = r && r.data ? r.data.status : null; if (S.screen === "directory") render(); });
 }
 
+const otpWait = () => Math.max(0, 30 - Math.floor((Date.now() - (S.otpAt || 0)) / 1000));
+function startOtpTimer(){
+  clearInterval(startOtpTimer.i);
+  startOtpTimer.i = setInterval(() => {
+    const b = document.getElementById("resendBtn"), w = otpWait();
+    if (!b || !w) { clearInterval(startOtpTimer.i); if (b) render(); return; }
+    b.textContent = t("resendIn") + " " + w + "s";
+  }, 1000);
+}
+const SAVE_ACTS = new Set(["partnerFinish","saveCustomer","saveProfile","saveMyProfile","deleteAccount","remove","sendOtp","verify","policyAccept"]);
 const actions = {
   back(){
     if (S.screen === "partner" && S.pstep > 0) { syncPartner(); S.pstep--; S.err = {}; return render(); }
@@ -846,10 +856,18 @@ const actions = {
     S.otpBusy = true; render();
     const ok = await repo.sendOtp(S.mobile, em ? S.email : null);
     S.otpBusy = false;
-    if (ok) { S.otpStage = true; S.err = {}; } else S.err[em ? "email" : "mobile"] = t("otpFail");
+    if (ok) { S.otpStage = true; S.err = {}; S.otpAt = Date.now(); startOtpTimer(); } else S.err[em ? "email" : "mobile"] = t("otpFail");
     render();
   },
   changeNum(){ S.otpStage = false; render(); },
+  async resendOtp(){
+    if (otpWait() || S.otpBusy) return;
+    const em = S.authMode === "email" && S.role !== "partner";
+    S.otpBusy = true;
+    const ok = await repo.sendOtp(S.mobile, em ? S.email : null);
+    S.otpBusy = false; S.otpAt = Date.now(); startOtpTimer();
+    S.err.otp = ok ? "" : t("otpFail"); render();
+  },
   async verify(){
     const code = ($("#otp").value || "").trim();
     S.otpBusy = true; render();
@@ -972,6 +990,7 @@ const actions = {
     enterDirectory();
   },
   retry(){ loadPartners(); },
+  clearFilters(){ S.q = ""; S.filter = "all"; render(); },
   pickLang(el){ S.lang = el.dataset.v; bridge("setLanguage", S.lang); store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); document.documentElement.lang = S.lang; go("auth"); },
   async saveProfile(){
     S.name = ($("#name") ? $("#name").value : S.tcName || S.name || "").trim(); syncPartner();
@@ -1089,7 +1108,15 @@ document.addEventListener("click", e => {
   if (el.dataset.vpick) { const v = S.geo.villages.find(x => x.code === +el.dataset.vpick); if (v) { syncPartner(); pickVillage(v, true); render(); } return; }
   if (el.dataset.close && (el.classList.contains("scrim") ? e.target === el : true)) { if (el.dataset.close) return closeSheet(); }
   if (el.dataset.lang) return setLang(el.dataset.lang);
-  if (el.dataset.act) return actions[el.dataset.act] && actions[el.dataset.act](el);
+  if (el.dataset.act) {
+    const fn = actions[el.dataset.act]; if (!fn) return;
+    if (!SAVE_ACTS.has(el.dataset.act)) return fn(el);
+    if (S.actBusy) return;            // ignore repeated taps while one save is running
+    S.actBusy = true;
+    const label = el.textContent; if (!/^(sendOtp|verify)$/.test(el.dataset.act)) { el.disabled = true; el.textContent = t("saving"); }
+    el.setAttribute("aria-busy", "true");
+    return Promise.resolve(fn(el)).finally(() => { S.actBusy = false; if (el.isConnected) { el.disabled = false; el.textContent = label; el.removeAttribute("aria-busy"); } });
+  }
   if (el.dataset.role) {
     S.role = el.dataset.role; S.otpStage = false;
     if (api.signedIn && !DEMO) { store.set("kaamo.role", S.role); return gate(() => go(S.role === "partner" ? "partner" : "customer")); }
