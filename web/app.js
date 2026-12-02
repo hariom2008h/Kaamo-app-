@@ -785,7 +785,7 @@ async function tcWeb(){
     privacyUrl:base + "privacy.html", termsUrl:base + "terms.html", loginPrefix:"getstarted", ctaPrefix:"continue", btnShape:"rounded", skipOption:"useanothernumber", ttl:"60000" });
   window.location = "truecallersdk://truesdk/web_verify?" + q.toString();
   await new Promise(r => setTimeout(r, 900));
-  if (document.hasFocus()) return fail("no Truecaller app");   // app not installed: carry on with OTP
+  if (!BR && document.hasFocus()) return fail("no Truecaller app");   // app not installed: carry on with OTP
   const call = body => fetch(CFG.url + "/functions/v1/truecaller-web", { method:"POST", headers:{ "apikey":CFG.anonKey, "Content-Type":"application/json" }, body:JSON.stringify(body) }).then(r => r.json()).catch(() => null);
   for (let i = 0; i < 25; i++) {            // about 75 seconds
     await new Promise(r => setTimeout(r, 3000));

@@ -19,6 +19,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import com.kaamo.app.ui.i18n.Text
 import androidx.compose.runtime.Composable
@@ -86,6 +88,18 @@ fun PartnerWebFormScreen(
 
     DisposableEffect(Unit) { onDispose { webView?.destroy(); webView = null } }
 
+    // When the internet comes back, reload the form on its own.
+    DisposableEffect(Unit) {
+        val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+        val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+            override fun onAvailable(network: android.net.Network) {
+                Handler(Looper.getMainLooper()).post { if (failed) { failed = false; loading = true; webView?.loadUrl(url) } }
+            }
+        }
+        runCatching { cm?.registerDefaultNetworkCallback(cb) }
+        onDispose { runCatching { cm?.unregisterNetworkCallback(cb) } }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -134,7 +148,7 @@ fun PartnerWebFormScreen(
                         }
 
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
-                            if (request.isForMainFrame) failed = true
+                            if (request.isForMainFrame) { failed = true; view.loadUrl("about:blank") }   // hide the browser's own error page
                         }
                     }
                     webChromeClient = object : WebChromeClient() {
@@ -162,12 +176,14 @@ fun PartnerWebFormScreen(
         }
         if (failed) {
             Column(
-                modifier = Modifier.align(Alignment.Center).padding(32.dp).background(KaamoColors.White),
+                modifier = Modifier.fillMaxSize().background(KaamoColors.White).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     "फ़ॉर्म नहीं खुल पाया। इंटरनेट जाँचें।\nCouldn't open the form. Check your internet.",
                     textAlign = TextAlign.Center,
+                    color = KaamoColors.Ink,
                 )
                 Button(
                     onClick = {
@@ -176,8 +192,13 @@ fun PartnerWebFormScreen(
                         webView?.loadUrl(url)
                     },
                     modifier = Modifier.padding(top = 16.dp),
-                ) { Text("दोबारा कोशिश / Retry") }
-                Button(onClick = { latestClose() }, modifier = Modifier.padding(top = 8.dp)) { Text("वापस / Back") }
+                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A7D4F), contentColor = androidx.compose.ui.graphics.Color.White),
+                ) { Text("दोबारा कोशिश / Retry", color = androidx.compose.ui.graphics.Color.White) }
+                Button(
+                    onClick = { latestClose() },
+                    modifier = Modifier.padding(top = 8.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A7D4F), contentColor = androidx.compose.ui.graphics.Color.White),
+                ) { Text("वापस / Back", color = androidx.compose.ui.graphics.Color.White) }
             }
         }
     }
