@@ -519,8 +519,10 @@ const views = {
 
   lang(){
     const opt = (v, label, badge, bg, fg) => `<button class="langcard${S.lang === v ? " on" : ""}" data-act="pickLang" data-v="${v}" aria-pressed="${S.lang === v}"><span class="langbadge" style="background:${bg};color:${fg}">${badge}</span><span class="langname">${label}</span></button>`;
+    const soon = ["বাংলা","मराठी","తెలుగు","தமிழ்","ગુજરાતી","اردو","ಕನ್ನಡ","ଓଡ଼ିଆ","മലയാളം","ਪੰਜਾਬੀ","অসমীয়া","संस्कृत","कोंकणी","मैथिली","डोगरी","संथाली","नेपाली","कश्मीरी","सिंधी","मणिपुरी","बोडो"];
     return `<div class="screen"><div class="langhead"><div class="langlogo">${logo()}</div><h1>Kaamo में आपका स्वागत है</h1><p class="langsub">शुरू करने के लिए अपनी भाषा चुनें</p><p class="langsub en">Pick your language to get started</p></div>
-      <div class="langgrid">${opt("hi", "हिंदी", "हि", "#FEF3C7", "#B45309")}${opt("en", "English", "E", "#DBEAFE", "#1D4ED8")}</div></div>`;
+      <div class="langgrid">${opt("hi", "हिंदी", "हि", "#FEF3C7", "#B45309")}${opt("en", "English", "E", "#DBEAFE", "#1D4ED8")}</div>
+      <div class="soonwrap"><div class="soonlist">${soon.map(n => `<span class="soonchip" aria-disabled="true">${n}</span>`).join("")}</div><div class="soonnote">और भाषाएँ जल्द आ रही हैं · Coming soon</div></div></div>`;
   },
 
   profile(){

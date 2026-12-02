@@ -103,11 +103,13 @@ hr{border:0;border-top:1px solid var(--border);margin:20px 0}
 .tcbtn:active{background:#0070D6}.tcbtn:disabled{opacity:.6}
 .tcor{text-align:center;margin:12px 0 12px;font-size:14px;color:var(--muted,#6B7280)}
 /* Language picker */
-.langhead{text-align:center;margin:36px 0 28px}.langhead h1{margin:14px 0 6px;font-size:26px;line-height:1.35}
-.langlogo{display:flex;justify-content:center}.langsub{margin:2px 0;color:#6B7280;font-size:15px}.langsub.en{font-size:13px}
+.langhead{text-align:center;margin:28px 0 24px}.langhead h1{margin:14px 0 6px;font-size:26px;line-height:1.35}
+.langlogo{display:flex;justify-content:center}.langlogo svg{width:56px;height:83px}.langsub{margin:2px 0;color:#6B7280;font-size:15px}.langsub.en{font-size:13px}
 .langgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .langcard{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1px solid #E5E7EB;border-radius:12px;font:inherit;text-align:left;cursor:pointer;min-height:64px}
 .langcard.on{border:2px solid #0A6B43;padding:13px}
 .langbadge{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex:none}
 .langname{font-size:17px;font-weight:600;color:inherit}
 .tcnote{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:#6B7280;text-align:center}
+
+.soonwrap{margin-top:22px}.soonlist{display:flex;flex-wrap:wrap;gap:8px}.soonchip{padding:7px 12px;border:1px dashed #D1D5DB;border-radius:999px;font-size:13px;color:#9CA3AF;background:transparent;cursor:default;user-select:none}.soonnote{margin-top:12px;text-align:right;font-size:12px;font-weight:600;color:#6B7280}
