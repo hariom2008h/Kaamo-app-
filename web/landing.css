@@ -1,5 +1,5 @@
 /* Kaamo landing page */
-:root{--forest:#064E3B;--teal:#0D9488;--ink:#10201C;--mut:#55655F;--line:#DDE6E2;--mint:#EFF6F3;--white:#fff;--grad:linear-gradient(135deg,#064E3B,#0D9488);
+:root{--forest:#064E3B;--teal:#0D9488;--ink:#10201C;--mut:#55655F;--line:#DDE6E2;--mint:#EFF6F3;--white:#fff;--grad:linear-gradient(#0A7D4F,#0A7D4F);
   --font:'Inter','Noto Sans Devanagari','Nirmala UI',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
