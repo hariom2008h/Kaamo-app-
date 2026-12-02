@@ -41,6 +41,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -590,7 +593,10 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
                 searching && hits.isEmpty() -> Text("Searching…", style = MaterialTheme.typography.bodyMedium)
                 offline && !searching && hits.isEmpty() -> Text("No internet. Turn on mobile data or Wi-Fi to search for villages.", style = MaterialTheme.typography.bodyMedium)
                 searched && !searching && hits.isEmpty() -> Text("No place found. Try another spelling.", style = MaterialTheme.typography.bodyMedium)
-                else -> hits.forEach { hit ->
+                else -> Column(
+                    // Only about four suggestions show at once; the list scrolls, the search box stays put.
+                    Modifier.heightIn(max = 208.dp).verticalScroll(rememberScrollState()),
+                ) { hits.forEach { hit ->
                     Text(
                         text = hit.label,
                         style = MaterialTheme.typography.bodyLarge,
@@ -601,7 +607,7 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
                             .clickable(role = Role.Button) { onPick(hit.location) }
                             .padding(vertical = 12.dp, horizontal = 4.dp),
                     )
-                }
+                } }
             }
         }
     }

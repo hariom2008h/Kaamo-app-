@@ -64,7 +64,7 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
                             distanceKm = if (row.isNull("distance_km")) null else row.getInt("distance_km"),
                             maskedPhone = row.optString("masked_phone").ifEmpty { maskIndianMobile("") },
                             phoneVerifiedAccount = row.optBoolean("phone_verified", false),
-                            indicativeRate = row.optString("indicative_rate").ifEmpty { null },
+                            indicativeRate = if (row.isNull("indicative_rate")) null else row.optString("indicative_rate").trim().takeIf { it.isNotEmpty() && it != "null" },
                         ),
                     )
                 }

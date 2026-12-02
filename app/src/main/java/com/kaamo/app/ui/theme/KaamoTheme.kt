@@ -35,7 +35,7 @@ object KaamoColors {
 }
 
 /** Brand gradient. Use ONLY for primary actions, selected cards and key interactive highlights. */
-val KaamoGradient: Brush = Brush.horizontalGradient(listOf(Color(0xFF064E3B), Color(0xFF0D9488)))
+val KaamoGradient: Brush = androidx.compose.ui.graphics.SolidColor(Color(0xFF0A7D4F))   // one flat brand green, no gradient
 
 private fun kaamoScheme(dark: Boolean) = if (dark) darkColorScheme(
     primary = KaamoColors.Forest,
