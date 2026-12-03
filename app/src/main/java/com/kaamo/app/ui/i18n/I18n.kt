@@ -42,6 +42,13 @@ object Lang {
         AppPrefs.setLang(context, if (hindi) "hi" else "en")
     }
 
+    /** Back to "no language picked yet", so the next sign-up starts at the language page. */
+    fun reset(context: Context) {
+        hindi = false
+        chosen = false
+        AppPrefs.clearLang(context)
+    }
+
     val code: String get() = if (hindi) "hi" else "en"
 }
 

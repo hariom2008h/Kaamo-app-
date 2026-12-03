@@ -134,6 +134,8 @@ fun KaamoNavHost(inviteCode: String? = null) {
 
     fun signOutToStart() {
         services.api?.clearSession()
+        com.kaamo.app.ui.i18n.Lang.reset(context)
+        android.webkit.WebStorage.getInstance().deleteAllData()   // forget the page's saved language so it starts at language selection
         nav.navigate(if (services.api != null) Routes.ONBOARD else Routes.ROLE) { popUpTo(nav.graph.id) { inclusive = true } }
     }
 
@@ -396,7 +398,6 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 onLocation = { userLocation = it },
                 contacts = services.contacts,
                 onOpenAccount = { nav.navigateSingleTop(Routes.ACCOUNT) },
-                onSignIn = if (services.api?.signedIn == false) ({ nav.navigate(Routes.ONBOARD) { popUpTo(nav.graph.id) { inclusive = true } } }) else null,
                 onReport = { partnerId, reason ->
                     scope.launch { services.account.report(partnerId, reason, null) }
                 },
@@ -411,7 +412,6 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 signedIn = signedInNow,
                 userName = profile?.first,
                 userMobile = profile?.second,
-                onSignIn = { nav.navigate(Routes.ONBOARD) { popUpTo(nav.graph.id) { inclusive = true } } },
                 role = vm.role,
                 language = vm.language,
                 onLanguageChange = { vm.language = it; com.kaamo.app.ui.i18n.Lang.set(context, it == NoticeLanguage.Hindi) },
