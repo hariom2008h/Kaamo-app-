@@ -8,6 +8,7 @@ const VER = "v1.0_2026";
 // through the KaamoAndroid bridge, so the service-provider form is one shared codebase.
 const QS = new URLSearchParams(location.search);
 const BR = QS.get("embed") === "1" && window.KaamoAndroid ? window.KaamoAndroid : null;
+if (QS.get("dark") === "1") document.documentElement.classList.add("dark");
 const ONB = !!(window.KaamoAndroid && QS.get("embed") === "1" && QS.get("flow") === "onboard"); // Android: the whole sign-up runs here, in Hindi/English
 const bridge = (fn, ...a) => { try { return BR && typeof BR[fn] === "function" ? BR[fn](...a) : null; } catch(e){ return null; } };
 const GRIEVANCE_EMAIL = "grievance@kaamo.com";
@@ -381,6 +382,7 @@ const round2 = n => Math.round(n * 100) / 100; // ~1 km
 
 let _lg=0;
 const logo = () => { const i="lg"+(++_lg); return LOGO_T.replace(/lg/g,i); };
+const LANG_ICON = `<svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="lpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><rect width="96" height="96" rx="26" fill="url(#lpg)"/><g transform="translate(32.25 24.6) scale(.06)"><path fill="#fff" d="M0,0 H88 A88,88 0 0 1 176,88 V692 A88,88 0 0 1 88,780 H0 Z M349,88 A88,88 0 0 1 437,0 H525 V290 A88,88 0 0 1 437,378 H196 V290 A88,88 0 0 1 284,202 H337 A12,12 0 0 0 349,190 Z M349,692 A88,88 0 0 0 437,780 H525 V490 A88,88 0 0 0 437,402 H196 V490 A88,88 0 0 0 284,578 H337 A12,12 0 0 1 349,590 Z"/></g></svg>`;
 const LOGO_T = `<svg viewBox="0 0 525 780" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="525" y2="780"><stop offset="0" stop-color="#064E3B"/><stop offset="1" stop-color="#0D9488"/></linearGradient></defs><path fill="url(#lg)" d="M0,0 H88 A88,88 0 0 1 176,88 V692 A88,88 0 0 1 88,780 H0 Z M349,88 A88,88 0 0 1 437,0 H525 V290 A88,88 0 0 1 437,378 H196 V290 A88,88 0 0 1 284,202 H337 A12,12 0 0 0 349,190 Z M349,692 A88,88 0 0 0 437,780 H525 V490 A88,88 0 0 0 437,402 H196 V490 A88,88 0 0 0 284,578 H337 A12,12 0 0 1 349,590 Z"/></svg>`;
 
 /* ---------------- navigation ---------------- */
@@ -518,12 +520,17 @@ const views = {
   splash(){ return `<div class="center"><div class="splash-mark">${logo()}</div><div class="splash-name">${APP_NAME}</div><p class="muted">${esc(t("tagline"))}</p></div>`; },
 
   lang(){
-    const opt = (v, label, badge, bg, fg) => `<button class="langcard${S.lang === v ? " on" : ""}" data-act="pickLang" data-v="${v}" aria-pressed="${S.lang === v}"><span class="langbadge" style="background:${bg};color:${fg}">${badge}</span><span class="langname">${label}</span></button>`;
-    const soon = ["বাংলা","मराठी","తెలుగు","தமிழ்","ગુજરાતી","اردو","ಕನ್ನಡ","ଓଡ଼ିଆ","മലയാളം","ਪੰਜਾਬੀ","অসমীয়া","संस्कृत","कोंकणी","मैथिली","डोगरी","संथाली","नेपाली","कश्मीरी","सिंधी","मणिपुरी","बोडो"];
-    return `<div class="screen"><div class="langhead"><div class="langlogo">${logo()}</div><h1>Kaamo में आपका स्वागत है</h1><p class="langsub">शुरू करने के लिए अपनी भाषा चुनें</p><p class="langsub en">Pick your language to get started</p></div>
-      <div class="langgrid">${opt("hi", "हिंदी", "हि", "#FEF3C7", "#B45309")}${opt("en", "English", "E", "#DBEAFE", "#1D4ED8")}</div>
-      <button class="btn" data-act="langContinue" style="margin-top:16px">${esc(t("continue"))}</button>
-      <div class="soonwrap"><div class="soonlist">${soon.map(n => `<span class="soonchip" aria-disabled="true">${n}</span>`).join("")}</div><div class="soonnote">और भाषाएँ जल्द आ रही हैं · Coming soon</div></div></div>`;
+    const L = {
+      hi:{ go:"हिंदी में आगे बढ़ें", note:"आप भाषा कभी भी सेटिंग्स में बदल सकते हैं" },
+      en:{ go:"Continue in English", note:"You can change your language anytime in Settings" } };
+    const act = (v, name, sub, badge, c) => `<button class="lp-card${S.lang === v ? " on" : ""}" data-act="pickLang" data-v="${v}" aria-pressed="${S.lang === v}" style="--c:${c}"><span class="lp-badge">${badge}</span><span class="lp-tick" aria-hidden="true"></span><span class="lp-name">${name}</span><span class="lp-sub">${sub}</span><span class="lp-wm" aria-hidden="true">${badge}</span></button>`;
+    const soon = [["বাংলা","Bengali","বা","#0369A1"],["मराठी","Marathi","म","#B45309"],["తెలుగు","Telugu","తె","#BE123C"],["தமிழ்","Tamil","த","#047857"],["ગુજરાતી","Gujarati","ગુ","#7C3AED"],["اردو","Urdu","ا","#0F766E"],["ಕನ್ನಡ","Kannada","ಕ","#C2410C"],["ଓଡ଼ିଆ","Odia","ଓ","#4338CA"],["മലയാളം","Malayalam","മ","#0E7490"],["ਪੰਜਾਬੀ","Punjabi","ਪੰ","#A21CAF"],["অসমীয়া","Assamese","অ","#15803D"],["संस्कृत","Sanskrit","सं","#B45309"],["कोंकणी","Konkani","कों","#0D9488"],["मैथिली","Maithili","मै","#C2410C"],["डोगरी","Dogri","डो","#A16207"],["संथाली","Santali","सं","#0369A1"],["नेपाली","Nepali","ने","#BE123C"],["कश्मीरी","Kashmiri","क","#4338CA"],["सिंधी","Sindhi","सिं","#0E7490"],["मणिपुरी","Manipuri","म","#6D28D9"],["बोडो","Bodo","बो","#047857"]];
+    const dis = ([n, e, b, c]) => `<div class="lp-card soon" aria-disabled="true" style="--c:${c}"><span class="lp-badge">${b}</span><span class="lp-tag">Soon</span><span class="lp-name">${n}</span><span class="lp-sub">${e}</span><span class="lp-wm" aria-hidden="true">${b}</span></div>`;
+    return `<div class="lp"><div class="lp-in">
+      <div class="lp-head"><div class="lp-icon"><i class="lp-ring r1"></i><i class="lp-ring r2"></i>${LANG_ICON}</div>
+        <h1>Kaamo में आपका स्वागत है</h1><p class="lp-s1">शुरू करने के लिए अपनी भाषा चुनें</p><p class="lp-s2">Pick your language to get started</p></div>
+      <div class="lp-list" role="group" aria-label="Language">${act("hi", "हिंदी", "Hindi", "हि", "#B45309")}${act("en", "English", "अंग्रेज़ी", "E", "#1D4ED8")}${soon.map(dis).join("")}</div>
+      <div class="lp-foot"><button class="lp-go" id="lpGo" data-act="langContinue"><span id="lpGoT">${L[S.lang].go}</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="lp-note" id="lpNote">${L[S.lang].note}</p></div></div></div>`;
   },
 
   profile(){
@@ -992,7 +999,13 @@ const actions = {
   },
   retry(){ loadPartners(); },
   clearFilters(){ S.q = ""; S.filter = "all"; render(); },
-  pickLang(el){ S.lang = el.dataset.v; document.documentElement.lang = S.lang; render(); },   // only selects; Continue confirms
+  pickLang(el){   // select in place: nothing is re-rendered, so nothing moves
+    S.lang = el.dataset.v; document.documentElement.lang = S.lang;
+    document.querySelectorAll('.lp-card[data-act="pickLang"]').forEach(c => { const on = c.dataset.v === S.lang; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
+    const hi = S.lang === "hi", g = document.getElementById("lpGoT"), n = document.getElementById("lpNote");
+    if (g) g.textContent = hi ? "हिंदी में आगे बढ़ें" : "Continue in English";
+    if (n) n.textContent = hi ? "आप भाषा कभी भी सेटिंग्स में बदल सकते हैं" : "You can change your language anytime in Settings";
+  },
   langContinue(){ bridge("setLanguage", S.lang); store.set("kaamo.lang", S.lang); store.set("kaamo.langSet", "1"); go("auth"); },
   async saveProfile(){
     S.name = ($("#name") ? $("#name").value : S.tcName || S.name || "").trim(); syncPartner();

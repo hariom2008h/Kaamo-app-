@@ -199,7 +199,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 LaunchedEffect(Unit) { nav.navigate(Routes.ROLE) { popUpTo(Routes.ONBOARD) { inclusive = true } } }
             } else {
                 val url = remember(inviteCode) {
-                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&flow=onboard" + (if (com.kaamo.app.ui.i18n.Lang.chosen) "&lang=${com.kaamo.app.ui.i18n.Lang.code}&langSet=1" else "")
+                    val base = "${AppConfig.WEB_URL}/app.html?embed=1&flow=onboard" + (if (com.kaamo.app.ui.i18n.Lang.chosen) "&lang=${com.kaamo.app.ui.i18n.Lang.code}&langSet=1" else "") + (if (ThemeState.dark) "&dark=1" else "")
                     if (inviteCode != null) "$base&invite=${Uri.encode(inviteCode)}" else base
                 }
                 PartnerWebFormScreen(
