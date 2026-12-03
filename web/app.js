@@ -528,7 +528,7 @@ const views = {
     const dis = ([n, e, b, c]) => `<div class="lp-card soon" aria-disabled="true" style="--c:${c}"><span class="lp-badge">${b}</span><span class="lp-tag">Soon</span><span class="lp-name">${n}</span><span class="lp-sub">${e}</span><span class="lp-wm" aria-hidden="true">${b}</span></div>`;
     return `<div class="lp"><div class="lp-in">
       <div class="lp-head"><div class="lp-icon"><i class="lp-ring r1"></i><i class="lp-ring r2"></i>${LANG_ICON}</div>
-        <h1>Kaamo में आपका स्वागत है</h1><p class="lp-s1">शुरू करने के लिए अपनी भाषा चुनें</p><p class="lp-s2">Pick your language to get started</p></div>
+        <h1>Welcome to Kaamo</h1><p class="lp-s1">शुरू करने के लिए अपनी भाषा चुनें</p><p class="lp-s2">Pick your language to get started</p></div>
       <div class="lp-list" role="group" aria-label="Language">${act("hi", "हिंदी", "Hindi", "हि", "#B45309")}${act("en", "English", "अंग्रेज़ी", "E", "#1D4ED8")}${soon.map(dis).join("")}</div>
       <div class="lp-foot"><button class="lp-go" id="lpGo" data-act="langContinue"><span id="lpGoT">${L[S.lang].go}</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><p class="lp-note" id="lpNote">${L[S.lang].note}</p></div></div></div>`;
   },
