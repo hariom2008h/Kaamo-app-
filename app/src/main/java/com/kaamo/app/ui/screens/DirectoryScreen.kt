@@ -498,7 +498,6 @@ fun DirectoryScreen(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 /** 15 -> 25 -> 50 -> everywhere. Only shown while a smaller area is active. */
 @Composable
 private fun WidenButton(radiusNow: Int?, onPick: (Int?) -> Unit) {
@@ -513,6 +512,7 @@ private fun WidenButton(radiusNow: Int?, onPick: (Int?) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)
