@@ -31,7 +31,10 @@ interface PartnerRepository {
     suspend fun listPartners(location: DeviceLocation? = null): List<Partner>?
 
     /** Server-side search (Hindi/Hinglish words, synonyms, typos). Returns null when it could not be reached. */
-    suspend fun search(query: String, location: DeviceLocation? = null, category: ServiceCategory? = null): SearchOutcome?
+    suspend fun search(query: String, location: DeviceLocation? = null, category: ServiceCategory? = null, radiusKm: Int? = null): SearchOutcome?
+
+    /** Voice: index of the first of the (up to 5) spoken guesses that matches listings, or null. Writes nothing. */
+    suspend fun voicePick(candidates: List<String>): Int?
 }
 
 sealed interface RevealResult {
@@ -108,8 +111,14 @@ class FakeAuthRepository : AuthRepository {
 }
 
 class FakePartnerRepository : PartnerRepository {
-    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?): SearchOutcome {
-        val all = listPartners(location).filter { category == null || it.machine == category }
+    override suspend fun voicePick(candidates: List<String>): Int? {
+        val all = listPartners(null)
+        val i = candidates.indexOfFirst { c -> c.isNotBlank() && all.any { it.matches(c) } }
+        return if (i >= 0) i + 1 else null
+    }
+
+    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?, radiusKm: Int?): SearchOutcome {
+        val all = listPartners(location).filter { (category == null || it.machine == category) && (radiusKm == null || it.distanceKm == null || it.distanceKm <= radiusKm) }
         val hit = all.filter { it.matches(query) }
         val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
         val related = if (hit.isEmpty()) all.filter { p -> words.any { p.matches(it) } } else emptyList()

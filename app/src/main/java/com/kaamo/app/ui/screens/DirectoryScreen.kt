@@ -118,7 +118,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun DirectoryScreen(
     partners: List<Partner>,
-    search: suspend (String, ServiceCategory?) -> SearchOutcome? = { _, _ -> null },
+    search: suspend (String, ServiceCategory?, Int?) -> SearchOutcome? = { _, _, _ -> null },
+    voicePick: suspend (List<String>) -> Int? = { null },
     loadFailed: Boolean = false,
     onRetry: () -> Unit = {},
     hasLocation: Boolean,
@@ -154,17 +155,21 @@ fun DirectoryScreen(
 
     // Server search (synonyms, Hindi/Hinglish spelling, typos). Until it answers, the plain local filter is shown.
     val q = query.trim()
-    var served by remember { mutableStateOf<Triple<String, ServiceCategory?, SearchOutcome>?>(null) }
+    // Search area: 15 km first (only when the phone knows where it is); "Search up to 25 km" widens it step by step.
+    var radius by rememberSaveable { mutableStateOf<Int?>(15) }
+    val radiusNow = if (hasLocation) radius else null
+    var served by remember { mutableStateOf<Triple<Triple<String, ServiceCategory?, Int?>, SearchOutcome, Unit>?>(null) }
     var searching by remember { mutableStateOf(false) }
-    LaunchedEffect(q, filter, hasLocation, locationLabel) {
+    LaunchedEffect(q) { radius = 15 }   // a new search starts small again
+    LaunchedEffect(q, filter, hasLocation, locationLabel, radiusNow) {
         if (q.isEmpty()) { served = null; searching = false; return@LaunchedEffect }
         delay(400)
         searching = true
-        val r = search(q, filter)
+        val r = search(q, filter, radiusNow)
         searching = false
-        if (r != null) served = Triple(q, filter, r)
+        if (r != null) served = Triple(Triple(q, filter, radiusNow), r, Unit)
     }
-    val outcome = served?.takeIf { it.first == q && it.second == filter }?.third
+    val outcome = served?.takeIf { it.first == Triple(q, filter, radiusNow) }?.second
     val results = remember(partners, query, filter, outcome) {
         outcome?.partners
             ?: partners
@@ -176,8 +181,15 @@ fun DirectoryScreen(
     var heard by remember { mutableStateOf<String?>(null) }
     val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
         if (res.resultCode == Activity.RESULT_OK) {
-            val said = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-            if (!said.isNullOrEmpty()) { heard = said; query = said }
+            val guesses = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+            if (guesses.isNotEmpty()) {
+                // Take the first guess that matches real listings ("मक्का प्रेशर" -> "मक्का थ्रेशर"); else the top guess.
+                scope.launch {
+                    val pick = (voicePick(guesses) ?: 1).coerceIn(1, guesses.size)
+                    val said = guesses[pick - 1]
+                    heard = said; query = said
+                }
+            }
         }
     }
     fun listen() {
@@ -185,7 +197,8 @@ fun DirectoryScreen(
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
             putExtra(RecognizerIntent.EXTRA_PROMPT, if (Lang.hindi) "बोलिए: जैसे मक्का थ्रेशर" else "Speak: e.g. maize thresher")
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "hi-IN")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
         }
         try { speech.launch(intent) } catch (e: Exception) {
             scope.launch { snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Voice search is not available on this phone.")) }
@@ -345,15 +358,15 @@ fun DirectoryScreen(
                     item {
                         val far = results.filter { it.isExact }.mapNotNull { it.distanceKm }.maxOrNull()
                         Text(
-                            text = if (Lang.hindi) "आपने खोजा: $q — आपके पास के ${outcome.exactCount} लोग" + (far?.let { " ($it किमी में)" } ?: "")
-                            else "You searched: $q — ${outcome.exactCount} people near you" + (far?.let { " (within $it km)" } ?: ""),
+                            text = if (Lang.hindi) "आपने खोजा: $q — आपके पास के ${outcome.exactCount} लोग" + ((radiusNow ?: far)?.let { " ($it किमी में)" } ?: "")
+                            else "You searched: $q — ${outcome.exactCount} people near you" + ((radiusNow ?: far)?.let { " (within $it km)" } ?: ""),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
                 }
                 item {
                     Text(
-                        text = (if (results.any { it.distanceKm != null }) "Nearest first" else "Listed alphabetically") +
+                        text = (if (results.any { it.distanceKm != null }) "📍 Nearest first (no ads)" else "Listed alphabetically") +
                             "  ·  " + LegalCopy.DIRECTORY_ONLY_SHORT,
                         style = MaterialTheme.typography.labelMedium,
                         color = KaamoColors.Muted,
@@ -378,6 +391,7 @@ fun DirectoryScreen(
                             modifier = Modifier.padding(vertical = 32.dp),
                         )
                     }
+                    if (outcome != null) item { WidenButton(radiusNow) { radius = it } }
                 } else {
                     val exact = if (outcome != null) results.filter { it.isExact } else results
                     val related = if (outcome != null) results.filter { !it.isExact } else emptyList()
@@ -389,6 +403,7 @@ fun DirectoryScreen(
                                 modifier = Modifier.padding(vertical = 8.dp),
                             )
                         }
+                        item { WidenButton(radiusNow) { radius = it } }
                     }
                     items(exact, key = { it.id }) { partner ->
                         PartnerCard(
@@ -484,6 +499,20 @@ fun DirectoryScreen(
 }
 
 @OptIn(ExperimentalLayoutApi::class)
+/** 15 -> 25 -> 50 -> everywhere. Only shown while a smaller area is active. */
+@Composable
+private fun WidenButton(radiusNow: Int?, onPick: (Int?) -> Unit) {
+    val next: Int? = when (radiusNow) { 15 -> 25; 25 -> 50; else -> null }
+    if (radiusNow == null) return
+    TextButton(onClick = { onPick(next) }) {
+        Text(
+            if (next != null) "Search up to $next km" else "Search everywhere",
+            color = KaamoColors.Forest,
+            style = MaterialTheme.typography.labelLarge,
+        )
+    }
+}
+
 @Composable
 private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Unit, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(16.dp)

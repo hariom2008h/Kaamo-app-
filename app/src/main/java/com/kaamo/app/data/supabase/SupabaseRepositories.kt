@@ -50,10 +50,19 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
         return try { parseRows(JSONArray(response.body)) } catch (e: org.json.JSONException) { emptyList() }
     }
 
-    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?): SearchOutcome? {
+    override suspend fun voicePick(candidates: List<String>): Int? {
+        val arr = JSONArray()
+        candidates.take(5).forEach { arr.put(it) }
+        val response = api.rpc("voice_pick", JSONObject().put("p_candidates", arr))
+        if (!response.ok) return null
+        return response.body.trim().toIntOrNull()
+    }
+
+    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?, radiusKm: Int?): SearchOutcome? {
         val args = JSONObject().put("p_query", query).put("p_limit", 50)
         if (location != null) args.put("p_lat", location.latitude).put("p_lng", location.longitude)
         if (category != null) args.put("p_category", category.code)
+        if (radiusKm != null && location != null) args.put("p_radius_km", radiusKm)
         val response = api.rpc("search_partners", args)
         if (response.code == -1 || response.code >= 500) return null
         if (!response.ok) return SearchOutcome(emptyList(), 0, 0)

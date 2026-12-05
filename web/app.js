@@ -641,6 +641,7 @@ const views = {
         return top + `
       ${S.catSet && (c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
       ${S.catSet ? `<div class="field"><label for="svc">${esc(t("svc"))}</label><textarea id="svc" rows="2" maxlength="300" placeholder="${esc(t("svcPh"))}" style="width:100%;border:1px solid var(--border);border-radius:14px;padding:12px;font:inherit;font-size:16px">${esc(S.svc)}</textarea></div>
+        ${svcChips().length ? `<div class="tags" style="margin:-4px 0 12px">${svcChips().map((x,i) => `<button class="tag" type="button" data-act="addChip" data-chip="${i}" style="cursor:pointer;min-height:40px">+ ${esc(x)}</button>`).join("")}</div>` : ""}
         <div class="field"><label for="xcatSel">${esc(t("xcat"))}</label><div class="row"><select id="xcatSel" style="flex:1"><option value="">${esc(t("pickOne"))}</option>${cats().filter(x => x.code !== S.cat && !S.xcats.includes(x.code)).map(x => `<option value="${esc(x.code)}">${esc(catName(x))}</option>`).join("")}</select><button class="btn sm" data-act="addXcat">${esc(t("xcatAdd"))}</button></div>
         <div class="tags" style="margin-top:10px">${S.xcats.map((x,i) => `<span class="tag">${esc(catName(catBy(x) || {label_en:x, label_hi:x}))}<button data-rmx="${i}" aria-label="remove">×</button></span>`).join("")}</div></div>` : ""}
       ${S.catSet && c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
@@ -794,6 +795,21 @@ function reportSheet(p){
 }
 
 /* ---------------- actions ---------------- */
+// One-tap suggestions for the "other work" box (no typing, no AI). Tapping adds the words to the text.
+const SVC_CHIPS = {
+  tractor:  ["मक्का थ्रेशर", "गेहूं थ्रेशर", "मूंगफली थ्रेशर", "सरसों थ्रेशर", "जुताई", "रोटावेटर", "ट्रॉली", "पानी का टैंकर", "बुवाई"],
+  jcb:      ["नींव की खुदाई", "नाली / खेत की खुदाई", "मिट्टी भराई", "रास्ता बनाना", "तालाब खुदाई", "पोकलेन"],
+  plumber:  ["नल मरम्मत", "पाइप लीकेज", "बाथरूम फिटिंग", "टंकी साफ़", "RO सर्विस", "मोटर पंप लगाना"],
+  electrician: ["घर की वायरिंग", "पंखा / लाइट", "इन्वर्टर", "मोटर रिवाइंडिंग", "ट्यूबवेल कनेक्शन", "सोलर"],
+  borewell: ["नया बोरवेल", "बोरवेल फ्लशिंग", "मोटर / पंप मरम्मत", "हैंडपंप", "ट्यूबवेल"],
+  construction: ["राजमिस्त्री", "मज़दूर", "छत ढलाई", "प्लास्टर", "पुताई", "टाइल्स"],
+  transport: ["ट्रक", "ट्रेलर", "माल ढुलाई", "हाइड्रा / क्रेन", "मिट्टी / रेत ढुलाई"],
+  welder:   ["गेट / ग्रिल", "शेड", "ट्रॉली मरम्मत", "थ्रेशर मरम्मत"],
+  farm_labour: ["कटाई", "बुवाई", "निराई", "मक्का तुड़ाई", "भराई / लदाई"],
+  tractor_mechanic: ["ट्रैक्टर सर्विस", "हाइड्रोलिक", "इंजन काम", "टायर / पंचर"],
+  ac_repair: ["AC", "कूलर", "फ्रिज", "वॉशिंग मशीन"],
+};
+function svcChips(){ return (SVC_CHIPS[S.cat] || []).filter(x => !S.svc.includes(x)); }
 async function runSearch(){
   const q = S.q.trim(), cat = S.filter; if (!q) return;
   S.srBusy = true; render();
@@ -939,6 +955,12 @@ const actions = {
     if (S.cmobile && !validMobile(S.cmobile)) { S.err.cmobile = t("mobileBad"); return render(); }
     if (!(await repo.saveCustomer())) return toast(t("fail"));
     enterDirectory();
+  },
+  addChip(el){
+    syncPartner(); const x = svcChips()[+el.dataset.chip];
+    if (x) S.svc = (S.svc.trim() ? S.svc.trim().replace(/[,،]\s*$/, "") + ", " : "") + x;
+    if (S.svc.length > 300) S.svc = S.svc.slice(0, 300);
+    render();
   },
   addXcat(){
     syncPartner(); const v = ($("#xcatSel") || {}).value;

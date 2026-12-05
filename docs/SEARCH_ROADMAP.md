@@ -1,0 +1,115 @@
+# Kaamo — Search roadmap & hand-over notes
+
+Read this first in any new chat. It says what is built, what is NOT built on purpose, what is left, and the
+trigger that decides when each remaining part is started. Last updated: 2026-12-05.
+
+## 0. How to work with the owner (important)
+- Reply in **simple Hinglish** (English + Hindi mix). Not pure Hindi.
+- Everything must stay **free (₹0)**, **no credit card** (UPI only if ever paid), India **DPDP Act** aware.
+- Neutral directory: sort by **distance only**. No ranking by reviews/payment/ads, no "verified" claims.
+- Users are low-literacy, Hindi-first. Big touch targets, short Hindi labels, voice input.
+- The owner does not run commands. Claude applies migrations (Supabase MCP), pushes code, checks the build.
+- Claude cannot schedule work by itself on the free plan; the owner starts each phase in chat when its trigger is hit.
+- Pilot: the owner's own tehsil. He knows the providers personally and invites them himself.
+
+## 1. Where things live
+| What | Where |
+|---|---|
+| Repo | https://github.com/hariom2008h/Kaamo-app- (capital K, trailing `-`). Old lower-case URL redirects. |
+| Android app | `app/src/main/java/com/kaamo/app/` (Kotlin, Jetpack Compose). Strings are English in code; Hindi in `ui/i18n/I18n.kt` (`HI` map + `RULES` regexes). |
+| Web (providers register here, also admin) | `web/app.js`, `web/admin.js`, `web/admin.html`, `web/config.js` (Vercel, deploys on push to main) |
+| Database | Supabase project `kaamo`, ref `tqrghcrfwzvwamaxabyx`, Mumbai, free plan. Migrations in `supabase/migrations/` (`schema.sql` is stale; migrations are the truth). |
+| Android CI | `.github/workflows/android.yml` (builds APK on push). Check with `gh api repos/hariom2008h/Kaamo-app-/actions/runs`. |
+| Keep-alive | `.github/workflows/keepalive.yml` (see §3) |
+| Poster maker (separate project) | repo `hariom2008h/kaamo-posters`, Render + Neon. Not part of search. |
+
+Migrations are applied live with the Supabase MCP (`apply_migration`). The sandbox cannot reach `*.supabase.co`
+directly, so test SQL either on a scratch local Postgres or through the MCP `execute_sql`.
+
+## 2. What is built (search phase 1, no AI) — DONE
+Migration `012_search_phase1.sql` (applied live) and `013_voice_pick.sql` (applied live).
+
+- `partners` got `extra_categories text[]`, `services_text` (<=300 chars), `search_tokens text[]` (GIN indexed).
+  A trigger fills `search_tokens` from category labels + keywords + sub-categories + services_text.
+  Provider side saves the new fields with `set_my_search_info(p_extra_categories, p_services_text)` and loads them with
+  `get_my_search_info()`. `register_partner` / `get_my_partner` were deliberately NOT changed (the live
+  `register_partner` has a 'pending/skip_review' patch that is not in the migration files).
+- `norm_text()` / `norm_tokens()`: lowercase, strips nukta + zero-width chars, chandrabindu→anusvara, long→short vowels.
+- `search_synonyms` (term→group_key, 293 terms, ~45 groups: maize/wheat/thresher/JCB/नींव/नाली/plumber/borewell/…).
+  Only an admin adds to it. `search_vocab` = all words seen in listings (for typo matching).
+- `search_partners(p_query, p_lat, p_lng, p_category, p_radius_km, p_limit, p_offset)`:
+  login required; expands each query word (synonyms + typo tolerance with `levenshtein`, 1 edit for 4-6 chars,
+  2 edits for 7+); a listing is **exact** if every word matches, **related** if some words match.
+  Returns exact first, then related (ALWAYS shown), then by distance. Also returns `exact_count`, `related_count`.
+- `search_misses`: anonymous counter (no user id) of searches with no exact result; max 5000 rows; purge after 90 days.
+- Admin RPCs: `admin_list_misses`, `admin_add_synonym(term, like_term)`, `admin_dismiss_miss`, `admin_list_synonyms`.
+- `voice_pick(p_candidates text[])` (013): index of the first of up to 5 spoken guesses that matches listings. Writes nothing.
+- Web: services text box + extra categories + 1-tap chips (`SVC_CHIPS` in `web/app.js`) in the provider form;
+  directory search uses the server; admin tab "जो खोजें नहीं मिलीं" (misses → approve synonym / dismiss).
+- Android `DirectoryScreen.kt`: server search, header "आपने खोजा: … — आपके पास के N लोग (X किमी में)", exact section,
+  "दूसरे मिलते-जुलते लोग" section, never-empty zero state, 🎤 voice (hi-IN, 5 guesses, "आपने बोला" + "फिर से बोलें"),
+  radius ladder 15 → 25 → 50 → everywhere ("N किमी तक खोजें" button), trust strip "सबसे पास वाले पहले (कोई विज्ञापन नहीं)".
+
+Decisions already made with the owner (do not re-open without asking):
+1. Customer login stays as it is (login needed to see/reveal numbers).
+2. No new `providers` table; extend `partners`.
+3. No auto-learned synonyms; only suggestions + admin approval. Related ("दूसरे थ्रेशर वाले") is always shown.
+4. Photos/R2 and WhatsApp OTP skipped for the pilot.
+
+## 3. Operations
+- **Keep-alive**: Supabase free pauses after ~7 days idle. `keepalive.yml` runs every 3 days and calls `get_invite('KEEPALIVE')`
+  (returns `{"status":"invalid"}`, writes nothing). If the project ever shows "paused": Supabase dashboard → Restore, then
+  run the workflow manually (Actions → Supabase keep-alive → Run workflow).
+- Config changes in admin (categories/keywords) trigger a re-index of `search_tokens` automatically
+  (`form_config_reindex` trigger). To force: `select public.reindex_search();`
+- To add a synonym by hand: Admin → "जो खोजें नहीं मिलीं", or SQL `select admin_add_synonym('मकायी','मक्का');` (needs admin).
+- Live form config has 29 categories (plumber, electrician, construction, borewell, jcb, tractor, transport, …). The Android
+  app still has a fixed enum of 7 categories (`ServiceCategory`); listings in other categories are skipped by the Android
+  list parser. If the owner wants those visible in the app, that is a separate task.
+
+## 4. What is NOT done, and the trigger for each
+Source: the Gemini-written guide `Kaamo_Search_Architecture_Guide.md` (owner attached it). Anything below is later work.
+
+| # | Item | Why it waits | Start when (owner reports) |
+|---|---|---|---|
+| A | Synonym list admin screen (view / edit / delete; RPC `admin_list_synonyms` exists, no delete RPC yet) | Misses tab is enough for the pilot | The list grows past ~50 admin-added words |
+| B | "Broad query" chips in search ("किस फसल के लिए? [मक्का][गेहूँ][सब]") | Needs real query data | After the pilot's misses show which words are ambiguous |
+| C | Android 🔊 "सुनें" (TextToSpeech hi-IN) per card, 56 dp buttons, call button always in the same place | UX polish | Right after pilot feedback from real providers/customers |
+| D | **Groq tagging** (`openai/gpt-oss-20b`): clean tags + 1-2 follow-up questions at registration | Not needed for 20-100 providers | >100 providers OR >1 h/week spent cleaning provider text |
+| E | **Groq Whisper** (`whisper-large-v3-turbo`) voice backup | Android's own recogniser is free and enough to start | Real complaints that voice mis-hears |
+| F | **Cloudflare `@cf/baai/bge-m3` + pgvector + `query_cache`** (meaning-based search) | Synonyms + typos cover the pilot | >500 providers OR >15% of searches have 0 exact result though matching providers exist |
+| G | Self-learning synonyms from call-taps | Owner chose admin approval instead | Only if the owner changes his mind; never auto-insert without asking |
+| H | Plan B: Gemini paid tier via UPI | Only a fallback | Cloudflare >7000 Neurons/day or free tier removed |
+| I | WhatsApp OTP for providers without Truecaller | Pilot uses Truecaller + manual WhatsApp approval | >100 providers |
+| J | Photos (R2 / WebP <40 KB) | Skipped by owner | Owner asks |
+| K | Admin quota meters, `app_config` kill switches, growth/top-query analytics | Nothing to meter before AI exists | Together with D or F |
+| L | PostGIS | Lat/lng is rounded to 2 decimals + haversine; fine for a tehsil | Only if distance queries get slow (>10k listings) |
+| M | Anonymous customers (no login) | Owner decided login stays for the pilot | Owner asks |
+
+### How to start D / F when the time comes (outline)
+- D: Supabase Edge Function receives only `{ service_text }` (<=300 chars, phone-number regex scrubbed: `/\b[6-9]\d{9}\b/g`),
+  calls Groq, returns tags + follow-up options; provider confirms with one tap; tags are appended to `services_text`/
+  `search_tokens`. Never send name, phone, village or lat/lng to any AI.
+- F: add `embedding halfvec(1024)` to `partners`, HNSW index; Edge Function embeds the query via Cloudflare with a
+  1.5 s timeout and falls back silently to `search_partners` on timeout/429/5xx; cache query vectors in `query_cache`.
+  Keep `search_partners` as the first layer; AI only runs when it returns 0 exact matches.
+
+### Facts from the guide that are NOT verified (check before relying on them)
+Groq free-plan limits and "ZDR on free plan"; some model names (e.g. `qwen/qwen3.8-27b`); Gemini UPI billing;
+WhatsApp OTP price (₹0.115); Firebase claim. Verified earlier: Cloudflare Workers AI 10,000 Neurons/day (bge-m3 = 1,075
+Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 500K Edge Function calls, pause after
+1 week idle, Pro $25.
+
+## 5. Pilot checklist (owner)
+1. Invite 20-30 real providers in the tehsil (admin → invites). Ask each to fill "और कौन-कौन से काम करते हैं?".
+2. After 2-3 weeks open Admin → "जो खोजें नहीं मिलीं". Add synonyms for real misses.
+3. Count calls (admin stats) and note: % of searches with no exact result, which words fail.
+4. Bring those numbers to Claude; decide D vs F from the data, not from guesses.
+
+## 6. Status log
+- 2026-12-05: 012 applied live; Android + web phase 1 shipped (builds green at `cfbf6d9`).
+- 2026-12-05: 013 applied live (voice_pick tested). Keep-alive workflow, radius ladder (15/25/50/everywhere), voice top-5 and
+  provider 1-tap chips shipped. If an Android build fails, check `gh api repos/hariom2008h/Kaamo-app-/actions/runs` first.
+
+## 7. Prompt to resume in a new chat
+"Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

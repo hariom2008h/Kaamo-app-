@@ -101,6 +101,8 @@ private val RULES: List<Pair<Regex, (List<String>) -> String>> = listOf(
     Regex("Terms (.*) · Notice (.*)") to { g -> "शर्तें ${g[0]} · सूचना ${g[1]}" },
     Regex("✓  (.*)") to { g -> "✓  ${g[0]}" },
     Regex("(.*)  ✕") to { g -> "${g[0]}  ✕" },
+    Regex("📍 Nearest first \\(no ads\\)  ·  (.*)") to { g -> "📍 सबसे पास वाले पहले दिख रहे हैं (कोई विज्ञापन नहीं)  ·  ${g[0]}" },
+    Regex("Search up to (\\d+) km") to { g -> "${g[0]} किमी तक खोजें" },
     Regex("Nearest first  ·  (.*)") to { g -> "सबसे पास वाले पहले  ·  ${g[0]}" },
     Regex("Listed alphabetically  ·  (.*)") to { g -> "वर्णमाला क्रम में  ·  ${g[0]}" },
 )
@@ -124,6 +126,7 @@ private val HI: Map<String, String> = mapOf(
     "No exact match for this yet. We have noted your search." to "ठीक यही काम अभी किसी के पास नहीं मिला। हमने आपकी खोज नोट कर ली है।",
     "Other similar providers" to "दूसरे मिलते-जुलते लोग",
     "Not the exact work, but similar" to "ठीक वही काम नहीं, पर मिलता-जुलता काम करते हैं",
+    "Search everywhere" to "हर जगह खोजें",
     "Speak again" to "फिर से बोलें",
     "Voice search is not available on this phone." to "इस फ़ोन पर बोलकर खोज उपलब्ध नहीं है।",
     "No one found. Try a different search or filter." to "कोई नहीं मिला। दूसरा शब्द या फ़िल्टर आज़माएँ।",
