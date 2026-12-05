@@ -116,7 +116,7 @@ create trigger partners_search_tokens before insert or update of category, sub_c
 create or replace function public.reindex_search() returns void
 language plpgsql security definer set search_path = public as $$
 begin
-  update public.partners set updated_at = updated_at;   -- fires the trigger for every row
+  update public.partners set category = category;   -- naming a column in SET makes the UPDATE OF trigger run for every row
 end $$;
 revoke all on function public.reindex_search() from public, anon, authenticated;
 
@@ -409,3 +409,8 @@ on conflict (term) do nothing;
 
 -- fill the vocabulary and the listing tokens for rows that already exist
 select public.reindex_search();
+
+-- internal helpers: not callable from the API
+alter function public.search_stopwords() set search_path = public;
+revoke all on function public.form_config_reindex(), public.partners_set_search_tokens(),
+  public.partner_search_text(public.partners), public.search_stopwords() from public, anon, authenticated;
