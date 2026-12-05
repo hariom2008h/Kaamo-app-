@@ -98,6 +98,9 @@ data class PartnerRegistration(
  * Public directory projection. It deliberately has NO raw phone number: the full number is only
  * returned by [com.kaamo.app.data.ContactRepository.reveal] after server-side checks.
  */
+/** Result of a server search: exact matches first, then related ones, with counts for the sentence above the list. */
+data class SearchOutcome(val partners: List<Partner>, val exactCount: Int, val relatedCount: Int)
+
 data class Partner(
     val id: String,
     val name: String,
@@ -111,6 +114,10 @@ data class Partner(
     /** The account's mobile was OTP-confirmed. This says nothing about the machine or documents. */
     val phoneVerifiedAccount: Boolean,
     val indicativeRate: String?,
+    /** Free text the provider wrote about the work they do ("मक्का थ्रेशर"). Checked by the server for prohibited words. */
+    val servicesText: String? = null,
+    /** Search only: true = every word of the search matched; false = a related listing (shown after the exact ones). */
+    val isExact: Boolean = true,
 ) {
     fun matches(query: String): Boolean {
         val q = query.trim()

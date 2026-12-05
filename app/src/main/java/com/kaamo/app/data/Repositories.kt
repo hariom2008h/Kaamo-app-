@@ -7,6 +7,8 @@ import com.kaamo.app.model.ConsentEvent
 import com.kaamo.app.model.CustomerRegistration
 import com.kaamo.app.model.UserRole
 import com.kaamo.app.model.Partner
+import com.kaamo.app.model.SearchOutcome
+import com.kaamo.app.model.ServiceCategory
 import com.kaamo.app.model.PartnerRegistration
 import com.kaamo.app.model.SampleCoordinates
 import com.kaamo.app.model.SamplePartners
@@ -27,6 +29,9 @@ interface PartnerRepository {
     /** [location] is the live GPS fix (null = unknown). It is used for distance only and never stored. */
     /** Returns null when the list could not be loaded (no internet or a server problem), so the screen can say so. */
     suspend fun listPartners(location: DeviceLocation? = null): List<Partner>?
+
+    /** Server-side search (Hindi/Hinglish words, synonyms, typos). Returns null when it could not be reached. */
+    suspend fun search(query: String, location: DeviceLocation? = null, category: ServiceCategory? = null): SearchOutcome?
 }
 
 sealed interface RevealResult {
@@ -103,6 +108,16 @@ class FakeAuthRepository : AuthRepository {
 }
 
 class FakePartnerRepository : PartnerRepository {
+    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?): SearchOutcome {
+        val all = listPartners(location).filter { category == null || it.machine == category }
+        val hit = all.filter { it.matches(query) }
+        val words = query.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val related = if (hit.isEmpty()) all.filter { p -> words.any { p.matches(it) } } else emptyList()
+        val rows = (hit.map { it.copy(isExact = true) } + related.map { it.copy(isExact = false) })
+            .sortedWith(compareBy<Partner>({ !it.isExact }, { it.distanceKm ?: Int.MAX_VALUE }, { it.name }))
+        return SearchOutcome(rows, hit.size, related.size)
+    }
+
     override suspend fun listPartners(location: DeviceLocation?): List<Partner> =
         SamplePartners.map { partner ->
             val coords = SampleCoordinates[partner.id]

@@ -52,6 +52,8 @@ const B = DEMO ? {
       .map((x, i) => ({ id:"d" + i, full_name:x[0], category:x[1], district:x[2], village:"", phone:x[3], status:x[4], is_demo:true, created_at:new Date(Date.now() - i * 864e5 * 3).toISOString() }));
     return { ok:true, json:all.filter(p => (!st || p.status === st) && (!q || (p.full_name + p.district + p.phone).toLowerCase().includes(q.toLowerCase()))) }; },
   async setPartnerStatus(){ return { ok:true }; },
+  async listMisses(){ return { ok:true, json:[{ q:"मकई थ्रेशर", hits:3, suggestions:[{ word:"मकायि", near:"मक्कि", group:"maize" }] }] }; },
+  async addSynonym(){ return { ok:true }; }, async dismissMiss(){ return { ok:true }; },
   async listReports(){ return { ok:true, json:[{ id:"r1", partner_name:"Mohan Lal", category:"jcb", reason:"wrong_info", details:"Phone number is switched off.", status:"open", created_at:new Date().toISOString() }] }; },
   async setReportStatus(){ return { ok:true }; },
   async revoke(id){ const l = demoInv(); l.forEach(i => { if (i.id === id) i.status = "revoked"; }); store.set("kaamo.demo.invites", JSON.stringify(l)); return { ok:true }; },
@@ -68,6 +70,9 @@ const B = DEMO ? {
   async listPartners(q, st){ return rpc("admin_list_partners", { p_q:q || null, p_status:st || null, p_limit:100 }); },
   async setPartnerStatus(id, st){ return rpc("admin_set_partner_status", { p_id:id, p_status:st }); },
   async listReports(){ return rpc("admin_list_reports", {}); },
+  async listMisses(){ return rpc("admin_list_misses", { p_limit:60 }); },
+  async addSynonym(term, like){ return rpc("admin_add_synonym", { p_term:term, p_like_term:like || null }); },
+  async dismissMiss(q){ return rpc("admin_dismiss_miss", { p_q:q }); },
   async setReportStatus(id, st){ return rpc("admin_set_report_status", { p_id:id, p_status:st }); },
 };
 
@@ -79,6 +84,7 @@ const TX = {
     appName:"Kaamo", console:"Admin console", demo:"Demo",
     nHome:"Overview", hHome:"Overview", dHome:"How Kaamo is doing, and what needs your attention.",
     nProviders:"Service providers", hProviders:"Service providers", dProviders:"Everyone who has listed a service. Search, and suspend a listing if something is wrong.",
+    nMisses:"Missed searches", hMisses:"Searches with no exact match", dMisses:"What people searched but did not find an exact match for. Add a spelling to an existing word group (you approve every change), or dismiss.", mHits:"times", mAddTo:"Add as same as", mNone:"No missed searches yet.", mAdd:"Add", mDismiss:"Dismiss", mWord:"New word", mLike:"Same meaning as (existing word)", mAdded:"Word added",
     nReports:"Reports", hReports:"Reports from users", dReports:"People report fake, unsafe or wrong listings here. Check each one and close it.",
     gMain:"Dashboard", gPeople:"People", gForm:"Registration form", menu:"Menu", close:"Close",
     hello:"Welcome back", statProv:"Active providers", statNew:"New this week", statCust:"Customers", statReveal:"Calls viewed (7 days)", statTotal:"in total",
@@ -136,6 +142,7 @@ const TX = {
     appName:"Kaamo", console:"एडमिन कंसोल", demo:"डेमो",
     nHome:"ओवरव्यू", hHome:"ओवरव्यू", dHome:"Kaamo कैसा चल रहा है और किस पर आपका ध्यान चाहिए।",
     nProviders:"सेवा देने वाले", hProviders:"सेवा देने वाले", dProviders:"जिन्होंने अपनी सेवा लिस्ट की है। खोजें, और कुछ गलत हो तो लिस्टिंग रोक दें।",
+    nMisses:"जो खोजें नहीं मिलीं", hMisses:"जिन खोजों का सही जवाब नहीं मिला", dMisses:"लोगों ने क्या खोजा और ठीक वैसा नहीं मिला। किसी शब्द को पुराने शब्द के बराबर जोड़ें (हर बदलाव आप मंज़ूर करते हैं), या हटा दें।", mHits:"बार", mAddTo:"इसके बराबर जोड़ें", mNone:"अभी कोई छूटी हुई खोज नहीं।", mAdd:"जोड़ें", mDismiss:"हटाएँ", mWord:"नया शब्द", mLike:"किस पुराने शब्द के बराबर", mAdded:"शब्द जुड़ गया",
     nReports:"शिकायतें", hReports:"यूज़र की शिकायतें", dReports:"लोग यहाँ नकली, असुरक्षित या गलत लिस्टिंग की शिकायत करते हैं। हर एक को देखें और बंद करें।",
     gMain:"डैशबोर्ड", gPeople:"लोग", gForm:"रजिस्ट्रेशन फ़ॉर्म", menu:"मेन्यू", close:"बंद करें",
     hello:"वापस स्वागत है", statProv:"सक्रिय सेवा देने वाले", statNew:"इस हफ़्ते नए", statCust:"ग्राहक", statReveal:"देखे गए नंबर (7 दिन)", statTotal:"कुल",
@@ -210,7 +217,7 @@ const t = k => { const v = TX[LANG][k]; return v === undefined ? k : v; };
 const errMsg = r => { const m = (r && r.json && r.json.message) || ""; return ERR[LANG][m] || (t("unknown") + (m ? ": " + m : "") + ". " + t("tryAgain")); };
 
 /* ---------- state ---------- */
-const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"home", menu:false, stats:null, partners:null, pq:"", pst:"", reports:null, cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set() };
+const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"home", menu:false, stats:null, partners:null, pq:"", pst:"", reports:null, misses:null, cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set() };
 const slug = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28);
 const catLabel = c => (LANG === "hi" ? (c.label_hi || c.label_en) : (c.label_en || c.label_hi)) || c.code;
 const BUILTIN_FIELDS = [
@@ -227,7 +234,7 @@ const ICON = {
   custom:'<path d="M12 5v14M5 12h14"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/>', policy:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   invites:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>', search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
-  providers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', reports:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  providers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', reports:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', misses:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 9l4 4M13 9l-4 4"/>',
   trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', plus:'<path d="M12 5v14M5 12h14"/>', out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>',
 };
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
@@ -395,6 +402,15 @@ function tabProviders(){
       <div class="seg" role="radiogroup">${flt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${A.pst === v}" data-a="pFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>
     <div class="panel">${L === null ? `<div class="empty">…</div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thProv")}</th><th>${t("thCat")}</th><th>${t("thPlace")}</th><th>${t("thStatus")}</th><th>${t("thJoined")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noProv")}</div>`}</div>`;
 }
+function tabMisses(){
+  const L = A.misses;
+  if (L === null) return `<div class="panel"><div class="empty">…</div></div>`;
+  if (!L.length) return `<div class="panel"><div class="empty">${t("mNone")}</div></div>`;
+  return `<div class="reports">${L.map((m, i) => `<div class="report open"><div class="rh"><b>${esc(m.q)}</b><span class="mut">${m.hits} ${t("mHits")}</span></div>
+    ${(m.suggestions || []).map(sg => `<div class="rs">${esc(sg.word)} → <b>${esc(sg.near)}</b> <button class="btn sm" data-a="addSyn" data-w="${esc(sg.word)}" data-l="${esc(sg.near)}">${t("mAdd")}</button></div>`).join("")}
+    <div class="ra"><input id="mw${i}" placeholder="${esc(t("mWord"))}" style="width:36%"> <input id="ml${i}" placeholder="${esc(t("mLike"))}" style="width:36%"> <button class="btn ghost sm" data-a="addSynRow" data-i="${i}">${t("mAdd")}</button>
+    <button class="btn ghost sm" data-a="dismissMiss" data-q="${esc(m.q)}">${t("mDismiss")}</button></div></div>`).join("")}</div>`;
+}
 function tabReports(){
   const L = A.reports; const tone = { open:"bad", acknowledged:"lock", resolved:"ok" }, nm = { open:"rOpen", acknowledged:"rAck", resolved:"rResolved" };
   const items = (L || []).map(r => `<div class="report ${r.status}"><div class="rh"><b>${esc(r.partner_name || t("unknownProv"))}</b><span class="chip ${tone[r.status] || ""}">${esc(t(nm[r.status] || "rOpen"))}</span><span class="mut">${esc(ago(r.created_at))}</span></div>
@@ -403,11 +419,11 @@ function tabReports(){
       ${r.partner_id && r.status !== "resolved" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(r.partner_id)}">${t("suspend")}</button>` : ""}</div></div>`).join("");
   return L === null ? `<div class="panel"><div class="empty">…</div></div>` : items ? `<div class="reports">${items}</div>` : `<div class="panel"><div class="empty">${t("noReports")}</div></div>`;
 }
-const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
-const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "invites"]], ["gForm", ["form", "cats", "custom", "policy"]]];
+const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["misses","nMisses","hMisses","dMisses"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
+const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "misses", "invites"]], ["gForm", ["form", "cats", "custom", "policy"]]];
 function viewMain(){
   const cur = TABS.find(x => x[0] === A.tab);
-  const body = { home:tabHome, providers:tabProviders, reports:tabReports, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
+  const body = { home:tabHome, providers:tabProviders, reports:tabReports, misses:tabMisses, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
   const badge = k => { const n = !A.stats ? 0 : k === "reports" ? A.stats.reports_open : k === "providers" ? (A.stats.providers || {}).pending : 0; return n ? `<em class="badge">${n}</em>` : ""; };
   const nav = NAVG.map(([g, keys]) => `<div class="grp">${t(g)}</div>` + keys.map(k => { const x = TABS.find(y => y[0] === k); return `<button data-tab="${k}" ${A.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t(x[1])}</span>${badge(k)}</button>`; }).join("")).join("");
   const isCfg = ["form", "cats", "custom"].includes(A.tab);
@@ -441,7 +457,8 @@ async function loadAll(){
 async function loadStats(){ const r = await B.stats(); if (r.ok && r.json) A.stats = r.json; }
 async function loadPartners(){ const r = await B.listPartners(A.pq, A.pst); if (r.ok && Array.isArray(r.json)) A.partners = r.json; }
 async function loadReports(){ const r = await B.listReports(); if (r.ok && Array.isArray(r.json)) A.reports = r.json; }
-async function loadTab(){ if (A.tab === "home") await loadStats(); else if (A.tab === "providers") await loadPartners(); else if (A.tab === "reports") { await loadReports(); await loadStats(); } else if (A.tab === "invites") await refreshInvites(); render(); }
+async function loadMisses(){ const r = await B.listMisses(); if (r.ok && Array.isArray(r.json)) A.misses = r.json; }
+async function loadTab(){ if (A.tab === "misses") { await loadMisses(); return render(); } if (A.tab === "home") await loadStats(); else if (A.tab === "providers") await loadPartners(); else if (A.tab === "reports") { await loadReports(); await loadStats(); } else if (A.tab === "invites") await refreshInvites(); render(); }
 const refreshInvites = async () => { const iv = await B.listInvites(); if (iv.ok && Array.isArray(iv.json)) A.invites = iv.json; };
 const act = {
   async sendOtp(){ A.mobile = ($("#mobile").value || "").replace(/\D/g, ""); if (!/^[6-9]\d{9}$/.test(A.mobile)) { A.err = t("badMobile"); return render(); }
@@ -487,6 +504,10 @@ const act = {
     const r = await B.setPartnerStatus(el.dataset.id, "rejected"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats()]); render(); },
   goPending(){ A.tab = "providers"; A.pst = "pending"; A.partners = null; render(); loadTab(); },
   async restoreP(el){ const r = await B.setPartnerStatus(el.dataset.id, "active"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats()]); render(); },
+  async addSyn(el){ const r = await B.addSynonym(el.dataset.w, el.dataset.l); if (!r.ok) return toast(errMsg(r)); toast(t("mAdded")); await loadMisses(); render(); },
+  async addSynRow(el){ const i = el.dataset.i, w = ($("#mw" + i) || {}).value || "", l = ($("#ml" + i) || {}).value || ""; if (!w.trim()) return;
+    const r = await B.addSynonym(w, l); if (!r.ok) return toast(errMsg(r)); toast(t("mAdded")); await loadMisses(); render(); },
+  async dismissMiss(el){ const r = await B.dismissMiss(el.dataset.q); if (!r.ok) return toast(errMsg(r)); await loadMisses(); render(); },
   async rStatus(el){ const r = await B.setReportStatus(el.dataset.id, el.dataset.v); if (!r.ok) return toast(errMsg(r)); await Promise.all([loadReports(), loadStats()]); render(); },
   async copy(el){ try { await navigator.clipboard.writeText(el.dataset.v); toast(t("copied")); } catch(e){ await ask({ title:t("copyManual"), input:true, value:el.dataset.v }); } },
 };

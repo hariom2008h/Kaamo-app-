@@ -15,6 +15,7 @@ import com.kaamo.app.model.ConsentEvent
 import com.kaamo.app.model.CustomerRegistration
 import com.kaamo.app.model.Partner
 import com.kaamo.app.model.PartnerRegistration
+import com.kaamo.app.model.SearchOutcome
 import com.kaamo.app.model.ServiceCategory
 import com.kaamo.app.model.maskIndianMobile
 import org.json.JSONArray
@@ -46,31 +47,50 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
         val response = api.rpc("list_partners", args)
         if (response.code == -1 || response.code >= 500) return null
         if (!response.ok) return emptyList()
+        return try { parseRows(JSONArray(response.body)) } catch (e: org.json.JSONException) { emptyList() }
+    }
+
+    override suspend fun search(query: String, location: DeviceLocation?, category: ServiceCategory?): SearchOutcome? {
+        val args = JSONObject().put("p_query", query).put("p_limit", 50)
+        if (location != null) args.put("p_lat", location.latitude).put("p_lng", location.longitude)
+        if (category != null) args.put("p_category", category.code)
+        val response = api.rpc("search_partners", args)
+        if (response.code == -1 || response.code >= 500) return null
+        if (!response.ok) return SearchOutcome(emptyList(), 0, 0)
         return try {
             val rows = JSONArray(response.body)
-            buildList {
-                for (i in 0 until rows.length()) {
-                    val row = rows.getJSONObject(i)
-                    val category = ServiceCategory.fromCode(row.optString("service_category")) ?: continue
-                    val subs = row.optJSONArray("sub_categories")
-                    add(
-                        Partner(
-                            id = row.getString("id"),
-                            name = row.getString("full_name"),
-                            machine = category,
-                            subCategories = buildList { if (subs != null) for (j in 0 until subs.length()) add(subs.getString(j)) },
-                            village = if (row.isNull("village")) "" else row.optString("village"),
-                            district = if (row.isNull("district")) "" else row.optString("district"),
-                            distanceKm = if (row.isNull("distance_km")) null else row.getInt("distance_km"),
-                            maskedPhone = row.optString("masked_phone").ifEmpty { maskIndianMobile("") },
-                            phoneVerifiedAccount = row.optBoolean("phone_verified", false),
-                            indicativeRate = if (row.isNull("indicative_rate")) null else row.optString("indicative_rate").trim().takeIf { it.isNotEmpty() && it != "null" },
-                        ),
-                    )
-                }
-            }
+            val first = if (rows.length() > 0) rows.getJSONObject(0) else null
+            SearchOutcome(
+                parseRows(rows),
+                first?.optInt("exact_count", 0) ?: 0,
+                first?.optInt("related_count", 0) ?: 0,
+            )
         } catch (e: org.json.JSONException) {
-            emptyList()
+            SearchOutcome(emptyList(), 0, 0)
+        }
+    }
+
+    private fun parseRows(rows: JSONArray): List<Partner> = buildList {
+        for (i in 0 until rows.length()) {
+            val row = rows.getJSONObject(i)
+            val category = ServiceCategory.fromCode(row.optString("service_category")) ?: continue
+            val subs = row.optJSONArray("sub_categories")
+            add(
+                Partner(
+                    id = row.getString("id"),
+                    name = row.getString("full_name"),
+                    machine = category,
+                    subCategories = buildList { if (subs != null) for (j in 0 until subs.length()) add(subs.getString(j)) },
+                    village = if (row.isNull("village")) "" else row.optString("village"),
+                    district = if (row.isNull("district")) "" else row.optString("district"),
+                    distanceKm = if (row.isNull("distance_km")) null else row.getInt("distance_km"),
+                    maskedPhone = row.optString("masked_phone").ifEmpty { maskIndianMobile("") },
+                    phoneVerifiedAccount = row.optBoolean("phone_verified", false),
+                    indicativeRate = if (row.isNull("indicative_rate")) null else row.optString("indicative_rate").trim().takeIf { it.isNotEmpty() && it != "null" },
+                    servicesText = if (row.isNull("services_text")) null else row.optString("services_text").trim().takeIf { it.isNotEmpty() },
+                    isExact = row.optBoolean("is_exact", true),
+                ),
+            )
         }
     }
 }

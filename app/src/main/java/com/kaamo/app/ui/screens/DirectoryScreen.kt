@@ -94,6 +94,12 @@ import com.kaamo.app.data.RevealResult
 import com.kaamo.app.legal.LegalCopy
 import com.kaamo.app.model.ServiceCategory
 import com.kaamo.app.model.Partner
+import com.kaamo.app.model.SearchOutcome
+import android.app.Activity
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.kaamo.app.ui.i18n.Lang
 import com.kaamo.app.ui.components.CheckOption
 import com.kaamo.app.ui.components.FilterPill
 import com.kaamo.app.ui.components.GradientButton
@@ -112,6 +118,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun DirectoryScreen(
     partners: List<Partner>,
+    search: suspend (String, ServiceCategory?) -> SearchOutcome? = { _, _ -> null },
     loadFailed: Boolean = false,
     onRetry: () -> Unit = {},
     hasLocation: Boolean,
@@ -145,10 +152,44 @@ fun DirectoryScreen(
         if (!hasLocation && hasLocationPermission(context)) requestLocation()
     }
 
-    val results = remember(partners, query, filter) {
-        partners
-            .filter { (filter == null || it.machine == filter) && it.matches(query) }
-            .sortedWith(compareBy<Partner>({ it.distanceKm ?: Int.MAX_VALUE }, { it.name })) // only ordering: distance, then name
+    // Server search (synonyms, Hindi/Hinglish spelling, typos). Until it answers, the plain local filter is shown.
+    val q = query.trim()
+    var served by remember { mutableStateOf<Triple<String, ServiceCategory?, SearchOutcome>?>(null) }
+    var searching by remember { mutableStateOf(false) }
+    LaunchedEffect(q, filter, hasLocation, locationLabel) {
+        if (q.isEmpty()) { served = null; searching = false; return@LaunchedEffect }
+        delay(400)
+        searching = true
+        val r = search(q, filter)
+        searching = false
+        if (r != null) served = Triple(q, filter, r)
+    }
+    val outcome = served?.takeIf { it.first == q && it.second == filter }?.third
+    val results = remember(partners, query, filter, outcome) {
+        outcome?.partners
+            ?: partners
+                .filter { (filter == null || it.machine == filter) && it.matches(query) }
+                .sortedWith(compareBy<Partner>({ it.distanceKm ?: Int.MAX_VALUE }, { it.name })) // only ordering: distance, then name
+    }
+
+    // Voice search: the system speech screen (Hindi first). The first result is shown back so a wrong hearing is obvious.
+    var heard by remember { mutableStateOf<String?>(null) }
+    val speech = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode == Activity.RESULT_OK) {
+            val said = res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
+            if (!said.isNullOrEmpty()) { heard = said; query = said }
+        }
+    }
+    fun listen() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "hi-IN")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, if (Lang.hindi) "बोलिए: जैसे मक्का थ्रेशर" else "Speak: e.g. maize thresher")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+        }
+        try { speech.launch(intent) } catch (e: Exception) {
+            scope.launch { snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Voice search is not available on this phone.")) }
+        }
     }
 
     // The bottom bar slides away while the list is scrolled down and comes back as soon as it is scrolled up.
@@ -242,12 +283,25 @@ fun DirectoryScreen(
 
             KaamoTextField(
                 value = query,
-                onValueChange = { query = it },
+                onValueChange = { query = it; heard = null },
                 modifier = Modifier.padding(horizontal = 20.dp),
                 placeholder = "Search work, name or place",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
+                trailingIcon = {
+                    Text(
+                        "🎤",
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { listen() }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    )
+                },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             )
+
+            if (heard != null && heard == query) {
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text((if (Lang.hindi) "आपने बोला: " else "You said: ") + "“$heard”", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { listen() }) { Text("Speak again", color = KaamoColors.Forest, style = MaterialTheme.typography.labelLarge) }
+                }
+            }
 
             // Where the results are near, always visible, tap to change.
             Row(
@@ -287,6 +341,16 @@ fun DirectoryScreen(
                 contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 96.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (outcome != null) {
+                    item {
+                        val far = results.filter { it.isExact }.mapNotNull { it.distanceKm }.maxOrNull()
+                        Text(
+                            text = if (Lang.hindi) "आपने खोजा: $q — आपके पास के ${outcome.exactCount} लोग" + (far?.let { " ($it किमी में)" } ?: "")
+                            else "You searched: $q — ${outcome.exactCount} people near you" + (far?.let { " (within $it km)" } ?: ""),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
                 item {
                     Text(
                         text = (if (results.any { it.distanceKm != null }) "Nearest first" else "Listed alphabetically") +
@@ -308,19 +372,47 @@ fun DirectoryScreen(
                 } else if (results.isEmpty()) {
                     item {
                         Text(
-                            text = "No one found. Try a different search or filter.",
+                            text = if (outcome != null) "No one found for this yet. We have noted your search. Try a simpler word like thresher or JCB."
+                            else "No one found. Try a different search or filter.",
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(vertical = 32.dp),
                         )
                     }
                 } else {
-                    items(results, key = { it.id }) { partner ->
+                    val exact = if (outcome != null) results.filter { it.isExact } else results
+                    val related = if (outcome != null) results.filter { !it.isExact } else emptyList()
+                    if (outcome != null && exact.isEmpty()) {
+                        item {
+                            Text(
+                                "No exact match for this yet. We have noted your search.",
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.padding(vertical = 8.dp),
+                            )
+                        }
+                    }
+                    items(exact, key = { it.id }) { partner ->
                         PartnerCard(
                             partner = partner,
                             onCall = { pending = partner },
                             onReport = { reporting = partner },
                             modifier = Modifier.animateItem(),
                         )
+                    }
+                    if (related.isNotEmpty()) {
+                        item {
+                            Column(Modifier.padding(top = 8.dp)) {
+                                Text("Other similar providers", style = MaterialTheme.typography.titleMedium)
+                                Text("Not the exact work, but similar", style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+                            }
+                        }
+                        items(related, key = { "r" + it.id }) { partner ->
+                            PartnerCard(
+                                partner = partner,
+                                onCall = { pending = partner },
+                                onReport = { reporting = partner },
+                                modifier = Modifier.animateItem(),
+                            )
+                        }
                     }
                 }
             }
@@ -411,6 +503,10 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
                 if (partner.subCategories.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Text(partner.subCategories.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
+                }
+                if (!partner.servicesText.isNullOrEmpty()) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(partner.servicesText, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
                 }
             }
             Text(

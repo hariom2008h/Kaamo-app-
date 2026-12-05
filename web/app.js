@@ -50,7 +50,7 @@ const T = {
     yourName:"Your name", tcNote:"With Truecaller we save your name, mobile number and email to run your account and send legal notices. You can change them later in Account.", fromTc:"from Truecaller", myProfile:"My profile", emailLbl:"Email (optional)", editProfile:"Edit my details", saveBtn:"Save", notSet:"Not set", badEmail:"Enter a valid email or leave it empty.", yourArea:"Your area / city (optional)", finish:"Finish",
     homeVillage:"Home village / area", district:"District", category:"Service category", subs:"What do you do?",
     cevUse:"How will the machine be used?", cevOn:"On-site machine hire (excavation, demolition or loading at the worksite)", cevLow:"Low-bed trailer transport required (chain excavator)",
-    serviceAreas:"Areas you serve", addArea:"Add", areaPh:"e.g. Hoshangabad Road", rate:"Indicative rate (optional)", ratePh:"e.g. ₹900 / hour",
+    serviceAreas:"Areas you serve", addArea:"Add", areaPh:"e.g. Hoshangabad Road", rate:"Indicative rate (optional)", ratePh:"e.g. ₹900 / hour", svc:"Other work you do (optional)", svcPh:"e.g. maize thresher, foundation digging", xcat:"More work types (optional)", xcatAdd:"Add", searchedFor:"You searched", peopleNear:"{n} people near you", withinKm:"within {k} km", exactHead:"Exact match", relatedHead:"Other similar providers", relatedSub:"Not the exact work, but similar", zeroTitle:"No one found for this yet", zeroBody:"We have noted your search. Try a simpler word like thresher or JCB.",
     useGps:"Use my work location (GPS)", gpsSet:"Work location saved (approx. 1 km)", gpsFail:"Could not get location. You can continue without it.",
     locUse:"Use my current location", locFinding:"Finding your place…", locDone:"We filled these from your location. Please check them.", locPart:"We could only fill part of it. Please pick the rest.", locFail:"Could not find your place. Please pick it from the lists.",
     locState:"State", locDistrict:"District", locTehsil:"Tehsil", locVillage:"Village", locPickState:"Select state", locPickDistrict:"Select district", locPickTehsil:"Select tehsil",
@@ -94,7 +94,7 @@ const T = {
     yourName:"आपका नाम", tcNote:"Truecaller से आपका नाम, मोबाइल नंबर और ईमेल Kaamo में सेव होंगे। इनसे आपका अकाउंट चलेगा और ज़रूरी कानूनी सूचनाएँ भेजी जाएँगी। बाद में आप इन्हें अकाउंट में बदल सकते हैं।", fromTc:"Truecaller से", myProfile:"मेरी प्रोफ़ाइल", emailLbl:"ईमेल (वैकल्पिक)", editProfile:"मेरी जानकारी बदलें", saveBtn:"सेव करें", notSet:"भरा नहीं है", badEmail:"सही ईमेल लिखें या खाली छोड़ दें।", yourArea:"आपका इलाका / शहर (वैकल्पिक)", finish:"पूरा करें",
     homeVillage:"गाँव / इलाका", district:"ज़िला", category:"सेवा की श्रेणी", subs:"आप क्या काम करते हैं?",
     cevUse:"मशीन का उपयोग कैसे होगा?", cevOn:"साइट पर मशीन किराये पर (खुदाई, तोड़फोड़ या लोडिंग)", cevLow:"लो-बेड ट्रेलर से ढुलाई चाहिए (चेन एक्सकेवेटर)",
-    serviceAreas:"आप किन इलाकों में सेवा देते हैं", addArea:"जोड़ें", areaPh:"जैसे होशंगाबाद रोड", rate:"अनुमानित दाम (वैकल्पिक)", ratePh:"जैसे ₹900 / घंटा",
+    serviceAreas:"आप किन इलाकों में सेवा देते हैं", addArea:"जोड़ें", areaPh:"जैसे होशंगाबाद रोड", rate:"अनुमानित दाम (वैकल्पिक)", ratePh:"जैसे ₹900 / घंटा", svc:"और कौन-कौन से काम करते हैं? (वैकल्पिक)", svcPh:"जैसे मक्का थ्रेशर, नींव की खुदाई", xcat:"और काम के प्रकार (वैकल्पिक)", xcatAdd:"जोड़ें", searchedFor:"आपने खोजा", peopleNear:"आपके पास के {n} लोग", withinKm:"{k} किमी में", exactHead:"ठीक यही काम", relatedHead:"दूसरे मिलते-जुलते लोग", relatedSub:"ठीक वही काम नहीं, पर मिलता-जुलता काम करते हैं", zeroTitle:"अभी इसके लिए कोई नहीं मिला", zeroBody:"हमने आपकी खोज नोट कर ली है। थ्रेशर या JCB जैसा आसान शब्द आज़माएँ।",
     useGps:"मेरी काम की जगह (GPS) लें", gpsSet:"काम की जगह सेव हुई (लगभग 1 किमी)", gpsFail:"लोकेशन नहीं मिली। आप बिना इसके आगे बढ़ सकते हैं।",
     locUse:"मेरी मौजूदा जगह लें", locFinding:"आपकी जगह खोज रहे हैं…", locDone:"हमने आपकी जगह से ये भर दिए हैं। कृपया जाँच लें।", locPart:"कुछ ही भर पाए। बाकी कृपया चुन लें।", locFail:"आपकी जगह नहीं मिली। कृपया सूची से चुनें।",
     locState:"राज्य", locDistrict:"ज़िला", locTehsil:"तहसील", locVillage:"गाँव", locPickState:"राज्य चुनें", locPickDistrict:"ज़िला चुनें", locPickTehsil:"तहसील चुनें",
@@ -166,7 +166,7 @@ const S = {
   role: store.get("kaamo.role") || null,
   pstep: 0, catSet: false, wq: "", wopen: "", mobile: "", authMode: "phone", email: "", cmobile: "", otpStage: false, otpBusy: false, termsOk: false, err: {},
   // registration
-  name:"", area:"", village:"", district:"", tehsil:"", stateName:"", vcode:null, vfree:false, vq:"", geo:{states:[], districts:[], tehsils:[], villages:[], sc:0, dc:0, tc:0, loading:false, off:false, msg:"", busy:false}, cat:"plumber", subs:[], cev:"on_site", areas:[], rate:"", lat:null, lng:null, gpsMsg:"",
+  name:"", area:"", village:"", district:"", tehsil:"", stateName:"", vcode:null, vfree:false, vq:"", geo:{states:[], districts:[], tehsils:[], villages:[], sc:0, dc:0, tc:0, loading:false, off:false, msg:"", busy:false}, cat:"plumber", subs:[], cev:"on_site", areas:[], rate:"", lat:null, lng:null, gpsMsg:"", xcats:[], svc:"", sr:null, srBusy:false,
   extra:{}, invite:null, policy:null, afterPolicy:null, policyOk:false,
   rc:"", insurance:"", fitnessDate:"", declOk:false, noticeLang:"hi", phonePublic:false, lastChange:null,
   // directory
@@ -269,6 +269,17 @@ const repo = {
     const r = await api.rpc("list_partners", args);
     return r.ok && Array.isArray(r.json) ? r.json : (r.code === -1 || r.code >= 500 ? null : []);
   },
+  async search(q, cat){
+    if (DEMO) { const k = q.toLowerCase(); const rows = DEMO_PARTNERS.filter(p => (cat === "all" || p.service_category === cat) && JSON.stringify(p).toLowerCase().includes(k)).map(p => ({...p, is_exact:true}));
+      return { rows, exact:rows.length, related:0 }; }
+    const args = { p_query:q, p_limit:50 };
+    if (S.userLoc) { args.p_lat = S.userLoc.lat; args.p_lng = S.userLoc.lng; }
+    if (cat && cat !== "all") args.p_category = cat;
+    const r = await api.rpc("search_partners", args);
+    if (!r.ok || !Array.isArray(r.json)) return null;
+    const a = r.json[0] || {};
+    return { rows:r.json, exact:Number(a.exact_count || 0), related:Number(a.related_count || 0) };
+  },
   async reveal(id){
     if (DEMO) return { status:"ok", phone:demoPhone(id) };
     const r = await api.rpc("reveal_contact", { p_partner_id:id });
@@ -323,6 +334,11 @@ const repo = {
       p_extra:extra, p_invite_code:S.invite ? S.invite.code : null,
       p_tehsil:S.tehsil || null, p_state:S.stateName || null, p_village_code:S.vcode || null,
     });
+    if (r.ok && (S.xcats.length || S.svc.trim() || S.editing)) {
+      const r2 = await api.rpc("set_my_search_info", { p_extra_categories:S.xcats, p_services_text:S.svc.trim() || null });
+      // Only a real rejection (e.g. prohibited word) blocks; if the server does not have the function yet, the rest is already saved.
+      if (!r2.ok && /prohibited|bad_category|services_too_long|too_many/.test((r2.json && r2.json.message) || "")) return { ok:false, err:(r2.json && r2.json.message) || "" };
+    }
     return { ok:r.ok, err:(r.json && r.json.message) || "" };
   },
   async config(){
@@ -624,6 +640,9 @@ const views = {
         }
         return top + `
       ${S.catSet && (c.subs||[]).length ? `<div><label class="small muted">${esc(t("subs"))}</label>${c.subs.map(sb => `<label class="check"><input type="checkbox" data-sub="${esc(sb.en)}" ${S.subs.includes(sb.en) ? "checked" : ""}><span>${esc(S.lang==="hi"?sb.hi:sb.en)}</span></label>`).join("")}</div>` : ""}
+      ${S.catSet ? `<div class="field"><label for="svc">${esc(t("svc"))}</label><textarea id="svc" rows="2" maxlength="300" placeholder="${esc(t("svcPh"))}" style="width:100%;border:1px solid var(--border);border-radius:14px;padding:12px;font:inherit;font-size:16px">${esc(S.svc)}</textarea></div>
+        <div class="field"><label for="xcatSel">${esc(t("xcat"))}</label><div class="row"><select id="xcatSel" style="flex:1"><option value="">${esc(t("pickOne"))}</option>${cats().filter(x => x.code !== S.cat && !S.xcats.includes(x.code)).map(x => `<option value="${esc(x.code)}">${esc(catName(x))}</option>`).join("")}</select><button class="btn sm" data-act="addXcat">${esc(t("xcatAdd"))}</button></div>
+        <div class="tags" style="margin-top:10px">${S.xcats.map((x,i) => `<span class="tag">${esc(catName(catBy(x) || {label_en:x, label_hi:x}))}<button data-rmx="${i}" aria-label="remove">×</button></span>`).join("")}</div></div>` : ""}
       ${S.catSet && c.cev ? `<div><label class="small muted">${esc(t("cevUse"))}</label>
         <label class="check"><input type="radio" name="cev" value="on_site" ${S.cev==="on_site"?"checked":""}><span>${esc(t("cevOn"))}</span></label>
         <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`;
@@ -654,7 +673,7 @@ const views = {
       <div class="card gap8">${declFor(S.cat, S.noticeLang).map(l => `<p class="small">• ${esc(l)}</p>`).join("")}</div>
       <label class="check"><input type="checkbox" id="declOk" ${S.declOk ? "checked" : ""}><span>${esc(t("declAgree"))}</span></label>
       ${S.err.decl ? `<div class="errtxt">${esc(S.err.decl)}</div>` : ""}
-      ${flagged([...S.subs, ...S.areas, S.rate].join(" ")) ? `<div class="errtxt">${esc(t("flagged"))}</div>` : ""}
+      ${flagged([...S.subs, ...S.areas, S.rate, S.svc].join(" ")) ? `<div class="errtxt">${esc(t("flagged"))}</div>` : ""}
       <button class="btn" data-act="declNext">${esc(t("continue"))}</button></div></div>`;
   },
 
@@ -682,19 +701,29 @@ const views = {
 
   directory(){
     const f = S.filter;
-    let rows = S.partners.filter(p => (f === "all" || p.service_category === f));
-    const q = S.q.trim().toLowerCase();
-    if (q) rows = rows.filter(p => [p.full_name, p.village, p.district, ...(p.sub_categories || []), (catBy(p.service_category) || {}).label_en, (catBy(p.service_category) || {}).label_hi].join(" ").toLowerCase().includes(q));
-    if (S.userLoc) rows = rows.slice().sort((a,b) => (a.distance_km ?? 1e9) - (b.distance_km ?? 1e9));
-    const cards = rows.map(p => {
+    const qs = S.q.trim();
+    const srv = qs && S.sr && S.sr.q === qs && S.sr.cat === f ? S.sr : null;
+    let rows = srv ? srv.rows : S.partners.filter(p => (f === "all" || p.service_category === f));
+    if (!srv && qs) { const q = qs.toLowerCase(); rows = rows.filter(p => [p.full_name, p.village, p.district, ...(p.sub_categories || []), (catBy(p.service_category) || {}).label_en, (catBy(p.service_category) || {}).label_hi].join(" ").toLowerCase().includes(q)); }
+    if (!srv && S.userLoc) rows = rows.slice().sort((a,b) => (a.distance_km ?? 1e9) - (b.distance_km ?? 1e9));
+    const cardOf = p => {
       const c = catBy(p.service_category) || {label_en:p.service_category, label_hi:p.service_category};
       return `<div class="card dir-card">
-        <div class="spread"><div class="grow"><div class="name">${esc(p.full_name)}</div><div class="meta">${esc(catName(c))}${p.sub_categories && p.sub_categories.length ? " · " + esc(p.sub_categories.map(x => subLabel(p.service_category, x)).join(", ")) : ""}</div></div>${p.distance_km != null ? `<span class="chip ok">${p.distance_km} ${esc(t("away"))}</span>` : ""}</div>
+        <div class="spread"><div class="grow"><div class="name">${esc(p.full_name)}</div><div class="meta">${esc(catName(c))}${p.sub_categories && p.sub_categories.length ? " · " + esc(p.sub_categories.map(x => subLabel(p.service_category, x)).join(", ")) : ""}${p.extra_categories && p.extra_categories.length ? " · " + esc(p.extra_categories.map(x => catName(catBy(x) || {label_en:x, label_hi:x})).join(", ")) : ""}</div>${p.services_text ? `<div class="meta">${esc(p.services_text)}</div>` : ""}</div>${p.distance_km != null ? `<span class="chip ok">${p.distance_km} ${esc(t("away"))}</span>` : ""}</div>
         <div class="meta">${esc([p.village, p.district].filter(Boolean).join(", "))}${p.indicative_rate ? " · " + esc(p.indicative_rate) : ""}</div>
         ${extrasHtml(p)}
         <div class="row wrap"><span class="phone">${esc(p.masked_phone || "")}</span><span class="chip ${p.phone_verified ? "ok" : ""}">${esc(p.phone_verified ? t("verifiedAcc") : t("selfDecl"))}</span></div>
         <div class="row"><button class="btn sm grow" data-call="${esc(p.id)}">${esc(t("call"))}</button><button class="btn ghost sm" data-report="${esc(p.id)}">${esc(t("report"))}</button></div></div>`;
-    }).join("");
+    };
+    let cards;
+    let srvHead = "";
+    if (srv) {
+      const ex = rows.filter(p => p.is_exact), rel = rows.filter(p => !p.is_exact);
+      const kms = ex.map(p => p.distance_km).filter(x => x != null);
+      srvHead = `<div class="card" style="padding:12px 14px"><div class="xs muted">${esc(t("searchedFor"))}</div><b>${esc(qs)}</b> — ${esc(t("peopleNear").replace("{n}", srv.exact))}${kms.length ? " (" + esc(t("withinKm").replace("{k}", Math.max(...kms))) + ")" : ""}</div>`;
+      cards = (ex.length ? `<h3>${esc(t("exactHead"))}</h3>` + ex.map(cardOf).join("") : `<div class="card" style="text-align:center"><b>${esc(t("zeroTitle"))}</b><p class="small muted" style="margin:6px 0 0">${esc(t("zeroBody"))}</p></div>`)
+        + (rel.length ? `<h3>${esc(t("relatedHead"))}</h3><p class="xs muted">${esc(t("relatedSub"))}</p>` + rel.map(cardOf).join("") : "");
+    } else cards = rows.map(cardOf).join("");
     return `<div class="screen">${topbar(false, `<div class="row">${langSeg()}<button class="link" data-act="account">${esc(t("account"))}</button></div>`)}
       <div class="stack">${{pending:"bPending", rejected:"bRejected", suspended:"bSuspended"}[S.myStatus] ? `<div class="notice small">${esc(t({pending:"bPending", rejected:"bRejected", suspended:"bSuspended"}[S.myStatus]))}</div>` : ""}<h1>${esc(t("ask"))}</h1>
       <div class="field"><input id="q" type="search" value="${esc(S.q)}" placeholder="${esc(t("search"))}" aria-label="search"></div>
@@ -702,7 +731,7 @@ const views = {
       ${S.userLoc ? `<div class="card" style="padding:12px 14px;border-color:#0D9488;background:#F0FDFA"><div class="spread" style="align-items:flex-start;gap:10px"><div><div class="xs muted">📍 ${esc(t("liveNear"))}</div><b>${esc(S.locLabel || t("liveNoName"))}</b><div class="xs muted" style="margin-top:2px">${esc(t("liveOn"))} · ${esc(t("liveHint"))}</div></div><div class="stack" style="gap:4px;align-items:flex-end"><button class="link" data-act="live">${esc(t("live").replace(/^.*$/, S.lang === "hi" ? "फिर से लें" : "Refresh"))}</button><button class="link mut" data-act="liveStop">${esc(t("liveStop"))}</button></div></div></div>`
         : `<div class="row wrap"><button class="btn ghost sm" data-act="live">📍 ${esc(t("live"))}</button>${S.locMsg ? `<span class="xs muted">${esc(S.locMsg)}</span>` : ""}</div>`}
       <div class="notice xs">${esc(t("directoryOnly"))}</div>
-      <div class="list" aria-live="polite" aria-busy="${S.loading ? "true" : "false"}">${S.loading ? `<div class="skel" role="status" aria-label="${esc(t("loading"))}"><i></i><i></i><i></i></div>` : S.listErr ? `<div class="card" style="text-align:center"><p>${esc(t("loadFail"))}</p><button class="btn sm" data-act="retry">${esc(t("retry"))}</button></div>` : cards || `<div class="card" style="text-align:center"><p class="empty" style="margin:0 0 6px">${S.q.trim() ? esc(t("noResultsFor")) + " <b>“" + esc(S.q.trim()) + "”</b>" : esc(t("noResults"))}</p>${S.q.trim() || f !== "all" ? `<button class="btn ghost sm" data-act="clearFilters">${esc(t("clearFilters"))}</button>` : ""}</div>`}</div></div>`;
+      ${srvHead}<div class="list" aria-live="polite" aria-busy="${S.loading || S.srBusy ? "true" : "false"}">${S.loading || (S.srBusy && !srv) ? `<div class="skel" role="status" aria-label="${esc(t("loading"))}"><i></i><i></i><i></i></div>` : S.listErr ? `<div class="card" style="text-align:center"><p>${esc(t("loadFail"))}</p><button class="btn sm" data-act="retry">${esc(t("retry"))}</button></div>` : cards || `<div class="card" style="text-align:center"><p class="empty" style="margin:0 0 6px">${S.q.trim() ? esc(t("noResultsFor")) + " <b>“" + esc(S.q.trim()) + "”</b>" : esc(t("noResults"))}</p>${S.q.trim() || f !== "all" ? `<button class="btn ghost sm" data-act="clearFilters">${esc(t("clearFilters"))}</button>` : ""}</div>`}</div></div>`;
   },
 
   account(){
@@ -765,6 +794,13 @@ function reportSheet(p){
 }
 
 /* ---------------- actions ---------------- */
+async function runSearch(){
+  const q = S.q.trim(), cat = S.filter; if (!q) return;
+  S.srBusy = true; render();
+  const r = await repo.search(q, cat);
+  if (S.q.trim() !== q || S.filter !== cat) return;      // user kept typing: newer search will render
+  S.srBusy = false; S.sr = r ? { q, cat, ...r } : null; render();
+}
 async function loadPartners(){
   S.loading = true; render();
   const rows = await repo.list();
@@ -904,6 +940,11 @@ const actions = {
     if (!(await repo.saveCustomer())) return toast(t("fail"));
     enterDirectory();
   },
+  addXcat(){
+    syncPartner(); const v = ($("#xcatSel") || {}).value;
+    if (v && !S.xcats.includes(v) && S.xcats.length < 8) S.xcats.push(v);
+    render();
+  },
   addArea(){
     const v = ($("#areaIn").value || "").trim(); syncPartner();
     if (v) { if (flagged(v)) { S.err.areas = t("flagged"); return render(); } S.areas.push(v); S.err = {}; }
@@ -965,7 +1006,7 @@ const actions = {
         else if (v && cf.type === "text" && flagged(v)) S.err["cf_" + cf.id] = t("flagged");
       });
     }
-    if (flagged([...S.subs, ...S.areas, S.rate, S.village].join(" "))) S.err[key === "place" ? "areas" : key === "more" ? "rate" : "name"] = t("flagged");
+    if (flagged([...S.subs, ...S.areas, S.rate, S.village, S.svc].join(" "))) S.err[key === "place" ? "areas" : key === "more" ? "rate" : "name"] = t("flagged");
     if (Object.keys(S.err).length) return render();
     if (!last) { S.pstep++; return render(); }
     go("declaration");
@@ -998,7 +1039,7 @@ const actions = {
     enterDirectory();
   },
   retry(){ loadPartners(); },
-  clearFilters(){ S.q = ""; S.filter = "all"; render(); },
+  clearFilters(){ S.q = ""; S.filter = "all"; S.sr = null; render(); },
   pickLang(el){   // select in place: nothing is re-rendered, so nothing moves
     S.lang = el.dataset.v; document.documentElement.lang = S.lang;
     document.querySelectorAll('.lp-card[data-act="pickLang"]').forEach(c => { const on = c.dataset.v === S.lang; c.classList.toggle("on", on); c.setAttribute("aria-pressed", on); });
@@ -1067,7 +1108,8 @@ const actions = {
     Object.assign(S, { editing:true, catSet:true, wq:"", pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
       cev:d.cev_use || "on_site", rate:d.indicative_rate || "", rc:d.rc_number || "", insurance:dmy(d.insurance_until), fitnessDate:dmy(d.fitness_until),
       village:d.village || "", district:d.district || "", tehsil:d.tehsil || "", stateName:d.state || "", vcode:d.village_code || null, vq:"", vfree:!d.village_code && !!d.village,
-      lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
+      xcats:[], svc:"", lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
+    if (!DEMO) { const si = await api.rpc("get_my_search_info", {}); if (si.ok && si.json) { S.xcats = si.json.extra_categories || []; S.svc = si.json.services_text || ""; } }
     const g = S.geo;
     if (d.state_code && !DEMO) {
       g.sc = d.state_code; g.dc = d.district_code || 0; g.tc = d.tehsil_code || 0;
@@ -1097,7 +1139,7 @@ const actions = {
 function syncPartner(){
   const v = id => { const e = document.getElementById(id); return e ? e.value : null; };
   const set = (k, id) => { const x = v(id); if (x !== null) S[k] = x; };
-  set("name","name"); set("village","village"); set("district","district"); set("rate","rate");
+  set("name","name"); set("village","village"); set("district","district"); set("rate","rate"); set("svc","svc");
   document.querySelectorAll("[data-cf]").forEach(e => { S.extra[e.dataset.cf] = e.value; });
 }
 function syncDecl(){
@@ -1118,7 +1160,7 @@ function render(){
 }
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("[data-lang],[data-act],[data-role],[data-cat],[data-pick],[data-rm],[data-filter],[data-call],[data-report],[data-nl],[data-close],[data-vpick]");
+  const el = e.target.closest("[data-lang],[data-act],[data-role],[data-cat],[data-pick],[data-rm],[data-rmx],[data-filter],[data-call],[data-report],[data-nl],[data-close],[data-vpick]");
   if (!el) return;
   if (el.dataset.vpick) { const v = S.geo.villages.find(x => x.code === +el.dataset.vpick); if (v) { syncPartner(); pickVillage(v, true); render(); } return; }
   if (el.dataset.close && (el.classList.contains("scrim") ? e.target === el : true)) { if (el.dataset.close) return closeSheet(); }
@@ -1140,7 +1182,8 @@ document.addEventListener("click", e => {
   if (el.dataset.pick) { syncPartner(); S.cat = el.dataset.pick; S.subs = el.dataset.psub ? [el.dataset.psub] : []; S.catSet = true; S.wq = ""; S.err = {}; return render(); }
   if (el.dataset.cat) { syncPartner(); S.cat = el.dataset.cat; S.subs = []; S.err = {}; return render(); }
   if (el.dataset.rm) { syncPartner(); S.areas.splice(+el.dataset.rm, 1); return render(); }
-  if (el.dataset.filter) { S.filter = el.dataset.filter; return render(); }
+  if (el.dataset.rmx) { syncPartner(); S.xcats.splice(+el.dataset.rmx, 1); return render(); }
+  if (el.dataset.filter) { S.filter = el.dataset.filter; if (S.q.trim()) runSearch(); return render(); }
   if (el.dataset.nl) { syncDecl(); S.noticeLang = el.dataset.nl; return render(); }
   const p = S.partners.find(x => x.id === (el.dataset.call || el.dataset.report));
   if (p && el.dataset.call) return precallSheet(p);
@@ -1168,7 +1211,7 @@ document.addEventListener("change", async e => {
 const fmtDate = v => { const d = v.replace(/\D/g, "").slice(0, 8); return d.length > 4 ? d.slice(0,2) + "/" + d.slice(2,4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; };
 document.addEventListener("input", e => {
   if (e.target.id === "insurance" || e.target.id === "fitnessDate") { const f = fmtDate(e.target.value); if (f !== e.target.value) e.target.value = f; }
-  if (e.target.id === "q") { S.q = e.target.value; render(); }
+  if (e.target.id === "q") { S.q = e.target.value; clearTimeout(S.srTimer); if (!S.q.trim()) { S.sr = null; S.srBusy = false; } else S.srTimer = setTimeout(runSearch, 400); render(); }
   if (e.target.id === "vq") { S.vq = e.target.value; render(); }
   if (e.target.id === "wq") { S.wq = e.target.value; render(); }
 });

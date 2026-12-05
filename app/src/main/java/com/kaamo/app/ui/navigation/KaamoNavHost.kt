@@ -391,6 +391,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
         composable(Routes.DIRECTORY) {
             DirectoryScreen(
                 partners = partners,
+                search = { q, c -> services.partners.search(q, userLocation, c) },
                 loadFailed = listFailed,
                 onRetry = { reloadKey++ },
                 hasLocation = userLocation != null,
