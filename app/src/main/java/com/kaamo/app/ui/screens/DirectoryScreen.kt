@@ -480,9 +480,15 @@ fun DirectoryScreen(
                     busy = false
                     pending = null
                     when (result) {
-                        is RevealResult.Success -> context.startActivity(
-                            Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", result.phoneNumber, null)),
-                        )
+                        is RevealResult.Success -> {
+                            // No dialer app (Wi-Fi tablet, stripped ROM): show the number so it can still be dialled by hand.
+                            val opened = runCatching {
+                                context.startActivity(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", result.phoneNumber, null)))
+                            }.isSuccess
+                            if (!opened) {
+                                snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Call number") + ": ${result.phoneNumber}")
+                            }
+                        }
                         RevealResult.RateLimited ->
                             snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("You've reached the hourly call limit. Please try again later."))
                         RevealResult.ListingUnavailable ->

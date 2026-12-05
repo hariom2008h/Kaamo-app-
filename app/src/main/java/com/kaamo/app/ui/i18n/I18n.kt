@@ -134,6 +134,7 @@ private val HI: Map<String, String> = mapOf(
     "You've reached the hourly call limit. Please try again later." to "एक घंटे की कॉल सीमा पूरी हो गई। थोड़ी देर बाद फिर कोशिश करें।",
     "This listing is no longer available." to "यह लिस्टिंग अब उपलब्ध नहीं है।",
     "Please sign in to call." to "कॉल करने के लिए साइन इन करें।",
+    "Call number" to "कॉल नंबर",
     "Couldn't connect. Check your internet and try again." to "जुड़ नहीं पाया। इंटरनेट जाँचकर फिर कोशिश करें।",
     "Couldn't get your location. Turn on location and allow permission." to "आपकी जगह नहीं मिली। लोकेशन चालू करें और अनुमति दें।",
     "Report" to "शिकायत",
