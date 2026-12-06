@@ -22,7 +22,9 @@ enum class ServiceCategory(
     Borewell("borewell", "Borewell", "Borewell", true),
     Jcb("jcb", "JCB / Earthmover", "JCB", true),
     Tractor("tractor", "Tractor", "Tractors", true),
-    Transport("transport", "Transport / Trailer", "Transport", true);
+    Transport("transport", "Transport / Trailer", "Transport", true),
+    /** Fallback for live categories the app does not know (the admin can add more than the 7 above). Never offered for selection. */
+    Other("other", "Other", "Other", false);
 
     /** Sub-categories shown as checkboxes during partner registration. */
     val subCategories: List<String>
@@ -33,13 +35,16 @@ enum class ServiceCategory(
             Borewell -> listOf("Borewell drilling", "Motor / pump repair", "Flushing")
             Jcb -> listOf("Excavation", "Loading", "Demolition", "Leveling")
             Tractor -> listOf("Trolley", "Cultivator", "Water Tanker", "Thresher")
-            Transport -> emptyList()
+            Transport, Other -> emptyList()
         }
 
     /** Fitness certificate is asked only for road-going heavy vehicles. */
     val needsFitness: Boolean get() = this == Jcb || this == Transport || this == Borewell
 
     companion object {
+        /** Categories a user can pick or filter by ([Other] only exists to show listings of newer categories). */
+        val selectable: List<ServiceCategory> get() = entries.filter { it != Other }
+
         fun fromCode(code: String?): ServiceCategory? = entries.firstOrNull { it.code == code }
     }
 }
@@ -118,6 +123,8 @@ data class Partner(
     val servicesText: String? = null,
     /** Search only: true = every word of the search matched; false = a related listing (shown after the exact ones). */
     val isExact: Boolean = true,
+    /** Readable name for a category this app version does not know ([machine] is then [ServiceCategory.Other]). */
+    val categoryLabel: String? = null,
 ) {
     fun matches(query: String): Boolean {
         val q = query.trim()

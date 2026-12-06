@@ -1,6 +1,9 @@
 package com.kaamo.app.data.supabase
 
 import android.content.Context
+import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -18,12 +21,12 @@ class ApiResponse(val code: Int, val body: String) {
 
 /**
  * Minimal Supabase client (Auth + PostgREST RPC) over OkHttp, so the project needs no extra SDK.
- * The session lives in private SharedPreferences. For production, store the refresh token in
- * EncryptedSharedPreferences or the Android Keystore.
+ * The session lives in EncryptedSharedPreferences (Android Keystore). Only if the Keystore is
+ * unusable does it fall back to plain private SharedPreferences so the app still works.
  */
 class SupabaseApi(context: Context, baseUrl: String, private val anonKey: String) {
     private val baseUrl = baseUrl.trimEnd('/')
-    private val prefs = context.getSharedPreferences("kaamo_session", Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences = openSessionPrefs(context)
     private val http = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(20, TimeUnit.SECONDS)
@@ -44,9 +47,12 @@ class SupabaseApi(context: Context, baseUrl: String, private val anonKey: String
         get() = prefs.getString("role", null)
         set(value) { prefs.edit().putString("role", value).apply() }
 
+    /** Stores a session from an auth response. Empty / non-JSON / token-less bodies are ignored (session stays as it was). */
     fun saveSession(body: String) {
-        val json = JSONObject(body)
-        accessToken = json.optString("access_token").ifEmpty { null }
+        val json = try { JSONObject(body) } catch (_: org.json.JSONException) { return }
+        val access = json.optString("access_token")
+        if (access.isEmpty()) return
+        accessToken = access
         refreshToken = json.optString("refresh_token").ifEmpty { null }
     }
 
@@ -70,12 +76,20 @@ class SupabaseApi(context: Context, baseUrl: String, private val anonKey: String
     suspend fun rpc(function: String, args: JSONObject = JSONObject()): ApiResponse =
         withContext(Dispatchers.IO) {
             val path = "/rest/v1/rpc/$function"
+            val usedToken = accessToken
             var response = execute(path, args, useUserToken = true)
-            if (response.code == 401 && refresh()) response = execute(path, args, useUserToken = true)
+            if (response.code == 401 && refresh(usedToken)) response = execute(path, args, useUserToken = true)
             response
         }
 
-    private fun refresh(): Boolean {
+    private val refreshLock = Any()
+
+    /**
+     * Only one refresh runs at a time. A second caller that arrives after the first one finished sees a
+     * newer access token and simply reuses it (the old refresh token is already rotated and would fail).
+     */
+    private fun refresh(failedAccessToken: String?): Boolean = synchronized(refreshLock) {
+        if (accessToken != null && accessToken != failedAccessToken) return true
         val token = refreshToken ?: return false
         val response = execute(
             "/auth/v1/token?grant_type=refresh_token",
@@ -83,15 +97,21 @@ class SupabaseApi(context: Context, baseUrl: String, private val anonKey: String
             useUserToken = false,
         )
         if (!response.ok) {
-            clearSession()
+            // Log out only when the server rejected the refresh token; a flaky network (-1) or 5xx must not log the user out.
+            if (response.code in 400..499) clearSession()
             return false
         }
         saveSession(response.body)
-        return true
+        return accessToken != null
     }
 
     private fun execute(path: String, body: JSONObject, useUserToken: Boolean): ApiResponse {
-        val bearer = if (useUserToken) accessToken ?: anonKey else anonKey
+        var bearer = anonKey
+        if (useUserToken) {
+            // Never fall back to the anon key for user RPCs: list/search would silently return an empty "200 []".
+            if (accessToken == null && refreshToken != null) refresh(null)
+            bearer = accessToken ?: return ApiResponse(401, "")
+        }
         val request = Request.Builder()
             .url(baseUrl + path)
             .header("apikey", anonKey)
@@ -102,6 +122,39 @@ class SupabaseApi(context: Context, baseUrl: String, private val anonKey: String
             http.newCall(request).execute().use { ApiResponse(it.code, it.body?.string().orEmpty()) }
         } catch (e: IOException) {
             ApiResponse(-1, "")
+        }
+    }
+
+    private companion object {
+        const val LEGACY_PREFS = "kaamo_session"
+        const val ENCRYPTED_PREFS = "kaamo_session_enc"
+
+        private fun createEncrypted(context: Context): SharedPreferences? = runCatching {
+            val masterKey = MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+            EncryptedSharedPreferences.create(
+                context, ENCRYPTED_PREFS, masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }.getOrNull()
+
+        /** Encrypted prefs, with a one-time move of an existing plaintext session so users stay logged in. */
+        fun openSessionPrefs(context: Context): SharedPreferences {
+            val legacy = context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
+            val secure = createEncrypted(context) ?: run {
+                // Keystore was reset (e.g. new screen lock): the old ciphertext is unreadable, start the file fresh.
+                runCatching { context.deleteSharedPreferences(ENCRYPTED_PREFS) }
+                createEncrypted(context)
+            } ?: return legacy
+            if (legacy.all.isNotEmpty()) {
+                val moved = secure.edit().apply {
+                    for (key in listOf("access_token", "refresh_token", "role")) {
+                        if (!secure.contains(key)) legacy.getString(key, null)?.let { putString(key, it) }
+                    }
+                }.commit()
+                if (moved) legacy.edit().clear().apply()
+            }
+            return secure
         }
     }
 }

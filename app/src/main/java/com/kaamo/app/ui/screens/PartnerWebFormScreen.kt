@@ -7,11 +7,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -67,6 +69,9 @@ fun PartnerWebFormScreen(
     val latestDone by rememberUpdatedState(onDone)
     val latestExternal by rememberUpdatedState(onOpenExternal)
     val host = remember(url) { Uri.parse(url).host.orEmpty() }
+    // WebView.url may only be read on the main thread, but bridge calls arrive on the JavaBridge thread,
+    // so the page URL is mirrored here from the WebViewClient callbacks (main thread).
+    val currentPageUrl = remember { TrustedPageUrl() }
 
     var webView by remember { mutableStateOf<WebView?>(null) }
     var loading by remember { mutableStateOf(true) }
@@ -121,15 +126,21 @@ fun PartnerWebFormScreen(
                     settings.setGeolocationEnabled(true)
                     setBackgroundColor(android.graphics.Color.WHITE)
                     addJavascriptInterface(
-                        KaamoBridge(api, context.applicationContext, onClose = { latestClose() }, onDone = { latestDone(it) }),
+                        KaamoBridge(
+                            api, context.applicationContext, host, { currentPageUrl.value },
+                            onClose = { latestClose() }, onDone = { latestDone(it) },
+                        ),
                         "KaamoAndroid",
                     )
                     webViewClient = object : WebViewClient() {
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val target = request.url
                             if (target.scheme == "truecallersdk") {   // Truecaller's sign-in sheet, opened by the page
-                                runCatching {
+                                val opened = runCatching {
                                     view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, target).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }.isSuccess
+                                if (!opened) {
+                                    Toast.makeText(view.context, com.kaamo.app.ui.i18n.tr("Use OTP to sign in"), Toast.LENGTH_SHORT).show()
                                 }
                                 return true
                             }
@@ -142,11 +153,18 @@ fun PartnerWebFormScreen(
                         }
 
                         override fun onPageStarted(view: WebView, pageUrl: String?, favicon: Bitmap?) {
+                            currentPageUrl.value = pageUrl
                             loading = true
                         }
 
                         override fun onPageFinished(view: WebView, pageUrl: String?) {
+                            currentPageUrl.value = pageUrl
                             loading = false
+                        }
+
+                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                            // A 404/500 from the host would show a raw server page; show the native Retry screen instead.
+                            if (request.isForMainFrame && errorResponse.statusCode >= 400) { failed = true; view.loadUrl("about:blank") }
                         }
 
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -155,6 +173,12 @@ fun PartnerWebFormScreen(
                     }
                     webChromeClient = object : WebChromeClient() {
                         override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                            // Only the app's own https page may read the phone's location.
+                            val o = Uri.parse(origin)
+                            if (o.scheme != "https" || o.host != host) {
+                                callback.invoke(origin, false, false)
+                                return
+                            }
                             val granted = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
                                 .any { ContextCompat.checkSelfPermission(ctx, it) == PackageManager.PERMISSION_GRANTED }
                             if (granted) {
@@ -206,30 +230,54 @@ fun PartnerWebFormScreen(
     }
 }
 
-/** What the embedded page may call. Only the app's own https page is ever loaded into this WebView. */
+/** Last page URL reported by the WebViewClient; safe to read from any thread. */
+private class TrustedPageUrl {
+    @Volatile var value: String? = null
+}
+
+/**
+ * What the embedded page may call. Only the app's own https page is ever loaded into this WebView, and every
+ * call that touches the session or role is ignored unless the page currently shown is on [trustedHost].
+ */
 private class KaamoBridge(
     private val api: SupabaseApi,
     private val appContext: android.content.Context,
+    private val trustedHost: String,
+    private val currentUrl: () -> String?,
     private val onClose: () -> Unit,
     private val onDone: (Boolean) -> Unit,
 ) {
     private val main = Handler(Looper.getMainLooper())
 
-    @JavascriptInterface fun getSession(): String? = api.sessionJson()
-
-    @JavascriptInterface fun saveSession(json: String) {
-        runCatching { api.saveSession(json) }
+    private fun isTrusted(): Boolean {
+        val u = currentUrl()?.let { Uri.parse(it) } ?: return false
+        return u.scheme == "https" && u.host == trustedHost
     }
 
-    @JavascriptInterface fun clearSession() = api.clearSession()
+    @JavascriptInterface fun getSession(): String? =
+        if (!isTrusted()) null else synchronized(api) { api.sessionJson() }
+
+    @JavascriptInterface fun saveSession(json: String) {
+        if (!isTrusted()) return
+        synchronized(api) { runCatching { api.saveSession(json) } }
+    }
+
+    @JavascriptInterface fun clearSession() {
+        if (!isTrusted()) return
+        synchronized(api) { api.clearSession() }
+    }
 
     /** The sign-up page tells the app which kind of account was chosen ("partner" or "customer"). */
     @JavascriptInterface fun setRole(role: String) {
-        api.role = if (role == "partner") com.kaamo.app.model.UserRole.Partner.name else com.kaamo.app.model.UserRole.Customer.name
+        if (!isTrusted()) return
+        synchronized(api) {
+            api.role = if (role == "partner") com.kaamo.app.model.UserRole.Partner.name else com.kaamo.app.model.UserRole.Customer.name
+        }
     }
 
     /** The page reports the language picked at the start so the whole app follows it. */
     @JavascriptInterface fun setLanguage(code: String) {
+        if (!isTrusted()) return
         main.post { com.kaamo.app.ui.i18n.Lang.set(appContext, code == "hi") }
     }
 
@@ -239,10 +287,12 @@ private class KaamoBridge(
     }.getOrDefault(false)
 
     @JavascriptInterface fun close() {
+        if (!isTrusted()) return
         main.post { onClose() }
     }
 
     @JavascriptInterface fun done(phonePublic: Boolean) {
+        if (!isTrusted()) return
         main.post { onDone(phonePublic) }
     }
 }

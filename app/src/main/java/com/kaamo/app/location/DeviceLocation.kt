@@ -67,9 +67,14 @@ private fun readLocation(context: Context, done: (DeviceLocation?) -> Unit) {
         done(null)
         return
     }
-    // Network first (fast, works indoors), then GPS.
-    val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
-        .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
+    // Network first (fast, works indoors), then GPS. GPS needs ACCESS_FINE_LOCATION: with only the
+    // "Approximate" permission (Android 12+) asking the GPS provider throws SecurityException.
+    val hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    val candidates = buildList {
+        add(LocationManager.NETWORK_PROVIDER)
+        if (hasFine) add(LocationManager.GPS_PROVIDER)
+    }
+    val providers = candidates.filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
     if (providers.isEmpty()) {
         done(null)
         return
@@ -81,12 +86,27 @@ private fun readLocation(context: Context, done: (DeviceLocation?) -> Unit) {
     }
     var delivered = false
     val noSignal: android.os.CancellationSignal? = null
-    val callback = androidx.core.util.Consumer<android.location.Location?> { fix ->
-        if (!delivered) {
-            delivered = true
-            val best = fix ?: last
-            done(best?.let { DeviceLocation(it.latitude, it.longitude) })
-        }
+    fun finish(fix: android.location.Location?) {
+        if (delivered) return
+        delivered = true
+        val best = fix ?: last
+        done(best?.let { DeviceLocation(it.latitude, it.longitude) })
     }
-    LocationManagerCompat.getCurrentLocation(manager, providers.first(), noSignal, ContextCompat.getMainExecutor(context), callback)
+    // Try each provider in turn; a provider that throws or returns no fix hands over to the next one.
+    fun tryProvider(index: Int) {
+        if (index >= providers.size) {
+            finish(null)
+            return
+        }
+        val started = runCatching {
+            LocationManagerCompat.getCurrentLocation(
+                manager, providers[index], noSignal, ContextCompat.getMainExecutor(context),
+                androidx.core.util.Consumer<android.location.Location?> { fix ->
+                    if (fix != null) finish(fix) else tryProvider(index + 1)
+                },
+            )
+        }.isSuccess
+        if (!started) tryProvider(index + 1)
+    }
+    tryProvider(0)
 }

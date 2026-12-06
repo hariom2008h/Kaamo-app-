@@ -132,7 +132,7 @@ fun PartnerDetailsScreen(
         Spacer(Modifier.height(32.dp))
         Text("What do you offer?", style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(12.dp))
-        ServiceCategory.entries.chunked(2).forEach { pair ->
+        ServiceCategory.selectable.chunked(2).forEach { pair ->
             Row(
                 modifier = Modifier.height(IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),

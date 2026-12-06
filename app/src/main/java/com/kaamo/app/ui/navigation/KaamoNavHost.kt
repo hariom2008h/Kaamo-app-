@@ -400,9 +400,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 onLocation = { userLocation = it },
                 contacts = services.contacts,
                 onOpenAccount = { nav.navigateSingleTop(Routes.ACCOUNT) },
-                onReport = { partnerId, reason ->
-                    scope.launch { services.account.report(partnerId, reason, null) }
-                },
+                onReport = { partnerId, reason -> services.account.report(partnerId, reason, null) },
             )
         }
 

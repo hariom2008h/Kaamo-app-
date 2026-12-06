@@ -42,7 +42,7 @@ const T = {
     wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wBack:"Back to all work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
     editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
-    mobile:"Mobile number", tcBtn:"Continue with Truecaller", tcOr:"or use OTP", tcFail:"Truecaller sign-in did not work. Please use OTP.", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", resend:"Change number",
+    mobile:"Mobile number", tcBtn:"Continue with Truecaller", tcOr:"or use OTP", tcFail:"Truecaller sign-in did not work. Please use OTP.", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", verifying:"Verifying…", resend:"Change number",
     email:"Email address", emailBad:"Enter a valid email address.", sendCode:"Send code", enterCode:"Enter the 6-digit code", codeSentTo:"Code sent to ", useEmail:"Use email instead", usePhone:"Use mobile number instead", custMobile:"Mobile number (optional for now)", custMobileNote:"Service providers may call you on this number. It is not verified yet.",
     otpSent:"OTP sent to +91 ", otpFail:"Could not send OTP. Try again.", otpBad:"Wrong or expired OTP.",
     demoNote:"Demo mode: any 6-digit code works.",
@@ -68,10 +68,10 @@ const T = {
     precallTitle:"Before you call", precall:"You are speaking directly with the service provider. Kaamo does not verify the person, machine, licence, insurance or skill. Please check these yourself and agree the price before any work begins.",
     precallCheck:"I understand and will check the provider, documents and site safety myself.", callNow:"Call now", cancel:"Cancel",
     signIn:"Please sign in to call.", rateLimited:"You have reached the call limit. Try again later.", unavailable:"This listing is no longer available.", netErr:"Network problem. Try again.",
-    reportTitle:"Report this listing", r_stolen_or_illegal:"Stolen or illegal vehicle", r_fake:"Fake or fraudulent listing", r_unsafe_use:"Unsafe or prohibited use", r_wrong_info:"Wrong information", r_other:"Something else",
+    closeLbl:"Close", reportTitle:"Report this listing", r_stolen_or_illegal:"Stolen or illegal vehicle", r_fake:"Fake or fraudulent listing", r_unsafe_use:"Unsafe or prohibited use", r_wrong_info:"Wrong information", r_other:"Something else",
     details:"Details (optional)", submit:"Submit", reported:"Thank you. We will review this report.",
     account:"Account", yourPhone:"Show my number to customers", lastChange:"Last changed: ", removeListing:"Remove my listing", removeAsk:"Remove your listing? You can register again later.", removed:"Your listing has been removed.",
-    signOut:"Sign out", haveAccount:"Already registered? Sign in", noAccount:"No account found for this login. Please choose how you want to use Kaamo.", deleteAcc:"Delete my account", deleteAsk:"Delete your account permanently? Your profile, listing and history will be erased and this cannot be undone.", deleted:"Your account has been deleted.", deleteFail:"Could not delete the account. Please try again.", deleteNote:"Erases your profile, listing and history from Kaamo.", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
+    signOut:"Sign out", haveAccount:"Already registered? Sign in", noAccount:"No account found for this login. Please choose how you want to use Kaamo.", listingStatus:"Listing status", stPending:"Under review", stActive:"Live", stSuspended:"Paused", stRejected:"Not approved", deleteAcc:"Delete my account", deleteAsk:"Delete your account permanently? Your profile, listing and history will be erased and this cannot be undone.", deleted:"Your account has been deleted.", deleteFail:"Could not delete the account. Please try again.", deleteNote:"Erases your profile, listing and history from Kaamo.", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
     directory:"Directory", myListing:"Your listing", saved:"Saved.", fail:"Something went wrong. Try again.",
     policyTitle:"Our terms have changed", policyAnnual:"Yearly reminder: please review our Terms of Use, Privacy Notice and Listing & Safety Rules.", policyNew:"We have updated our Terms of Use, Privacy Notice or Rules. Please review the changes.", policyWhat:"What changed", policyAgree:"I have read and agree to the updated Terms of Use, Privacy Notice and Listing & Safety Rules.", policyAccept:"Accept and continue",
     inviteBanner:"You have been invited to list on Kaamo", inviteInvalid:"This invite link is not valid or has expired.", inviteMobile:"This invite is for a different mobile number.", inviteRequired:"Listing is by invitation only right now.", yes:"Yes", no:"No", pickOne:"Select…",
@@ -86,7 +86,7 @@ const T = {
     wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wBack:"सभी काम पर वापस", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
     editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
-    mobile:"मोबाइल नंबर", tcBtn:"Truecaller से जारी रखें", tcOr:"या OTP से", tcFail:"Truecaller से साइन-इन नहीं हुआ। कृपया OTP इस्तेमाल करें।", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", resend:"नंबर बदलें",
+    mobile:"मोबाइल नंबर", tcBtn:"Truecaller से जारी रखें", tcOr:"या OTP से", tcFail:"Truecaller से साइन-इन नहीं हुआ। कृपया OTP इस्तेमाल करें।", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", verifying:"जाँच हो रही है…", resend:"नंबर बदलें",
     email:"ईमेल पता", emailBad:"सही ईमेल पता डालें।", sendCode:"कोड भेजें", enterCode:"6 अंकों का कोड डालें", codeSentTo:"कोड भेजा गया: ", useEmail:"ईमेल से लॉगिन करें", usePhone:"मोबाइल नंबर से लॉगिन करें", custMobile:"मोबाइल नंबर (अभी वैकल्पिक)", custMobileNote:"सेवा देने वाले इस नंबर पर आपसे बात कर सकते हैं। यह अभी सत्यापित नहीं है।",
     otpSent:"OTP भेजा गया: +91 ", otpFail:"OTP नहीं भेज पाए। फिर कोशिश करें।", otpBad:"OTP गलत है या समाप्त हो गया।",
     demoNote:"डेमो मोड: कोई भी 6 अंकों का कोड चलेगा।",
@@ -112,10 +112,10 @@ const T = {
     precallTitle:"कॉल से पहले", precall:"आप सीधे सेवा देने वाले से बात कर रहे हैं। Kaamo किसी व्यक्ति, मशीन, लाइसेंस, बीमा या हुनर की जाँच नहीं करता। काम शुरू करने से पहले इन्हें खुद जाँच लें और दाम पहले तय कर लें।",
     precallCheck:"मैं समझता/समझती हूँ और सेवा देने वाले, दस्तावेज़ व साइट की सुरक्षा खुद जाँचूँगा/जाँचूँगी।", callNow:"अभी कॉल करें", cancel:"रद्द करें",
     signIn:"कॉल करने के लिए साइन इन करें।", rateLimited:"कॉल की सीमा पूरी हो गई। बाद में कोशिश करें।", unavailable:"यह लिस्टिंग अब उपलब्ध नहीं है।", netErr:"नेटवर्क में दिक्कत। फिर कोशिश करें।",
-    reportTitle:"इस लिस्टिंग की रिपोर्ट करें", r_stolen_or_illegal:"चोरी या अवैध वाहन", r_fake:"नकली या धोखाधड़ी वाली लिस्टिंग", r_unsafe_use:"असुरक्षित या प्रतिबंधित उपयोग", r_wrong_info:"गलत जानकारी", r_other:"कुछ और",
+    closeLbl:"बंद करें", reportTitle:"इस लिस्टिंग की रिपोर्ट करें", r_stolen_or_illegal:"चोरी या अवैध वाहन", r_fake:"नकली या धोखाधड़ी वाली लिस्टिंग", r_unsafe_use:"असुरक्षित या प्रतिबंधित उपयोग", r_wrong_info:"गलत जानकारी", r_other:"कुछ और",
     details:"विवरण (वैकल्पिक)", submit:"भेजें", reported:"धन्यवाद। हम इस रिपोर्ट की जाँच करेंगे।",
     account:"अकाउंट", yourPhone:"ग्राहकों को मेरा नंबर दिखाएँ", lastChange:"आख़िरी बदलाव: ", removeListing:"मेरी लिस्टिंग हटाएँ", removeAsk:"अपनी लिस्टिंग हटाएँ? आप बाद में फिर रजिस्टर कर सकते हैं।", removed:"आपकी लिस्टिंग हटा दी गई है।",
-    signOut:"साइन आउट", haveAccount:"पहले से रजिस्टर्ड हैं? साइन इन करें", noAccount:"इस लॉगिन से कोई अकाउंट नहीं मिला। कृपया चुनें कि आप Kaamo कैसे इस्तेमाल करेंगे।", deleteAcc:"मेरा अकाउंट डिलीट करें", deleteAsk:"अपना अकाउंट हमेशा के लिए डिलीट करें? आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास मिट जाएँगे और यह वापस नहीं हो सकेगा।", deleted:"आपका अकाउंट डिलीट हो गया है।", deleteFail:"अकाउंट डिलीट नहीं हो सका। कृपया दोबारा कोशिश करें।", deleteNote:"आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास Kaamo से मिटा देता है।", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
+    signOut:"साइन आउट", haveAccount:"पहले से रजिस्टर्ड हैं? साइन इन करें", noAccount:"इस लॉगिन से कोई अकाउंट नहीं मिला। कृपया चुनें कि आप Kaamo कैसे इस्तेमाल करेंगे।", listingStatus:"लिस्टिंग की स्थिति", stPending:"जाँच में है", stActive:"चालू है", stSuspended:"रुकी हुई है", stRejected:"मंज़ूर नहीं हुई", deleteAcc:"मेरा अकाउंट डिलीट करें", deleteAsk:"अपना अकाउंट हमेशा के लिए डिलीट करें? आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास मिट जाएँगे और यह वापस नहीं हो सकेगा।", deleted:"आपका अकाउंट डिलीट हो गया है।", deleteFail:"अकाउंट डिलीट नहीं हो सका। कृपया दोबारा कोशिश करें।", deleteNote:"आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास Kaamo से मिटा देता है।", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
     directory:"डायरेक्टरी", myListing:"आपकी लिस्टिंग", saved:"सेव हो गया।", fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",
     policyTitle:"हमारी शर्तें बदली हैं", policyAnnual:"सालाना याद-दिहानी: कृपया हमारी उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम एक बार देख लें।", policyNew:"हमने उपयोग की शर्तें, गोपनीयता सूचना या नियम अपडेट किए हैं। कृपया बदलाव देखें।", policyWhat:"क्या बदला", policyAgree:"मैंने अपडेट की गई उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम पढ़ लिए हैं और सहमत हूँ।", policyAccept:"स्वीकार करें और आगे बढ़ें",
     inviteBanner:"आपको Kaamo पर लिस्ट होने का न्योता मिला है", inviteInvalid:"यह इनवाइट लिंक सही नहीं है या समाप्त हो गया है।", inviteMobile:"यह इनवाइट किसी दूसरे मोबाइल नंबर के लिए है।", inviteRequired:"अभी लिस्टिंग केवल इनवाइट से होती है।", yes:"हाँ", no:"नहीं", pickOne:"चुनें…",
@@ -172,6 +172,8 @@ const S = {
   // directory
   partners:[], loading:false, q:"", filter:"all", userLoc:null, locMsg:"", locLabel:"", reloadKey:0,
 };
+S.noticeLang = S.lang;       // the declaration / phone notice start in the language the user chose
+S.noticeTouched = false;     // becomes true when the user picks a notice language on its own
 const t = k => T[S.lang][k] ?? k;
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -406,14 +408,16 @@ function netBar(){ let b = document.getElementById("netbar"); if (!b) { b = docu
   b.textContent = t("offline"); b.hidden = navigator.onLine !== false; }
 window.addEventListener("offline", netBar); window.addEventListener("online", () => { netBar(); if (S.listErr && S.screen === "directory") loadPartners(); });
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
-function setLang(l){ bridge("setLanguage", l); S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
+function setLang(l){ bridge("setLanguage", l); S.lang = l; if (!S.noticeTouched) S.noticeLang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
 const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${logo()}${APP_NAME}</div>`}${right || langSeg()}</div>`;
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
 const pSteps = () => {
   const cfs = customFor(S.cat);
   const list = S.profileDone ? ["work"] : ["name", "work"];
-  if (fstate("village") !== "off" || fstate("district") !== "off" || fstate("areas") !== "off" || fstate("gps") !== "off") list.push("place");
+  // village / district are asked in step 1 when profileDone, so they alone do not make a "place" step
+  const askPlace = (!S.profileDone && (fstate("village") !== "off" || fstate("district") !== "off")) || fstate("areas") !== "off" || fstate("gps") !== "off";
+  if (askPlace) list.push("place");
   if (fstate("rate") !== "off" || cfs.length) list.push("more");
   return list;
 };
@@ -504,18 +508,18 @@ function locationBlock(){
   if (!geoNeeded()) return "";
   geoInit();
   const g = S.geo;
-  if (g.off) return `${fstate("village") !== "off" ? field("village", flabel("village","homeVillage") + (fstate("village")==="required" ? " *" : ""), S.village) : ""}
-      ${fstate("district") !== "off" ? field("district", flabel("district","district") + (fstate("district")==="required" ? " *" : ""), S.district) : ""}`;
+  if (g.off) return `${fstate("village") !== "off" ? field("village", flabel("village","homeVillage"), S.village) : ""}
+      ${fstate("district") !== "off" ? field("district", flabel("district","district"), S.district) : ""}`;
   const sel = (id, label, items, val, ph, err) => `<div class="field ${err ? "err" : ""}"><label for="${id}">${esc(label)}</label><select id="${id}" data-geo="${id}" ${items.length ? "" : "disabled"}><option value="">${esc(items.length ? ph : t("locLoading"))}</option>${items.map(u => `<option value="${u.code}" ${u.code === val ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>${err ? `<div class="errtxt">${esc(err)}</div>` : ""}</div>`;
   let village;
   if (S.vfree) {
-    village = `${field("village", t("locOwnName") + (fstate("village")==="required" ? " *" : ""), S.village)}<button class="link" data-act="vList">${esc(t("locBackToList"))}</button>`;
+    village = `${field("village", t("locOwnName"), S.village)}<button class="link" data-act="vList">${esc(t("locBackToList"))}</button>`;
   } else if (S.vcode) {
     const v = g.villages.find(x => x.code === S.vcode);
     village = `<div class="field"><label>${esc(t("locVillage"))}</label><div class="card row" style="justify-content:space-between;align-items:center"><div><b>${esc(S.village)}</b>${v && v.block ? `<div class="xs muted">${esc(v.block)}</div>` : ""}</div><button class="btn ghost sm" data-act="vChange">${esc(t("locChange"))}</button></div></div>`;
   } else if (g.tc) {
     const hits = G.findVillages(g.villages, S.vq, 10);
-    village = `<div class="field ${S.err.village ? "err" : ""}"><label for="vq">${esc(t("locVillage"))}${fstate("village")==="required" ? " *" : ""}</label>
+    village = `<div class="field ${S.err.village ? "err" : ""}"><label for="vq">${esc(t("locVillage"))}</label>
       <input id="vq" value="${esc(S.vq)}" placeholder="${esc(t("locSearch"))}" autocomplete="off">
       ${S.err.village ? `<div class="errtxt">${esc(S.err.village)}</div>` : ""}
       ${S.vq.trim() ? `<div class="stack" style="gap:6px;margin-top:8px">${hits.length ? hits.map(h => `<button class="pill" style="text-align:left;border-radius:12px;padding:10px 14px" data-vpick="${h.code}">${esc(h.name)}${h.block ? ` <span class="xs muted">· ${esc(h.block)}</span>` : ""}</button>`).join("") : `<p class="xs muted">${esc(t("locNone"))}</p>`}</div>` : ""}
@@ -525,8 +529,8 @@ function locationBlock(){
   }
   return `<div class="card stack" style="gap:12px">
       <div><button class="btn ghost sm" data-act="useLoc" ${g.busy ? "disabled" : ""}>${esc(t("locUse"))}</button><p class="xs muted" style="margin-top:8px">${esc(g.msg || t("locCredit"))}</p></div>
-      ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"))}
-      ${g.sc ? sel("geoDistrict", t("locDistrict") + (fstate("district")==="required" ? " *" : ""), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
+      ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"), S.err.state)}
+      ${g.sc ? sel("geoDistrict", t("locDistrict"), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
       ${g.dc ? sel("geoTehsil", t("locTehsil"), g.tehsils, g.tc, t("locPickTehsil")) : ""}
       ${village}
     </div>`;
@@ -580,10 +584,10 @@ const views = {
     return `<div class="screen">${topbar(true)}
       <div class="stack" style="margin-top:12px">${S.invite ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b>${S.invite.name ? esc(S.invite.name) : ""}</div>` : ""}<h2>${esc(stage ? (em ? t("enterCode") : t("enterOtp")) : (em ? t("email") : t("mobile")))}</h2>
       ${stage ? `<p class="muted small">${em ? esc(t("codeSentTo")) + esc(S.email) : esc(t("otpSent")) + esc(S.mobile)}</p>
-        <div class="field ${S.err.otp ? "err" : ""}"><input id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="OTP" style="letter-spacing:8px;text-align:center;font-size:22px">${S.err.otp ? `<div class="errtxt">${esc(S.err.otp)}</div>` : ""}</div>
+        <div class="field ${S.err.otp ? "err" : ""}"><input id="otp" value="${esc(S.otpVal || "")}" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="OTP" style="letter-spacing:8px;text-align:center;font-size:22px">${S.err.otp ? `<div class="errtxt">${esc(S.err.otp)}</div>` : ""}</div>
         ${DEMO ? `<p class="xs muted">${esc(t("demoNote"))}</p>` : ""}
-        <button class="btn" data-act="verify" ${S.otpBusy ? "disabled" : ""}>${esc(t("verify"))}</button>
-        <button class="link mut" data-act="changeNum">${esc(t("resend"))}</button><button class="link mut" data-act="resendOtp" id="resendBtn" ${otpWait() ? "disabled" : ""}>${otpWait() ? esc(t("resendIn")) + " " + otpWait() + "s" : esc(t("resendNow"))}</button>`
+        <button class="btn" data-act="verify" ${S.otpBusy ? "disabled" : ""}>${esc(S.otpBusy ? t("verifying") : t("verify"))}</button>
+        <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap"><button class="link mut" data-act="changeNum">${esc(t("resend"))}</button><span class="mut" aria-hidden="true">·</span><button class="link mut" data-act="resendOtp" id="resendBtn" ${otpWait() ? "disabled" : ""}>${otpWait() ? esc(t("resendIn")) + " " + otpWait() + "s" : esc(t("resendNow"))}</button></div>`
       : em ? `<div class="field ${S.err.email ? "err" : ""}"><label for="email">${esc(t("email"))}</label><input id="email" type="email" value="${esc(S.email)}" inputmode="email" autocomplete="email" maxlength="120">${S.err.email ? `<div class="errtxt">${esc(S.err.email)}</div>` : ""}</div>
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
@@ -613,7 +617,7 @@ const views = {
     const c = catBy(S.cat) || cats()[0];
     const cfs = customFor(S.cat);
     const cfHtml = cf => {
-      const id = "cf_" + cf.id, v = S.extra[cf.id] ?? "", lab = cfLabel(cf) + (cf.required ? " *" : "");
+      const id = "cf_" + cf.id, v = S.extra[cf.id] ?? "", lab = cfLabel(cf);
       let inner;
       if (cf.type === "select") inner = `<select id="${id}" data-cf="${cf.id}"><option value="">${esc(t("pickOne"))}</option>${(cf.options||[]).map(o => `<option value="${esc(o.en)}" ${v===o.en?"selected":""}>${esc(S.lang==="hi"?o.hi:o.en)}</option>`).join("")}</select>`;
       else if (cf.type === "yesno") inner = `<select id="${id}" data-cf="${cf.id}"><option value="">${esc(t("pickOne"))}</option><option value="true" ${v==="true"?"selected":""}>${esc(t("yes"))}</option><option value="false" ${v==="false"?"selected":""}>${esc(t("no"))}</option></select>`;
@@ -649,25 +653,23 @@ const views = {
         <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`;
       },
       place: () => `${S.profileDone ? "" : locationBlock()}
-      ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}${fstate("areas")==="required" ? " *" : ""}</label>
+      ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}</label>
         <div class="row"><input id="areaIn" placeholder="${esc(t("areaPh"))}" style="flex:1;border:1px solid var(--border);border-radius:14px;padding:14px;font:inherit;font-size:16px"><button class="btn sm" data-act="addArea">${esc(t("addArea"))}</button></div>
         ${S.err.areas ? `<div class="errtxt">${esc(S.err.areas)}</div>` : ""}
         <div class="tags" style="margin-top:10px">${S.areas.map((a,i) => `<span class="tag">${esc(a)}<button data-rm="${i}" aria-label="remove">×</button></span>`).join("")}</div></div>` : ""}
-      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}${fstate("gps")==="required" ? " *" : ""}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}`,
-      more: () => `${fstate("rate") !== "off" ? field("rate", flabel("rate","rate") + (fstate("rate")==="required" ? " *" : ""), S.rate, {ph:t("ratePh")}) : ""}
+      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}`,
+      more: () => `${fstate("rate") !== "off" ? field("rate", flabel("rate","rate"), S.rate, {ph:t("ratePh")}) : ""}
       ${cfs.map(cfHtml).join("")}`,
     }[key]();
     return `<div class="screen">${topbar(true)}${steps(S.pstep + 1, list.length + 2)}<div class="stack">
       <div><p class="xs muted">${S.editing ? esc(t("editTitle")) + " · " : ""}${esc(t("stepOf").replace("{a}", S.pstep + 1).replace("{b}", list.length + 2))}</p><h2>${esc(t(titles[0]))}</h2><p class="muted small">${esc(t(titles[1]))}</p></div>
       ${S.invite && S.pstep === 0 ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b></div>` : ""}
       ${body}
-      <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button>
-      ${S.pstep > 0 ? `<button class="link mut" data-act="partnerBack">${esc(t("back"))}</button>` : ""}</div></div>`;
+      <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button></div></div>`;
   },
 
   declaration(){
     const c = catBy(S.cat);
-    const lines = declFor(S.cat, S.lang);
     return `<div class="screen">${topbar(true)}${steps(pSteps().length + 1, pSteps().length + 2)}<div class="stack"><h2>${esc(t("declTitle"))}</h2>
       <div class="field"><label>${esc(t("noticeLang"))}</label><div class="seg"><button data-nl="en" class="${S.noticeLang==="en"?"on":""}">English</button><button data-nl="hi" class="${S.noticeLang==="hi"?"on":""}">हिन्दी</button></div></div>
       ${c.vehicle ? `<h3>${esc(t("docs"))}</h3>${field("rc", flabel("rc","rc"), S.rc)}${field("insurance", flabel("insurance","insurance"), S.insurance, {ph:"DD/MM/YYYY", mode:"numeric", max:10})}${c.fitness ? field("fitnessDate", flabel("fitness","fitness"), S.fitnessDate, {ph:"DD/MM/YYYY", mode:"numeric", max:10}) : ""}` : ""}
@@ -738,12 +740,14 @@ const views = {
   account(){
     const isPartner = S.role === "partner";
     const a = S.acct || {}, ph = String(a.phone || "").replace(/\D/g, "").slice(-10);
-    const prof = `<div class="card gap8"><div class="spread"><h3 style="margin:0">${esc(t("myProfile"))}</h3><button class="link" data-act="editProfile">${esc(t("editProfile"))}</button></div>
+    const stKey = { pending:"stPending", active:"stActive", suspended:"stSuspended", rejected:"stRejected" }[S.myStatus];
+    const prof = S.acctLoading && !S.acct ? `<div class="card"><p class="muted small" style="margin:0">${esc(t("loading"))}</p></div>` : `<div class="card gap8"><div class="spread"><h3 style="margin:0">${esc(t("myProfile"))}</h3><button class="link" data-act="editProfile">${esc(t("editProfile"))}</button></div>
       <div class="small"><b>${esc(a.name || t("notSet"))}</b></div>
       <div class="small muted">${ph ? "+91 " + esc(ph.slice(0, 5) + " " + ph.slice(5)) : esc(S.mobile ? "+91 " + S.mobile : "")}</div>
-      <div class="small muted">${esc(a.email || t("emailLbl") + ": " + t("notSet"))}</div></div>`;
+      ${a.email ? `<div class="small muted">${esc(a.email)}</div>` : ""}</div>`;
     return `<div class="screen">${topbar(true)}<div class="stack"><h2>${esc(t("account"))}</h2>
       ${api.signedIn || DEMO ? prof : ""}
+      ${isPartner && stKey ? `<div class="card"><div class="spread"><span>${esc(t("listingStatus"))}</span><span class="tag">${esc(t(stKey))}</span></div></div>` : ""}
       ${isPartner ? `<button class="btn" data-act="editListing">${esc(t("editListing"))}</button>
       <div class="card"><div class="spread"><span>${esc(t("yourPhone"))}</span><label class="switch"><input type="checkbox" id="phoneAcc" ${S.phonePublic ? "checked" : ""}><i></i></label></div>${S.lastChange ? `<p class="xs muted" style="margin-top:8px">${esc(t("lastChange"))}${esc(new Date(S.lastChange).toLocaleString())}</p>` : ""}</div>
       <button class="btn danger" data-act="remove">${esc(t("removeListing"))}</button>` : ""}
@@ -783,12 +787,16 @@ function precallSheet(p){
 
 function reportSheet(p){
   const reasons = ["stolen_or_illegal","fake","unsafe_use","wrong_info","other"];
-  openSheet(`<div class="stack"><h2>${esc(t("reportTitle"))}</h2><p class="muted small">${esc(p.full_name)}</p>
-    ${reasons.map((r,i) => `<label class="check"><input type="radio" name="rr" value="${r}" ${i===0?"checked":""}><span>${esc(t("r_" + r))}</span></label>`).join("")}
+  openSheet(`<div class="stack"><div class="spread"><h2 style="margin:0">${esc(t("reportTitle"))}</h2><button class="link" data-close="1" aria-label="${esc(t("closeLbl"))}" style="font-size:28px;line-height:1;padding:4px 10px">×</button></div><p class="muted small">${esc(p.full_name)}</p>
+    ${reasons.map(r => `<label class="check"><input type="radio" name="rr" value="${r}"><span>${esc(t("r_" + r))}</span></label>`).join("")}
     <div class="field"><label for="rd">${esc(t("details"))}</label><textarea id="rd" rows="3" maxlength="1000"></textarea></div>
-    <button class="btn" id="rsub">${esc(t("submit"))}</button><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
+    <button class="btn" id="rsub" disabled>${esc(t("submit"))}</button><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
+  // Nothing is pre-selected: a report names a serious reason, so the reporter must pick one on purpose.
+  document.querySelectorAll('input[name="rr"]').forEach(r => { r.onchange = () => { $("#rsub").disabled = false; }; });
   $("#rsub").onclick = async () => {
-    const reason = (document.querySelector('input[name="rr"]:checked') || {}).value || "other";
+    const checked = document.querySelector('input[name="rr"]:checked');
+    if (!checked) return;
+    const reason = checked.value;
     const ok = await repo.report(p.id, reason, $("#rd").value.trim());
     closeSheet(); toast(ok ? t("reported") : (api.signedIn || DEMO ? t("fail") : t("signIn")));
   };
@@ -895,7 +903,7 @@ function startOtpTimer(){
     b.textContent = t("resendIn") + " " + w + "s";
   }, 1000);
 }
-const SAVE_ACTS = new Set(["partnerFinish","saveCustomer","saveProfile","saveMyProfile","deleteAccount","remove","sendOtp","verify","policyAccept"]);
+const SAVE_ACTS = new Set(["partnerFinish","saveCustomer","saveProfile","saveMyProfile","deleteConfirm","remove","sendOtp","verify","policyAccept"]);
 const actions = {
   back(){
     if (S.screen === "partner" && S.pstep > 0) { syncPartner(); S.pstep--; S.err = {}; return render(); }
@@ -919,7 +927,7 @@ const actions = {
     if (ok) { S.otpStage = true; S.err = {}; S.otpAt = Date.now(); startOtpTimer(); } else S.err[em ? "email" : "mobile"] = t("otpFail");
     render();
   },
-  changeNum(){ S.otpStage = false; render(); },
+  changeNum(){ S.otpStage = false; S.otpVal = ""; render(); },
   async resendOtp(){
     if (otpWait() || S.otpBusy) return;
     const em = S.authMode === "email" && S.role !== "partner";
@@ -930,10 +938,12 @@ const actions = {
   },
   async verify(){
     const code = ($("#otp").value || "").trim();
+    S.otpVal = code;   // keep what was typed while the screen redraws
     S.otpBusy = true; render();
     const ok = await repo.verifyOtp(S.mobile, code, S.authMode === "email" && S.role !== "partner" ? S.email : null);
     S.otpBusy = false;
     if (!ok) { S.err.otp = t("otpBad"); return render(); }
+    S.otpVal = "";
     afterLogin();
   },
   truecaller(){
@@ -1014,6 +1024,7 @@ const actions = {
     if (key === "name" && !S.name.trim()) S.err.name = t("required");
     if (key === "work" && !S.catSet) S.err.work = t("required");
     if (key === "place") {
+      if (!S.profileDone && geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
       if (!S.profileDone && fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
       if (!S.profileDone && fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
       if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
@@ -1075,6 +1086,7 @@ const actions = {
     if (!geoNeeded()) S.area = ($("#area").value || "").trim();
     S.err = {};
     if (!S.name) S.err.name = t("required");
+    if (geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
     const place = geoNeeded() ? [S.village, S.district].filter(x => x && x.trim()).join(", ") : S.area;
     if (!place) S.err[geoNeeded() ? "village" : "area"] = t("required");
     if (flagged(place + " " + S.name)) S.err.name = t("flagged");
@@ -1108,11 +1120,17 @@ const actions = {
   wopen(el){ S.wopen = S.wopen === el.dataset.g ? "" : el.dataset.g; render(); },
   workChange(){ syncPartner(); S.catSet = false; S.wq = ""; S.err = {}; render(); },
   liveStop(){ S.userLoc = null; S.locLabel = ""; S.locMsg = ""; loadPartners(); },
-  async account(){ go("account"); const a = await repo.account(); if (a) { S.acct = a; render(); } },
+  async account(){
+    S.acctLoading = true; go("account");
+    if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => { if (r && r.data) { S.myStatus = r.data.status; if (S.screen === "account") render(); } });
+    const a = await repo.account();
+    S.acctLoading = false; if (a) S.acct = a;
+    if (S.screen === "account") render();
+  },
   editProfile(){
     const a = S.acct || {};
-    openSheet(`<div class="stack"><h3>${esc(t("editProfile"))}</h3>${field("pfName", t("yourName"), a.name || "", { max:80 })}${field("pfEmail", t("emailLbl"), a.email || "", { max:254 })}
-      <button class="btn" data-act="saveMyProfile">${esc(t("saveBtn"))}</button></div>`);
+    openSheet(`<div class="stack"><h3>${esc(t("editProfile"))}</h3>${field("pfName", t("yourName"), a.name || "", { max:80 })}${field("pfEmail", t("emailLbl"), a.email || "", { max:254, ph:"name@example.com" })}
+      <button class="btn" data-act="saveMyProfile">${esc(t("saveBtn"))}</button><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
   },
   async saveMyProfile(){
     const name = ($("#pfName").value || "").trim(), email = ($("#pfEmail").value || "").trim().toLowerCase();
@@ -1130,7 +1148,7 @@ const actions = {
     Object.assign(S, { editing:true, catSet:true, wq:"", pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
       cev:d.cev_use || "on_site", rate:d.indicative_rate || "", rc:d.rc_number || "", insurance:dmy(d.insurance_until), fitnessDate:dmy(d.fitness_until),
       village:d.village || "", district:d.district || "", tehsil:d.tehsil || "", stateName:d.state || "", vcode:d.village_code || null, vq:"", vfree:!d.village_code && !!d.village,
-      xcats:[], svc:"", lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
+      xcats:[], svc:"", lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, noticeTouched:!!d.notice_language, declOk:false });
     if (!DEMO) { const si = await api.rpc("get_my_search_info", {}); if (si.ok && si.json) { S.xcats = si.json.extra_categories || []; S.svc = si.json.services_text || ""; } }
     const g = S.geo;
     if (d.state_code && !DEMO) {
@@ -1149,8 +1167,12 @@ const actions = {
     toast(t("removed")); go("directory"); loadPartners();
   },
   signInExisting(){ S.role = null; S.otpStage = false; S.err = {}; go("auth"); },
-  async deleteAccount(){
-    if (!confirm(t("deleteAsk"))) return;
+  deleteAccount(){   // an in-app confirmation sheet (the browser's confirm() is blocked or auto-dismissed in some WebViews)
+    openSheet(`<div class="stack"><h2>${esc(t("deleteAcc"))}</h2><p>${esc(t("deleteAsk"))}</p>
+      <button class="btn danger" data-act="deleteConfirm">${esc(t("deleteAcc"))}</button><button class="btn ghost" data-close="1">${esc(t("cancel"))}</button></div>`);
+  },
+  async deleteConfirm(){
+    closeSheet();
     if (!(await repo.deleteAccount())) return toast(t("deleteFail"));
     api.clear(); store.del("kaamo.role"); S.role = null; S.partners = []; S.name = ""; S.phonePublic = false;
     toast(t("deleted")); go("role");
@@ -1206,7 +1228,7 @@ document.addEventListener("click", e => {
   if (el.dataset.rm) { syncPartner(); S.areas.splice(+el.dataset.rm, 1); return render(); }
   if (el.dataset.rmx) { syncPartner(); S.xcats.splice(+el.dataset.rmx, 1); return render(); }
   if (el.dataset.filter) { S.filter = el.dataset.filter; if (S.q.trim()) runSearch(); return render(); }
-  if (el.dataset.nl) { syncDecl(); S.noticeLang = el.dataset.nl; return render(); }
+  if (el.dataset.nl) { syncDecl(); S.noticeLang = el.dataset.nl; S.noticeTouched = true; return render(); }
   const p = S.partners.find(x => x.id === (el.dataset.call || el.dataset.report));
   if (p && el.dataset.call) return precallSheet(p);
   if (p && el.dataset.report) return reportSheet(p);
@@ -1214,6 +1236,7 @@ document.addEventListener("click", e => {
 
 document.addEventListener("change", async e => {
   const el = e.target;
+  clearFieldErr(el);
   if (el.dataset && el.dataset.sub) { syncPartner(); const s = el.dataset.sub; S.subs = el.checked ? [...S.subs, s] : S.subs.filter(x => x !== s); return; }
   if (el.dataset && el.dataset.geo) {
     syncPartner();
@@ -1231,7 +1254,17 @@ document.addEventListener("change", async e => {
 
 // Dates: numeric keyboard has no "/", so add it automatically (DD/MM/YYYY).
 const fmtDate = v => { const d = v.replace(/\D/g, "").slice(0, 8); return d.length > 4 ? d.slice(0,2) + "/" + d.slice(2,4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; };
+// A red error disappears as soon as the user starts fixing that field (no re-render, so the keyboard stays open).
+const ERR_KEY = { geoState:"state", geoDistrict:"district", vq:"village" };
+const clearFieldErr = el => {
+  const key = ERR_KEY[el.id] || el.id;
+  if (!key || !S.err[key]) return;
+  delete S.err[key];
+  const f = el.closest(".field, .card");
+  if (f) { f.classList.remove("err"); const m = f.querySelector(".errtxt"); if (m) m.remove(); }
+};
 document.addEventListener("input", e => {
+  clearFieldErr(e.target);
   if (e.target.id === "insurance" || e.target.id === "fitnessDate") { const f = fmtDate(e.target.value); if (f !== e.target.value) e.target.value = f; }
   if (e.target.id === "q") { S.q = e.target.value; clearTimeout(S.srTimer); if (!S.q.trim()) { S.sr = null; S.srBusy = false; } else S.srTimer = setTimeout(runSearch, 400); render(); }
   if (e.target.id === "vq") { S.vq = e.target.value; render(); }
