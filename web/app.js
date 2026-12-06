@@ -844,6 +844,8 @@ async function afterLogin(){
     S.role = acc.role; store.set("kaamo.role", S.role); S.profileDone = true;
     if (acc.name) S.name = acc.name;
     toast(t("welcomeBack") + (acc.name ? ", " + String(acc.name).split(" ")[0] : "") + "!");
+    // provider who never finished the listing form: carry on with it (ever_listed is false only if no listing row exists at all)
+    if (acc.role === "partner" && acc.ever_listed === false && !(BR && ONB)) return gate(() => go("partner"));
     return gate(() => enterDirectory());
   }
   gate(() => go("profile"));  // new person: name and place once, then "what do you want to do?"
@@ -1319,7 +1321,7 @@ render();
     if (acc && acc.role && !S.invite && (!S.role || acc.role === "partner" || acc.role === S.role)) { S.role = acc.role; store.set("kaamo.role", S.role); }
     if (S.role) {
       await loadCfg();
-      const needForm = S.invite || (roleGiven && S.role === "partner" && !(acc && acc.has_listing));
+      const needForm = S.invite || (roleGiven && S.role === "partner" && !(acc && acc.has_listing)) || (acc && acc.role === "partner" && acc.ever_listed === false && S.role === "partner");
       return gate(() => needForm ? go("partner") : enterDirectory());
     }
   }

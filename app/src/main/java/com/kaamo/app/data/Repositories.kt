@@ -83,6 +83,8 @@ interface AccountRepository {
     suspend fun removeListing(): Boolean
     /** The role this login is already registered as, or null when it has no account yet. */
     suspend fun existingRole(): UserRole? = null
+    /** True for a provider who signed up but never finished the listing form (no listing row at all). */
+    suspend fun providerFormPending(): Boolean = false
     /** Permanently erases the signed-in account. */
     suspend fun deleteAccount(): Boolean
     /** Name and mobile of the signed-in account, for the Settings card (null if not available). */

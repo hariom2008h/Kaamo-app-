@@ -223,6 +223,15 @@ class SupabaseAccountRepository(private val api: SupabaseApi) : AccountRepositor
         } catch (e: org.json.JSONException) { null }
     }
 
+    override suspend fun providerFormPending(): Boolean {
+        val r = api.rpc("my_account")
+        if (!r.ok) return false
+        return try {
+            val j = JSONObject(r.body)
+            j.optString("role") == "partner" && j.has("ever_listed") && !j.optBoolean("ever_listed", true)
+        } catch (e: org.json.JSONException) { false }
+    }
+
     override suspend fun deleteAccount(): Boolean = api.rpc("delete_my_account").ok
 
     override suspend fun profile(): Pair<String?, String?>? {
