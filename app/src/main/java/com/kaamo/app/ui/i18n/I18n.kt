@@ -141,7 +141,7 @@ private val HI: Map<String, String> = mapOf(
     "Couldn't connect. Check your internet and try again." to "जुड़ नहीं पाया। इंटरनेट जाँचकर फिर कोशिश करें।",
     "Couldn't get your location. Turn on location and allow permission." to "आपकी जगह नहीं मिली। लोकेशन चालू करें और अनुमति दें।",
     "Report" to "शिकायत",
-    "Phone verified account" to "फ़ोन से सत्यापित अकाउंट",
+    "Welcome back!" to "वापसी पर स्वागत है!",
     "Self-declared by provider" to "सेवा देने वाले ने खुद बताया",
     "Call" to "कॉल करें",
     "Connecting…" to "जोड़ रहे हैं…",

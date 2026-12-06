@@ -142,5 +142,10 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   `delete_my_account` RPC set `kaamo.erasing`. `017_erase_on_user_delete.sql` (applied live) adds a BEFORE DELETE trigger on `auth.users`
   that sets it, so dashboard deletes now work too (tested with rollback on all users). The in-app RPC itself was tested the same way and works.
 
+- 2026-12-06 (night 2): Regression from B-09 fixed. `my_account()` now ALWAYS returns an object (role null for new users), and web
+  `afterLogin()` treated any object as "already registered", so new users skipped the form. Now "registered" = `acc.role` is set.
+  Returning user: "Welcome back" toast (web + Android) then directory; new user: profile -> intent -> form. Same check added in web boot.
+  Rule for the future: never use `if (acc)` on my_account(); check `acc.role`.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
