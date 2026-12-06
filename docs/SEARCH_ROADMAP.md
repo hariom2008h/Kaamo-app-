@@ -117,6 +117,17 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   reported failure cannot happen; pasted "+91 ..." is just rejected by the field). Batch 2 and 3 are waiting for the owner:
   Decision #1 (B-07 Option A/B), #2, #3, #4, #5 in the report. Needs a real-device test: login stays after update, GPS with
   "Approximate" only, call with no dialer.
+- 2026-12-06 (later): Batch 2 + Batch 3 of the same report done on the same branch (PR #1, Android CI green at 7bfd80d).
+  Batch 2: B-07 (Option A: unknown live categories show as `ServiceCategory.Other` with a readable name; Other is never offered
+  for selection), B-10, B-11, B-12, B-13 (`015_fix_voice_pick.sql`, applied live), U-01 (Devanagari font is SELF-HOSTED in
+  `web/fonts`, no Google Fonts call; declaration/phone notice follow the chosen language until the user picks one), U-02, U-03.
+  Batch 3: U-04, U-05, U-06, U-07 (status badge only; `get_my_partner` already returned `status`, no DB change; no Pause button),
+  U-08 (provider dialog shows only fields the list RPC returns: name, phone, category, place, status, joined),
+  B-14 (merged `<queries>`; `autoVerify` NOT added yet, needs `web/.well-known/assetlinks.json` first).
+  Still open / owner decisions: #2 remove "Phone verified account" badge?, #4 remove repeated EN|हिं header toggle?,
+  #5 disable test-phone OTP before launch, RC/insurance in provider dialog needs a NEW read-only admin RPC,
+  Pause button (U-07 option), assetlinks.json for autoVerify. Web changes were smoke-tested in a headless browser (demo mode)
+  only; Android changes only by CI build. Please test on a phone before merging.
 
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
