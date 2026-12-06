@@ -85,6 +85,7 @@ private fun readLocation(context: Context, done: (DeviceLocation?) -> Unit) {
         return
     }
     var delivered = false
+    val noSignal: android.os.CancellationSignal? = null
     fun finish(fix: android.location.Location?) {
         if (delivered) return
         delivered = true
@@ -99,7 +100,7 @@ private fun readLocation(context: Context, done: (DeviceLocation?) -> Unit) {
         }
         val started = runCatching {
             LocationManagerCompat.getCurrentLocation(
-                manager, providers[index], null, ContextCompat.getMainExecutor(context),
+                manager, providers[index], noSignal, ContextCompat.getMainExecutor(context),
                 androidx.core.util.Consumer<android.location.Location?> { fix ->
                     if (fix != null) finish(fix) else tryProvider(index + 1)
                 },
