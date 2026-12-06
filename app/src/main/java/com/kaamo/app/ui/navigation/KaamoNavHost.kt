@@ -254,6 +254,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
                                 services.api?.role = existing.name
                             }
                             val registered = existing != null && existing == vm.role
+                            if (registered) toast("Welcome back!")
                             val next = when {
                                 registered -> Routes.DIRECTORY
                                 // Live backend: the registration form is the hosted web form, managed from the admin panel.
