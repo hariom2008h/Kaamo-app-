@@ -381,7 +381,7 @@ fun RemovableChip(label: String, onRemove: () -> Unit, modifier: Modifier = Modi
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = KaamoColors.Ink)
         Spacer(Modifier.width(8.dp))
-        Text("✕", style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+        Icon(androidx.compose.material.icons.Icons.Filled.Close, contentDescription = "Remove", tint = KaamoColors.Muted, modifier = Modifier.size(16.dp))
     }
 }
 

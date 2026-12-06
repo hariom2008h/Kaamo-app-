@@ -57,6 +57,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
@@ -257,12 +258,14 @@ fun DirectoryScreen(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                         )
                         DropdownMenuItem(
-                            text = { Text(if (filter == null) "✓  All" else "All") },
+                            text = { Text("All") },
+                            leadingIcon = { if (filter == null) Icon(Icons.Filled.Check, contentDescription = "Selected") else Spacer(Modifier.size(24.dp)) },
                             onClick = { filter = null; menuOpen = false },
                         )
                         ServiceCategory.selectable.forEach { type ->
                             DropdownMenuItem(
-                                text = { Text((if (filter == type) "✓  " else "") + type.filterLabel) },
+                                text = { Text(type.filterLabel) },
+                                leadingIcon = { if (filter == type) Icon(Icons.Filled.Check, contentDescription = "Selected") else Spacer(Modifier.size(24.dp)) },
                                 onClick = { filter = type; menuOpen = false },
                             )
                         }
@@ -305,9 +308,11 @@ fun DirectoryScreen(
                 placeholder = "Search work, name or place",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                 trailingIcon = {
-                    Text(
-                        "🎤",
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { listen() }.padding(horizontal = 10.dp, vertical = 6.dp),
+                    Icon(
+                        com.kaamo.app.ui.components.KaamoIcons.Mic,
+                        contentDescription = "Speak to search",
+                        tint = KaamoColors.Muted,
+                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { listen() }.padding(10.dp).size(24.dp),
                     )
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
@@ -348,7 +353,7 @@ fun DirectoryScreen(
             }
             if (filter != null) {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
-                    FilterPill("${filter?.filterLabel}  ✕", selected = true, onClick = { filter = null })
+                    com.kaamo.app.ui.components.RemovableChip("${filter?.filterLabel}", onRemove = { filter = null })
                 }
             }
 
@@ -370,7 +375,7 @@ fun DirectoryScreen(
                 }
                 item {
                     Text(
-                        text = (if (results.any { it.distanceKm != null }) "📍 Nearest first (no ads)" else "Listed alphabetically") +
+                        text = (if (results.any { it.distanceKm != null }) "Nearest first (no ads)" else "Listed alphabetically") +
                             "  ·  " + LegalCopy.DIRECTORY_ONLY_SHORT,
                         style = MaterialTheme.typography.labelMedium,
                         color = KaamoColors.Muted,
