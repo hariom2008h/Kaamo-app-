@@ -253,8 +253,10 @@ fun KaamoNavHost(inviteCode: String? = null) {
                                 vm.role = existing
                                 services.api?.role = existing.name
                             }
-                            val registered = existing != null && existing == vm.role
-                            if (registered) toast("Welcome back!")
+                            if (existing != null && existing == vm.role) toast("Welcome back!")
+                            // A provider who never finished the listing form carries on with it instead of landing in the directory.
+                            val resumeForm = existing == UserRole.Partner && vm.role == UserRole.Partner && !services.isDemo && services.account.providerFormPending()
+                            val registered = existing != null && existing == vm.role && !resumeForm
                             val next = when {
                                 registered -> Routes.DIRECTORY
                                 // Live backend: the registration form is the hosted web form, managed from the admin panel.
