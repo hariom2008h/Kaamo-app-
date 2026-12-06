@@ -151,5 +151,10 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   `018_my_account_ever_listed.sql` (applied live) adds `ever_listed` to `my_account()` (any partners row, even removed), so a provider who
   deliberately removed the listing is NOT pushed back into the form.
 
+- 2026-12-06 (night 4): Hindi search checked live (`search_partners` with Devanagari words works: प्लंबर, जेसीबी, बोरवेल, बिजली मिस्त्री, ट्रैक्टर...).
+  `019_hindi_synonyms_more.sql` (applied live) adds ~45 more everyday words (नलसाज, मकान, ड्राइवर, मैकेनिक, एसी, ईंट, सरिया, कुआं...).
+  Known limit: a query word with spaces between letters ("जे सी बी") is split into 3 words; admin can't add multi-word terms. Zero results for
+  AC / brick / rebar are only because no such provider is listed yet (the never-empty "related" section still shows).
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
