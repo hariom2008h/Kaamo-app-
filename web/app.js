@@ -172,6 +172,8 @@ const S = {
   // directory
   partners:[], loading:false, q:"", filter:"all", userLoc:null, locMsg:"", locLabel:"", reloadKey:0,
 };
+S.noticeLang = S.lang;       // the declaration / phone notice start in the language the user chose
+S.noticeTouched = false;     // becomes true when the user picks a notice language on its own
 const t = k => T[S.lang][k] ?? k;
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -406,14 +408,16 @@ function netBar(){ let b = document.getElementById("netbar"); if (!b) { b = docu
   b.textContent = t("offline"); b.hidden = navigator.onLine !== false; }
 window.addEventListener("offline", netBar); window.addEventListener("online", () => { netBar(); if (S.listErr && S.screen === "directory") loadPartners(); });
 function go(screen){ S.screen = screen; S.err = {}; render(); window.scrollTo(0,0); }
-function setLang(l){ bridge("setLanguage", l); S.lang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
+function setLang(l){ bridge("setLanguage", l); S.lang = l; if (!S.noticeTouched) S.noticeLang = l; store.set("kaamo.lang", l); document.documentElement.lang = l; render(); }
 const langSeg = () => `<div class="seg" role="group" aria-label="${esc(t("language"))}"><button data-lang="en" class="${S.lang==="en"?"on":""}">EN</button><button data-lang="hi" class="${S.lang==="hi"?"on":""}">हिन्दी</button></div>`;
 const topbar = (back, right) => `<div class="top">${back ? `<button class="link" data-act="back">← ${esc(t("back"))}</button>` : `<div class="brand">${logo()}${APP_NAME}</div>`}${right || langSeg()}</div>`;
 const field = (id, label, val, opts = {}) => `<div class="field ${S.err[id] ? "err" : ""}"><label for="${id}">${esc(label)}</label><input id="${id}" value="${esc(val)}" ${opts.ph ? `placeholder="${esc(opts.ph)}"` : ""} ${opts.mode ? `inputmode="${opts.mode}"` : ""} ${opts.max ? `maxlength="${opts.max}"` : ""} autocomplete="off">${S.err[id] ? `<div class="errtxt">${esc(S.err[id])}</div>` : ""}</div>`;
 const pSteps = () => {
   const cfs = customFor(S.cat);
   const list = S.profileDone ? ["work"] : ["name", "work"];
-  if (fstate("village") !== "off" || fstate("district") !== "off" || fstate("areas") !== "off" || fstate("gps") !== "off") list.push("place");
+  // village / district are asked in step 1 when profileDone, so they alone do not make a "place" step
+  const askPlace = (!S.profileDone && (fstate("village") !== "off" || fstate("district") !== "off")) || fstate("areas") !== "off" || fstate("gps") !== "off";
+  if (askPlace) list.push("place");
   if (fstate("rate") !== "off" || cfs.length) list.push("more");
   return list;
 };
@@ -504,18 +508,18 @@ function locationBlock(){
   if (!geoNeeded()) return "";
   geoInit();
   const g = S.geo;
-  if (g.off) return `${fstate("village") !== "off" ? field("village", flabel("village","homeVillage") + (fstate("village")==="required" ? " *" : ""), S.village) : ""}
-      ${fstate("district") !== "off" ? field("district", flabel("district","district") + (fstate("district")==="required" ? " *" : ""), S.district) : ""}`;
+  if (g.off) return `${fstate("village") !== "off" ? field("village", flabel("village","homeVillage"), S.village) : ""}
+      ${fstate("district") !== "off" ? field("district", flabel("district","district"), S.district) : ""}`;
   const sel = (id, label, items, val, ph, err) => `<div class="field ${err ? "err" : ""}"><label for="${id}">${esc(label)}</label><select id="${id}" data-geo="${id}" ${items.length ? "" : "disabled"}><option value="">${esc(items.length ? ph : t("locLoading"))}</option>${items.map(u => `<option value="${u.code}" ${u.code === val ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>${err ? `<div class="errtxt">${esc(err)}</div>` : ""}</div>`;
   let village;
   if (S.vfree) {
-    village = `${field("village", t("locOwnName") + (fstate("village")==="required" ? " *" : ""), S.village)}<button class="link" data-act="vList">${esc(t("locBackToList"))}</button>`;
+    village = `${field("village", t("locOwnName"), S.village)}<button class="link" data-act="vList">${esc(t("locBackToList"))}</button>`;
   } else if (S.vcode) {
     const v = g.villages.find(x => x.code === S.vcode);
     village = `<div class="field"><label>${esc(t("locVillage"))}</label><div class="card row" style="justify-content:space-between;align-items:center"><div><b>${esc(S.village)}</b>${v && v.block ? `<div class="xs muted">${esc(v.block)}</div>` : ""}</div><button class="btn ghost sm" data-act="vChange">${esc(t("locChange"))}</button></div></div>`;
   } else if (g.tc) {
     const hits = G.findVillages(g.villages, S.vq, 10);
-    village = `<div class="field ${S.err.village ? "err" : ""}"><label for="vq">${esc(t("locVillage"))}${fstate("village")==="required" ? " *" : ""}</label>
+    village = `<div class="field ${S.err.village ? "err" : ""}"><label for="vq">${esc(t("locVillage"))}</label>
       <input id="vq" value="${esc(S.vq)}" placeholder="${esc(t("locSearch"))}" autocomplete="off">
       ${S.err.village ? `<div class="errtxt">${esc(S.err.village)}</div>` : ""}
       ${S.vq.trim() ? `<div class="stack" style="gap:6px;margin-top:8px">${hits.length ? hits.map(h => `<button class="pill" style="text-align:left;border-radius:12px;padding:10px 14px" data-vpick="${h.code}">${esc(h.name)}${h.block ? ` <span class="xs muted">· ${esc(h.block)}</span>` : ""}</button>`).join("") : `<p class="xs muted">${esc(t("locNone"))}</p>`}</div>` : ""}
@@ -525,8 +529,8 @@ function locationBlock(){
   }
   return `<div class="card stack" style="gap:12px">
       <div><button class="btn ghost sm" data-act="useLoc" ${g.busy ? "disabled" : ""}>${esc(t("locUse"))}</button><p class="xs muted" style="margin-top:8px">${esc(g.msg || t("locCredit"))}</p></div>
-      ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"))}
-      ${g.sc ? sel("geoDistrict", t("locDistrict") + (fstate("district")==="required" ? " *" : ""), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
+      ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"), S.err.state)}
+      ${g.sc ? sel("geoDistrict", t("locDistrict"), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
       ${g.dc ? sel("geoTehsil", t("locTehsil"), g.tehsils, g.tc, t("locPickTehsil")) : ""}
       ${village}
     </div>`;
@@ -613,7 +617,7 @@ const views = {
     const c = catBy(S.cat) || cats()[0];
     const cfs = customFor(S.cat);
     const cfHtml = cf => {
-      const id = "cf_" + cf.id, v = S.extra[cf.id] ?? "", lab = cfLabel(cf) + (cf.required ? " *" : "");
+      const id = "cf_" + cf.id, v = S.extra[cf.id] ?? "", lab = cfLabel(cf);
       let inner;
       if (cf.type === "select") inner = `<select id="${id}" data-cf="${cf.id}"><option value="">${esc(t("pickOne"))}</option>${(cf.options||[]).map(o => `<option value="${esc(o.en)}" ${v===o.en?"selected":""}>${esc(S.lang==="hi"?o.hi:o.en)}</option>`).join("")}</select>`;
       else if (cf.type === "yesno") inner = `<select id="${id}" data-cf="${cf.id}"><option value="">${esc(t("pickOne"))}</option><option value="true" ${v==="true"?"selected":""}>${esc(t("yes"))}</option><option value="false" ${v==="false"?"selected":""}>${esc(t("no"))}</option></select>`;
@@ -649,25 +653,23 @@ const views = {
         <label class="check"><input type="radio" name="cev" value="low_bed_transport" ${S.cev==="low_bed_transport"?"checked":""}><span>${esc(t("cevLow"))}</span></label></div>` : ""}`;
       },
       place: () => `${S.profileDone ? "" : locationBlock()}
-      ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}${fstate("areas")==="required" ? " *" : ""}</label>
+      ${fstate("areas") !== "off" ? `<div class="field ${S.err.areas ? "err" : ""}"><label for="areaIn">${esc(flabel("areas","serviceAreas"))}</label>
         <div class="row"><input id="areaIn" placeholder="${esc(t("areaPh"))}" style="flex:1;border:1px solid var(--border);border-radius:14px;padding:14px;font:inherit;font-size:16px"><button class="btn sm" data-act="addArea">${esc(t("addArea"))}</button></div>
         ${S.err.areas ? `<div class="errtxt">${esc(S.err.areas)}</div>` : ""}
         <div class="tags" style="margin-top:10px">${S.areas.map((a,i) => `<span class="tag">${esc(a)}<button data-rm="${i}" aria-label="remove">×</button></span>`).join("")}</div></div>` : ""}
-      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}${fstate("gps")==="required" ? " *" : ""}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}`,
-      more: () => `${fstate("rate") !== "off" ? field("rate", flabel("rate","rate") + (fstate("rate")==="required" ? " *" : ""), S.rate, {ph:t("ratePh")}) : ""}
+      ${fstate("gps") !== "off" ? `<div class="card ${S.err.gps ? "err" : ""}"><button class="btn ghost sm" data-act="gps">${esc(flabel("gps","useGps"))}</button><p class="xs muted" style="margin-top:8px">${esc(S.err.gps || S.gpsMsg || t("gpsNote"))}</p></div>` : ""}`,
+      more: () => `${fstate("rate") !== "off" ? field("rate", flabel("rate","rate"), S.rate, {ph:t("ratePh")}) : ""}
       ${cfs.map(cfHtml).join("")}`,
     }[key]();
     return `<div class="screen">${topbar(true)}${steps(S.pstep + 1, list.length + 2)}<div class="stack">
       <div><p class="xs muted">${S.editing ? esc(t("editTitle")) + " · " : ""}${esc(t("stepOf").replace("{a}", S.pstep + 1).replace("{b}", list.length + 2))}</p><h2>${esc(t(titles[0]))}</h2><p class="muted small">${esc(t(titles[1]))}</p></div>
       ${S.invite && S.pstep === 0 ? `<div class="notice"><b>${esc(t("inviteBanner"))}</b></div>` : ""}
       ${body}
-      <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button>
-      ${S.pstep > 0 ? `<button class="link mut" data-act="partnerBack">${esc(t("back"))}</button>` : ""}</div></div>`;
+      <button class="btn" data-act="partnerNext">${esc(last ? t("continue") : t("next"))}</button></div></div>`;
   },
 
   declaration(){
     const c = catBy(S.cat);
-    const lines = declFor(S.cat, S.lang);
     return `<div class="screen">${topbar(true)}${steps(pSteps().length + 1, pSteps().length + 2)}<div class="stack"><h2>${esc(t("declTitle"))}</h2>
       <div class="field"><label>${esc(t("noticeLang"))}</label><div class="seg"><button data-nl="en" class="${S.noticeLang==="en"?"on":""}">English</button><button data-nl="hi" class="${S.noticeLang==="hi"?"on":""}">हिन्दी</button></div></div>
       ${c.vehicle ? `<h3>${esc(t("docs"))}</h3>${field("rc", flabel("rc","rc"), S.rc)}${field("insurance", flabel("insurance","insurance"), S.insurance, {ph:"DD/MM/YYYY", mode:"numeric", max:10})}${c.fitness ? field("fitnessDate", flabel("fitness","fitness"), S.fitnessDate, {ph:"DD/MM/YYYY", mode:"numeric", max:10}) : ""}` : ""}
@@ -1014,6 +1016,7 @@ const actions = {
     if (key === "name" && !S.name.trim()) S.err.name = t("required");
     if (key === "work" && !S.catSet) S.err.work = t("required");
     if (key === "place") {
+      if (!S.profileDone && geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
       if (!S.profileDone && fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
       if (!S.profileDone && fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
       if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
@@ -1075,6 +1078,7 @@ const actions = {
     if (!geoNeeded()) S.area = ($("#area").value || "").trim();
     S.err = {};
     if (!S.name) S.err.name = t("required");
+    if (geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
     const place = geoNeeded() ? [S.village, S.district].filter(x => x && x.trim()).join(", ") : S.area;
     if (!place) S.err[geoNeeded() ? "village" : "area"] = t("required");
     if (flagged(place + " " + S.name)) S.err.name = t("flagged");
@@ -1130,7 +1134,7 @@ const actions = {
     Object.assign(S, { editing:true, catSet:true, wq:"", pstep:0, err:{}, name:d.full_name || "", cat:d.category, subs:d.sub_categories || [], areas:d.service_areas || [],
       cev:d.cev_use || "on_site", rate:d.indicative_rate || "", rc:d.rc_number || "", insurance:dmy(d.insurance_until), fitnessDate:dmy(d.fitness_until),
       village:d.village || "", district:d.district || "", tehsil:d.tehsil || "", stateName:d.state || "", vcode:d.village_code || null, vq:"", vfree:!d.village_code && !!d.village,
-      xcats:[], svc:"", lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, declOk:false });
+      xcats:[], svc:"", lat:d.latitude, lng:d.longitude, extra:d.extra || {}, phonePublic:!!d.phone_public, noticeLang:d.notice_language || S.noticeLang, noticeTouched:!!d.notice_language, declOk:false });
     if (!DEMO) { const si = await api.rpc("get_my_search_info", {}); if (si.ok && si.json) { S.xcats = si.json.extra_categories || []; S.svc = si.json.services_text || ""; } }
     const g = S.geo;
     if (d.state_code && !DEMO) {
@@ -1206,7 +1210,7 @@ document.addEventListener("click", e => {
   if (el.dataset.rm) { syncPartner(); S.areas.splice(+el.dataset.rm, 1); return render(); }
   if (el.dataset.rmx) { syncPartner(); S.xcats.splice(+el.dataset.rmx, 1); return render(); }
   if (el.dataset.filter) { S.filter = el.dataset.filter; if (S.q.trim()) runSearch(); return render(); }
-  if (el.dataset.nl) { syncDecl(); S.noticeLang = el.dataset.nl; return render(); }
+  if (el.dataset.nl) { syncDecl(); S.noticeLang = el.dataset.nl; S.noticeTouched = true; return render(); }
   const p = S.partners.find(x => x.id === (el.dataset.call || el.dataset.report));
   if (p && el.dataset.call) return precallSheet(p);
   if (p && el.dataset.report) return reportSheet(p);
@@ -1214,6 +1218,7 @@ document.addEventListener("click", e => {
 
 document.addEventListener("change", async e => {
   const el = e.target;
+  clearFieldErr(el);
   if (el.dataset && el.dataset.sub) { syncPartner(); const s = el.dataset.sub; S.subs = el.checked ? [...S.subs, s] : S.subs.filter(x => x !== s); return; }
   if (el.dataset && el.dataset.geo) {
     syncPartner();
@@ -1231,7 +1236,17 @@ document.addEventListener("change", async e => {
 
 // Dates: numeric keyboard has no "/", so add it automatically (DD/MM/YYYY).
 const fmtDate = v => { const d = v.replace(/\D/g, "").slice(0, 8); return d.length > 4 ? d.slice(0,2) + "/" + d.slice(2,4) + "/" + d.slice(4) : d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; };
+// A red error disappears as soon as the user starts fixing that field (no re-render, so the keyboard stays open).
+const ERR_KEY = { geoState:"state", geoDistrict:"district", vq:"village" };
+const clearFieldErr = el => {
+  const key = ERR_KEY[el.id] || el.id;
+  if (!key || !S.err[key]) return;
+  delete S.err[key];
+  const f = el.closest(".field, .card");
+  if (f) { f.classList.remove("err"); const m = f.querySelector(".errtxt"); if (m) m.remove(); }
+};
 document.addEventListener("input", e => {
+  clearFieldErr(e.target);
   if (e.target.id === "insurance" || e.target.id === "fitnessDate") { const f = fmtDate(e.target.value); if (f !== e.target.value) e.target.value = f; }
   if (e.target.id === "q") { S.q = e.target.value; clearTimeout(S.srTimer); if (!S.q.trim()) { S.sr = null; S.srBusy = false; } else S.srTimer = setTimeout(runSearch, 400); render(); }
   if (e.target.id === "vq") { S.vq = e.target.value; render(); }

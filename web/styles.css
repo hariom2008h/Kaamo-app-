@@ -1,3 +1,7 @@
+/* Devanagari webfont, self-hosted (no third-party request): Hindi stays readable on phones without a Hindi system font. */
+@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/NotoSansDevanagari-400.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-weight:500 600;font-display:swap;src:url(fonts/NotoSansDevanagari-600.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
+@font-face{font-family:'Noto Sans Devanagari';font-style:normal;font-weight:700 900;font-display:swap;src:url(fonts/NotoSansDevanagari-700.woff2) format('woff2');unicode-range:U+0900-097F,U+1CD0-1CF9,U+200C-200D,U+20A8,U+20B9,U+25CC,U+A830-A839,U+A8E0-A8FF}
 :root{
   --forest:#064E3B; --teal:#0D9488; --ink:#111827; --muted:#6B7280; --border:#E5E7EB;
   --soft:#F9FAFB; --tint:#F3FAF9; --error:#B91C1C; --white:#fff;
