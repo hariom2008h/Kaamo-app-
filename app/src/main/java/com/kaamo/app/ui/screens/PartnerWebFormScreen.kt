@@ -7,11 +7,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
 import android.webkit.GeolocationPermissions
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -134,8 +136,11 @@ fun PartnerWebFormScreen(
                         override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                             val target = request.url
                             if (target.scheme == "truecallersdk") {   // Truecaller's sign-in sheet, opened by the page
-                                runCatching {
+                                val opened = runCatching {
                                     view.context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, target).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                                }.isSuccess
+                                if (!opened) {
+                                    Toast.makeText(view.context, com.kaamo.app.ui.i18n.tr("Use OTP to sign in"), Toast.LENGTH_SHORT).show()
                                 }
                                 return true
                             }
@@ -155,6 +160,11 @@ fun PartnerWebFormScreen(
                         override fun onPageFinished(view: WebView, pageUrl: String?) {
                             currentPageUrl.value = pageUrl
                             loading = false
+                        }
+
+                        override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse) {
+                            // A 404/500 from the host would show a raw server page; show the native Retry screen instead.
+                            if (request.isForMainFrame && errorResponse.statusCode >= 400) { failed = true; view.loadUrl("about:blank") }
                         }
 
                         override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {

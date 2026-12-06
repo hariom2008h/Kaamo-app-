@@ -128,7 +128,7 @@ fun DirectoryScreen(
     contacts: ContactRepository,
     onOpenAccount: () -> Unit,
     onSignIn: (() -> Unit)? = null,
-    onReport: (partnerId: String, reason: ReportReason) -> Unit,
+    onReport: suspend (partnerId: String, reason: ReportReason) -> Boolean,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -160,15 +160,20 @@ fun DirectoryScreen(
     val radiusNow = if (hasLocation) radius else null
     var served by remember { mutableStateOf<Triple<Triple<String, ServiceCategory?, Int?>, SearchOutcome, Unit>?>(null) }
     var searching by remember { mutableStateOf(false) }
+    var searchFailed by remember { mutableStateOf(false) }
+    var searchRetry by remember { mutableStateOf(0) }
     LaunchedEffect(q) { radius = 15 }   // a new search starts small again
-    LaunchedEffect(q, filter, hasLocation, locationLabel, radiusNow) {
-        if (q.isEmpty()) { served = null; searching = false; return@LaunchedEffect }
+    LaunchedEffect(q, filter, hasLocation, locationLabel, radiusNow, searchRetry) {
+        if (q.isEmpty()) { served = null; searching = false; searchFailed = false; return@LaunchedEffect }
         delay(400)
         searching = true
         val r = search(q, filter, radiusNow)
         searching = false
+        searchFailed = r == null
         if (r != null) served = Triple(Triple(q, filter, radiusNow), r, Unit)
     }
+    val showFailure = loadFailed || searchFailed
+    val retryNow: () -> Unit = { if (searchFailed) searchRetry++ else onRetry() }
     val outcome = served?.takeIf { it.first == Triple(q, filter, radiusNow) }?.second
     val results = remember(partners, query, filter, outcome) {
         outcome?.partners
@@ -256,7 +261,7 @@ fun DirectoryScreen(
                             text = { Text(if (filter == null) "✓  All" else "All") },
                             onClick = { filter = null; menuOpen = false },
                         )
-                        ServiceCategory.entries.forEach { type ->
+                        ServiceCategory.selectable.forEach { type ->
                             DropdownMenuItem(
                                 text = { Text((if (filter == type) "✓  " else "") + type.filterLabel) },
                                 onClick = { filter = type; menuOpen = false },
@@ -372,14 +377,33 @@ fun DirectoryScreen(
                         color = KaamoColors.Muted,
                     )
                 }
-                if (loadFailed && results.isEmpty()) {
+                if (showFailure && results.isNotEmpty()) {
+                    // Older results are still on screen: say clearly that they may be out of date.
+                    item {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Could not load latest results.",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = KaamoColors.Muted,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                "Try again",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = KaamoColors.Forest,
+                                modifier = Modifier.clickable(role = Role.Button, onClick = retryNow).padding(12.dp),
+                            )
+                        }
+                    }
+                }
+                if (showFailure && results.isEmpty()) {
                     item {
                         Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text("No internet", style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(6.dp))
                             Text("Turn on mobile data or Wi-Fi, then try again.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
                             Spacer(Modifier.height(16.dp))
-                            GradientButton(text = "Try again", onClick = onRetry, height = 48.dp)
+                            GradientButton(text = "Try again", onClick = retryNow, height = 48.dp)
                         }
                     }
                 } else if (results.isEmpty()) {
@@ -462,8 +486,16 @@ fun DirectoryScreen(
             onDismiss = { reporting = null },
             onSubmit = { reason ->
                 reporting = null
-                onReport(partner.id, reason)
-                scope.launch { snackbar.showSnackbar(com.kaamo.app.ui.i18n.tr("Report received. We acknowledge every report within 24 hours.")) }
+                scope.launch {
+                    // Say "received" only when the server really accepted the report.
+                    val sent = onReport(partner.id, reason)
+                    snackbar.showSnackbar(
+                        com.kaamo.app.ui.i18n.tr(
+                            if (sent) "Report received. We acknowledge every report within 24 hours."
+                            else "Could not send report. Please try again.",
+                        ),
+                    )
+                }
             },
         )
     }
@@ -534,7 +566,7 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
             Column(Modifier.weight(1f)) {
                 Text(partner.name, style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.height(4.dp))
-                Text(partner.machine.label, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Ink)
+                Text(partner.categoryLabel ?: partner.machine.label, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Ink)
                 if (partner.subCategories.isNotEmpty()) {
                     Spacer(Modifier.height(2.dp))
                     Text(partner.subCategories.joinToString(" · "), style = MaterialTheme.typography.bodyMedium)

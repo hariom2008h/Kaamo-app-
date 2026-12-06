@@ -21,6 +21,12 @@ import com.kaamo.app.model.maskIndianMobile
 import org.json.JSONArray
 import org.json.JSONObject
 
+/** "kuan_khodne_wala" -> "Kuan Khodne Wala"; null when there is no code. */
+private fun humanizeCategory(code: String): String? =
+    code.split('_', ' ').filter { it.isNotBlank() }
+        .joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } }
+        .ifEmpty { null }
+
 private fun List<String>.toJson(): JSONArray = JSONArray().also { array -> forEach { array.put(it) } }
 
 class SupabaseAuthRepository(private val api: SupabaseApi) : AuthRepository {
@@ -46,8 +52,8 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
         if (location != null) args.put("p_lat", location.latitude).put("p_lng", location.longitude)
         val response = api.rpc("list_partners", args)
         if (response.code == -1 || response.code >= 500) return null
-        if (!response.ok) return emptyList()
-        return try { parseRows(JSONArray(response.body)) } catch (e: org.json.JSONException) { emptyList() }
+        if (!response.ok) return null   // 4xx (e.g. session rejected) is a failure, not "no one found"
+        return try { parseRows(JSONArray(response.body)) } catch (e: org.json.JSONException) { null }
     }
 
     override suspend fun voicePick(candidates: List<String>): Int? {
@@ -65,7 +71,7 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
         if (radiusKm != null && location != null) args.put("p_radius_km", radiusKm)
         val response = api.rpc("search_partners", args)
         if (response.code == -1 || response.code >= 500) return null
-        if (!response.ok) return SearchOutcome(emptyList(), 0, 0)
+        if (!response.ok) return null
         return try {
             val rows = JSONArray(response.body)
             val first = if (rows.length() > 0) rows.getJSONObject(0) else null
@@ -75,14 +81,17 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
                 first?.optInt("related_count", 0) ?: 0,
             )
         } catch (e: org.json.JSONException) {
-            SearchOutcome(emptyList(), 0, 0)
+            null
         }
     }
 
     private fun parseRows(rows: JSONArray): List<Partner> = buildList {
         for (i in 0 until rows.length()) {
             val row = rows.getJSONObject(i)
-            val category = ServiceCategory.fromCode(row.optString("service_category")) ?: continue
+            // Live categories can be more than the app's built-in ones: show them as "Other" with their own name.
+            val rawCategory = row.optString("service_category")
+            val known = ServiceCategory.fromCode(rawCategory)
+            val category = known ?: ServiceCategory.Other
             val subs = row.optJSONArray("sub_categories")
             add(
                 Partner(
@@ -98,6 +107,7 @@ class SupabasePartnerRepository(private val api: SupabaseApi) : PartnerRepositor
                     indicativeRate = if (row.isNull("indicative_rate")) null else row.optString("indicative_rate").trim().takeIf { it.isNotEmpty() && it != "null" },
                     servicesText = if (row.isNull("services_text")) null else row.optString("services_text").trim().takeIf { it.isNotEmpty() },
                     isExact = row.optBoolean("is_exact", true),
+                    categoryLabel = if (known == null) humanizeCategory(rawCategory) else null,
                 ),
             )
         }

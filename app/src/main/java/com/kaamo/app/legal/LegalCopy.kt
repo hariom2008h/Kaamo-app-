@@ -84,7 +84,7 @@ object LegalCopy {
             ServiceCategory.Borewell -> if (hi)
                 "मेरी बोरवेल मशीन और ऑपरेटर पर लागू नियम लागू हैं और जहाँ अनुमति ज़रूरी है वहाँ मेरे पास वह अनुमति है।"
             else "My borewell machine and operators follow the applicable rules, and I hold any permission required where I work."
-            ServiceCategory.Plumber, ServiceCategory.Electrician, ServiceCategory.Construction -> if (hi)
+            ServiceCategory.Plumber, ServiceCategory.Electrician, ServiceCategory.Construction, ServiceCategory.Other -> if (hi)
                 "मैं स्वतंत्र रूप से काम करता/करती हूँ और अपने काम के लिए स्वयं ज़िम्मेदार हूँ।"
             else "I work independently and I am responsible for my own work."
         }
