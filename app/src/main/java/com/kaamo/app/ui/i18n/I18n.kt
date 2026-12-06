@@ -120,6 +120,8 @@ private val HI: Map<String, String> = mapOf(
     "Change place" to "जगह बदलें",
     "Set place" to "जगह चुनें",
     "No internet" to "इंटरनेट बंद है",
+    "Could not load results" to "रिज़ल्ट लोड नहीं हो सके",
+    "Check your internet and try again. If it keeps happening, the server may be having a problem." to "इंटरनेट जाँचकर फिर कोशिश करें। बार-बार हो तो सर्वर में दिक्कत हो सकती है।",
     "Turn on mobile data or Wi-Fi, then try again." to "मोबाइल डेटा या वाई-फ़ाई चालू करके फिर कोशिश करें।",
     "Try again" to "फिर कोशिश करें",
     "No one found for this yet. We have noted your search. Try a simpler word like thresher or JCB." to "अभी इसके लिए कोई नहीं मिला। हमने आपकी खोज नोट कर ली है। थ्रेशर या JCB जैसा आसान शब्द आज़माएँ।",

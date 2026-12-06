@@ -156,5 +156,12 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   Known limit: a query word with spaces between letters ("जे सी बी") is split into 3 words; admin can't add multi-word terms. Zero results for
   AC / brick / rebar are only because no such provider is listed yet (the never-empty "related" section still shows).
 
+- 2026-12-06 (night 5): ALL real searches failed with HTTP 400 / SQLSTATE 21000 ("DELETE requires a WHERE clause"). Supabase loads the
+  `safeupdate` guard for API sessions (role `authenticator`), and `search_partners()` had `delete from _sp_exp;` / `delete from _sp_hit;`
+  without WHERE. It worked in the SQL editor (no safeupdate), so earlier tests passed. Fixed in `020_fix_search_safeupdate.sql` (applied live).
+  The Android failure screen said "No internet" for any failure; now "Could not load results".
+  RULE: every DELETE/UPDATE inside an API-callable function needs a WHERE clause (use `where true`). Test search through the real app, not only SQL editor.
+  How the cause was found: edge_logs row -> `response.headers.proxy_status` = "PostgREST; error=21000".
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
