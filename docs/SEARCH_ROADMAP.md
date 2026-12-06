@@ -138,5 +138,9 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   Android has no account-listing UI for pause (account is the web page there), so no Kotlin change except badge removal.
   Still open: RC/insurance admin RPC (decision #4 not answered), assetlinks.json / autoVerify, test OTP removal before launch, phone testing.
 
+- 2026-12-06 (night): Owner could not delete users from the Supabase dashboard ("this table is append-only"). Cause: only the
+  `delete_my_account` RPC set `kaamo.erasing`. `017_erase_on_user_delete.sql` (applied live) adds a BEFORE DELETE trigger on `auth.users`
+  that sets it, so dashboard deletes now work too (tested with rollback on all users). The in-app RPC itself was tested the same way and works.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
