@@ -135,7 +135,7 @@ const TX = {
     allInvites:"All invites", thName:"Name", thMobile:"Mobile", thCat:"Category", thStatus:"Status", thExpires:"Expires", noInvites:"No invites yet. Create one above.",
     stActive:"Active", stUsed:"Used", stRevoked:"Revoked", stExpired:"Expired", revoke:"Revoke", revokeAsk:"Revoke this invite?", revokeBody:"The link will stop working straight away.",
     waMsg:(n, l) => `Hello${n ? " " + n : ""}, list your service on Kaamo using this link: ${l}`,
-    loadFail:"Could not load the settings. Check your internet and try again.", badMobile:"Enter a valid 10-digit mobile number.", otpFail:"Could not send the OTP.", otpWrong:"The OTP is wrong or has expired.",
+    loadFail:"Could not load the settings. Check your internet and try again.", badMobile:"Enter a valid 10-digit mobile number.", otpFail:"Could not send the OTP.", otpWrong:"The OTP is wrong or has expired.", enter6:"Enter the 6-digit OTP.", resendOtp:"Resend OTP", changeNumber:"Change number", verifying:"Verifying…", otpResent:"OTP sent again.", close:"Close", pdTitle:"Provider details",
     unknown:"Something went wrong", tryAgain:"Try again.",
   },
   hi: {
@@ -193,7 +193,7 @@ const TX = {
     allInvites:"सभी इनवाइट", thName:"नाम", thMobile:"मोबाइल", thCat:"श्रेणी", thStatus:"स्थिति", thExpires:"समाप्ति", noInvites:"अभी कोई इनवाइट नहीं। ऊपर से बनाएँ।",
     stActive:"चालू", stUsed:"इस्तेमाल हुआ", stRevoked:"रद्द", stExpired:"समाप्त", revoke:"रद्द करें", revokeAsk:"यह इनवाइट रद्द करें?", revokeBody:"लिंक तुरंत काम करना बंद कर देगा।",
     waMsg:(n, l) => `नमस्ते${n ? " " + n : ""}, Kaamo पर अपनी सेवा लिस्ट करने के लिए यह लिंक खोलें: ${l}`,
-    loadFail:"सेटिंग लोड नहीं हो पाई। इंटरनेट जाँचकर फिर कोशिश करें।", badMobile:"सही 10 अंकों का मोबाइल नंबर डालें।", otpFail:"OTP नहीं भेज पाए।", otpWrong:"OTP गलत है या समाप्त हो गया।",
+    loadFail:"सेटिंग लोड नहीं हो पाई। इंटरनेट जाँचकर फिर कोशिश करें।", badMobile:"सही 10 अंकों का मोबाइल नंबर डालें।", otpFail:"OTP नहीं भेज पाए।", otpWrong:"OTP गलत है या समाप्त हो गया।", enter6:"6 अंकों का OTP डालें।", resendOtp:"OTP दोबारा भेजें", changeNumber:"नंबर बदलें", verifying:"जाँच हो रही है…", otpResent:"OTP दोबारा भेज दिया।", close:"बंद करें", pdTitle:"प्रोवाइडर की जानकारी",
     unknown:"गड़बड़ हुई", tryAgain:"फिर कोशिश करें।",
   },
 };
@@ -264,9 +264,10 @@ function viewAuth(inner){
 function viewLogin(){
   const inner = A.otp
     ? `<h1>${t("enterOtp")}</h1><p class="sub">${t("otpSub")}${esc(A.mobile)}</p>
-       <div class="fld"><input type="text" id="otp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="OTP"></div>
+       <div class="fld"><input type="text" id="otp" class="otp" value="${esc(A.otpVal || "")}" inputmode="numeric" maxlength="6" autocomplete="one-time-code" aria-label="OTP"></div>
        ${DEMO ? `<p class="sub" style="margin:10px 0 0;font-size:13px">${t("demoOtp")}</p>` : ""}
-       ${A.err ? `<p class="errtxt" style="margin-top:10px">${esc(A.err)}</p>` : ""}<button class="btn" data-a="verify" ${A.busy ? "disabled" : ""}>${t("verify")}</button>`
+       ${A.err ? `<p class="errtxt" style="margin-top:10px">${esc(A.err)}</p>` : ""}<button class="btn" data-a="verify" ${A.busy ? "disabled" : ""}>${A.busy ? t("verifying") : t("verify")}</button>
+       <div style="display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn ghost sm" data-a="changeNumber">${t("changeNumber")}</button><button class="btn ghost sm" data-a="resendOtp" ${A.busy ? "disabled" : ""}>${t("resendOtp")}</button></div>`
     : `<h1>${t("signIn")}</h1><p class="sub">${t("signInSub")}</p>
        <div class="fld"><label for="mobile">${t("mobile")}</label><div class="prefix"><span>+91</span><input type="text" id="mobile" inputmode="numeric" maxlength="10" value="${esc(A.mobile)}" autocomplete="tel-national"></div></div>
        ${A.err ? `<p class="errtxt" style="margin-top:10px">${esc(A.err)}</p>` : ""}<button class="btn" data-a="sendOtp" ${A.busy ? "disabled" : ""}>${t("sendOtp")}</button>`;
@@ -310,7 +311,7 @@ function tabCats(){
         <div>${built ? `<p class="lbl">${t("cannotDelete")}</p>` : `<button class="btn ghost sm" data-a="rmCat" data-i="${i}">${ic("trash")}${t("rmCat")}</button>`}</div>
       </div></details>`;
   }).join("");
-  return `<div class="panel">${items}</div><button class="add" data-a="addCat">${ic("plus")}${t("addCat")}</button>`;
+  return `<button class="add" data-a="addCat" style="margin:0 0 12px">${ic("plus")}${t("addCat")}</button><div class="panel">${items}</div>`;
 }
 function tabCustom(){
   const typeName = { text:t("tText"), number:t("tNumber"), select:t("tSelect"), yesno:t("tYesno") };
@@ -337,6 +338,7 @@ function tabPolicy(){
       <div class="fld" style="max-width:280px">${field("policy.version", t("polVersion"), t("polVersionPh"))}</div>
       <div class="fld"><label>${t("polSumHi")}</label><textarea data-p="policy.summary_hi" rows="4">${esc(A.cfg.policy.summary_hi)}</textarea></div>
       <div class="fld"><label>${t("polSumEn")}</label><textarea data-p="policy.summary_en" rows="4">${esc(A.cfg.policy.summary_en)}</textarea><p class="lbl" style="margin-top:6px">${t("polSumHint")}</p></div>
+      <div><button class="btn" id="polSave" data-a="save" ${A.dirty ? "" : "disabled"}>${t("save")}</button></div>
     </div></div>`;
 }
 const inviteLink = c => location.origin + location.pathname.replace(/admin\.html$/, "") + "?invite=" + c;
@@ -345,13 +347,14 @@ function tabInvites(){
     const wa = "https://wa.me/" + (A.lastInvite.mobile ? "91" + A.lastInvite.mobile : "") + "?text=" + encodeURIComponent(msg);
     return `<div class="note" style="margin-bottom:16px"><b>${t("invDone")}</b><code class="link">${esc(L)}</code><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sm" href="${esc(wa)}" target="_blank" rel="noopener">${t("invWa")}</a><button class="btn ghost sm" data-a="copy" data-v="${esc(L)}">${t("invCopy")}</button></div></div>`; })() : "";
   const st = { active:["stActive","ok"], used:["stUsed",""], revoked:["stRevoked","bad"], expired:["stExpired",""] };
-  const rows = A.invites.map(i => { const s = st[i.status] || [i.status, ""]; return `<tr><td>${esc(i.name || "—")}</td><td>${esc(i.mobile ? "•••••• " + i.mobile.slice(-4) : "—")}</td>
+  const shown = A.ivf ? A.invites.filter(i => i.status === A.ivf) : A.invites;
+  const rows = shown.map(i => { const s = st[i.status] || [i.status, ""]; return `<tr><td>${esc(i.name || "—")}</td><td>${esc(i.mobile ? "•••••• " + i.mobile.slice(-4) : "—")}</td>
     <td>${esc(i.category ? catLabel(A.cfg.categories.find(c => c.code === i.category) || { code:i.category, label_en:i.category }) : "—")}</td>
     <td><span class="chip ${s[1]}">${esc(t(s[0]))}</span>${i.skip_review ? ` <span class="chip lock">${t("directTag")}</span>` : ""}</td><td>${esc((i.expires_at || "").slice(0,10))}</td>
     <td style="text-align:right;white-space:nowrap">${i.status === "active" ? `<button class="btn ghost sm" data-a="copy" data-v="${esc(inviteLink(i.code))}">${t("invCopy")}</button> <button class="btn ghost sm" data-a="revoke" data-id="${esc(i.id)}">${t("revoke")}</button>` : ""}</td></tr>`; }).join("");
   const cnt = k => A.invites.filter(i => i.status === k).length;
   const stat = (k, lbl, cls) => `<div class="ist ${cls}"><b>${cnt(k)}</b><span>${t(lbl)}</span></div>`;
-  const cards = A.invites.map(i => { const s = st[i.status] || [i.status, ""];
+  const cards = shown.map(i => { const s = st[i.status] || [i.status, ""];
     const cat = i.category ? catLabel(A.cfg.categories.find(c => c.code === i.category) || { code:i.category, label_en:i.category }) : "";
     return `<div class="icard"><div class="ictop"><div><b>${esc(i.name || t("noName"))}</b><div class="lbl">${esc(i.mobile ? "•••••• " + i.mobile.slice(-4) : t("anyMobile"))}${cat ? " · " + esc(cat) : ""}</div></div>
       <div><span class="chip ${s[1]}">${esc(t(s[0]))}</span>${i.skip_review ? ` <span class="chip lock">${t("directTag")}</span>` : ""}</div></div>
@@ -364,14 +367,16 @@ function tabInvites(){
       <div class="fld"><label for="invSkip">${t("invReview")}</label><select id="invSkip"><option value="0">${t("invReviewOn")}</option><option value="1">${t("invReviewOff")}</option></select><p class="lbl" style="margin:5px 0 0">${t("invReviewHint")}</p></div>
       <div><button class="btn" data-a="createInvite">${t("create")}</button></div></div></div>`
     : `<button class="btn newinv" data-a="invToggle">+ ${t("create")}</button>`;
+  const iflt = [["", "allStatus"], ["active", "stActive"], ["used", "stUsed"], ["expired", "stExpired"], ["revoked", "stRevoked"]];
+  const ichips = `<div class="toolbar"><div class="seg" role="radiogroup">${iflt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${(A.ivf || "") === v}" data-a="ivFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>`;
   return `${last}${form}<div class="istats">${stat("active","stActive","ok")}${stat("used","stUsed","")}${stat("expired","stExpired","")}${stat("revoked","stRevoked","bad")}</div>
-    <div class="panel"><header><h2>${t("allInvites")}</h2></header>${cards ? `<div class="icards">${cards}</div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
+    ${ichips}<div class="panel"><header><h2>${t("allInvites")}</h2></header>${cards ? `<div class="icards">${cards}</div>` : `<div class="empty">${t("noInvites")}</div>`}</div>`;
 }
 
 const catName = code => { const c = A.cfg && A.cfg.categories.find(x => x.code === code); return c ? catLabel(c) : (code || "—"); };
 const ago = iso => { const d = Math.floor((Date.now() - new Date(iso)) / 864e5); return d <= 0 ? (LANG === "hi" ? "आज" : "Today") : d === 1 ? (LANG === "hi" ? "कल" : "Yesterday") : d + (LANG === "hi" ? " दिन पहले" : " days ago"); };
 function tabHome(){
-  const S = A.stats; if (!S) return `<div class="panel"><div class="empty">…</div></div>`;
+  const S = A.stats; if (!S) return `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>`;
   const P = S.providers || {}, nR = S.reports_open || 0, nI = S.invites_active || 0;
   const card = (n, label, sub, tone) => `<div class="stat ${tone || ""}"><div class="n">${n}</div><div class="l">${esc(label)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
   const attn = [];
@@ -393,18 +398,18 @@ function tabHome(){
 const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" || s === "pending" ? "lock" : "bad"}">${esc(t({ active:"sActive", suspended:"sSuspended", pending:"sPending", rejected:"sRejected" }[s] || "sRemoved"))}</span>`;
 function tabProviders(){
   const L = A.partners, flt = [["", "allStatus"], ["pending", "sPending"], ["active", "sActive"], ["suspended", "sSuspended"]];
-  const rows = (L || []).map(p => `<tr><td><b>${esc(p.full_name || "—")}</b>${p.is_demo ? ` <span class="chip">${t("demoTag")}</span>` : ""}<div class="sm">${esc(p.phone || "")}</div></td>
+  const rows = (L || []).map(p => `<tr data-pid="${esc(p.id)}" style="cursor:pointer"><td><b>${esc(p.full_name || "—")}</b>${p.is_demo ? ` <span class="chip">${t("demoTag")}</span>` : ""}<div class="sm">${esc(p.phone || "")}</div></td>
     <td>${esc(catName(p.category))}</td><td>${esc([p.village, p.district].filter(Boolean).join(", ") || "—")}</td><td>${stChip(p.status)}</td><td class="mut">${esc(ago(p.created_at))}</td>
     <td style="text-align:right;white-space:nowrap">${p.status === "active" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(p.id)}">${t("suspend")}</button>`
       : p.status === "pending" ? `<a class="btn ghost sm" href="tel:+91${esc(p.phone)}">${t("callP")}</a> <button class="btn sm" data-a="approveP" data-id="${esc(p.id)}">${t("approve")}</button> <button class="btn ghost sm" data-a="rejectP" data-id="${esc(p.id)}">${t("reject")}</button>`
       : `<button class="btn ghost sm" data-a="restoreP" data-id="${esc(p.id)}">${t("restore")}</button>`}</td></tr>`).join("");
   return `<div class="toolbar"><div class="searchbox">${ic("search")}<input type="text" id="pq" value="${esc(A.pq)}" placeholder="${esc(t("search"))}" autocomplete="off"></div>
       <div class="seg" role="radiogroup">${flt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${A.pst === v}" data-a="pFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>
-    <div class="panel">${L === null ? `<div class="empty">…</div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thProv")}</th><th>${t("thCat")}</th><th>${t("thPlace")}</th><th>${t("thStatus")}</th><th>${t("thJoined")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noProv")}</div>`}</div>`;
+    <div class="panel">${L === null ? `<div class="empty"><span class="spinner"></span></div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thProv")}</th><th>${t("thCat")}</th><th>${t("thPlace")}</th><th>${t("thStatus")}</th><th>${t("thJoined")}</th><th></th></tr>${rows}</table></div>` : `<div class="empty">${t("noProv")}</div>`}</div>`;
 }
 function tabMisses(){
   const L = A.misses;
-  if (L === null) return `<div class="panel"><div class="empty">…</div></div>`;
+  if (L === null) return `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>`;
   if (!L.length) return `<div class="panel"><div class="empty">${t("mNone")}</div></div>`;
   return `<div class="reports">${L.map((m, i) => `<div class="report open"><div class="rh"><b>${esc(m.q)}</b><span class="mut">${m.hits} ${t("mHits")}</span></div>
     ${(m.suggestions || []).map(sg => `<div class="rs">${esc(sg.word)} → <b>${esc(sg.near)}</b> <button class="btn sm" data-a="addSyn" data-w="${esc(sg.word)}" data-l="${esc(sg.near)}">${t("mAdd")}</button></div>`).join("")}
@@ -413,11 +418,13 @@ function tabMisses(){
 }
 function tabReports(){
   const L = A.reports; const tone = { open:"bad", acknowledged:"lock", resolved:"ok" }, nm = { open:"rOpen", acknowledged:"rAck", resolved:"rResolved" };
-  const items = (L || []).map(r => `<div class="report ${r.status}"><div class="rh"><b>${esc(r.partner_name || t("unknownProv"))}</b><span class="chip ${tone[r.status] || ""}">${esc(t(nm[r.status] || "rOpen"))}</span><span class="mut">${esc(ago(r.created_at))}</span></div>
+  const rflt = [["", "allStatus"], ["open", "rOpen"], ["acknowledged", "rAck"], ["resolved", "rResolved"]];
+  const chips = `<div class="toolbar"><div class="seg" role="radiogroup">${rflt.map(([v, k]) => `<button type="button" role="radio" aria-checked="${(A.rf || "") === v}" data-a="rFilter" data-v="${v}">${t(k)}</button>`).join("")}</div></div>`;
+  const items = (L || []).filter(r => !A.rf || r.status === A.rf).map(r => `<div class="report ${r.status}"><div class="rh"><b>${esc(r.partner_name || t("unknownProv"))}</b><span class="chip ${tone[r.status] || ""}">${esc(t(nm[r.status] || "rOpen"))}</span><span class="mut">${esc(ago(r.created_at))}</span></div>
       <div class="rs">${esc(t("rsn")[r.reason] || r.reason)}${r.category ? " · " + esc(catName(r.category)) : ""}</div>${r.details ? `<p class="rd">${esc(r.details)}</p>` : ""}
       <div class="ra">${r.status === "open" ? `<button class="btn ghost sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="acknowledged">${t("rAckBtn")}</button>` : ""}${r.status !== "resolved" ? `<button class="btn sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="resolved">${t("rResolveBtn")}</button>` : `<button class="btn ghost sm" data-a="rStatus" data-id="${esc(r.id)}" data-v="open">${t("rReopen")}</button>`}
       ${r.partner_id && r.status !== "resolved" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(r.partner_id)}">${t("suspend")}</button>` : ""}</div></div>`).join("");
-  return L === null ? `<div class="panel"><div class="empty">…</div></div>` : items ? `<div class="reports">${items}</div>` : `<div class="panel"><div class="empty">${t("noReports")}</div></div>`;
+  return L === null ? `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>` : chips + (items ? `<div class="reports">${items}</div>` : `<div class="panel"><div class="empty">${t("noReports")}</div></div>`);
 }
 const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["misses","nMisses","hMisses","dMisses"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
 const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "misses", "invites"]], ["gForm", ["form", "cats", "custom", "policy"]]];
@@ -442,7 +449,7 @@ function render(){
   if (keep) { const e = document.getElementById(keep); if (e) e.focus(); }
   window.scrollTo(0, scroll);
 }
-const syncBar = () => { const b = $("#bar"); if (b) b.hidden = !A.dirty; };
+const syncBar = () => { const b = $("#bar"); if (b) b.hidden = !A.dirty; const ps = $("#polSave"); if (ps) ps.disabled = !A.dirty; };
 const dirty = () => { A.dirty = true; syncBar(); };
 
 /* ---------- actions ---------- */
@@ -463,7 +470,11 @@ const refreshInvites = async () => { const iv = await B.listInvites(); if (iv.ok
 const act = {
   async sendOtp(){ A.mobile = ($("#mobile").value || "").replace(/\D/g, ""); if (!/^[6-9]\d{9}$/.test(A.mobile)) { A.err = t("badMobile"); return render(); }
     A.busy = true; A.err = ""; render(); const ok = await B.sendOtp(A.mobile); A.busy = false; if (ok) A.otp = true; else A.err = t("otpFail"); render(); },
-  async verify(){ const code = ($("#otp").value || "").trim(); A.busy = true; render(); const ok = await B.verify(A.mobile, code); A.busy = false;
+  changeNumber(){ A.otp = false; A.otpVal = ""; A.err = ""; render(); },
+  async resendOtp(){ A.busy = true; A.err = ""; render(); const ok = await B.sendOtp(A.mobile); A.busy = false; if (ok) { A.otpVal = ""; toast(t("otpResent")); } else A.err = t("otpFail"); render(); },
+  async verify(){ const code = ($("#otp").value || "").trim(); A.otpVal = code;
+    if (!/^\d{6}$/.test(code)) { A.err = t("enter6"); return render(); }   // no server call for an empty / short code
+    A.busy = true; render(); const ok = await B.verify(A.mobile, code); A.busy = false;
     if (!ok) { A.err = t("otpWrong"); return render(); } A.err = "";
     if (!(await B.isAdmin())) { A.stage = "noaccess"; return render(); } await loadAll(); },
   signOut(){ sess.clear(); A.stage = "login"; A.otp = false; A.cfg = null; A.dirty = false; A.err = ""; render(); },
@@ -497,6 +508,17 @@ const act = {
     const r = await B.revoke(el.dataset.id); if (!r.ok) return toast(errMsg(r)); await refreshInvites(); render(); },
   toggleMenu(){ A.menu = !A.menu; render(); },
   pFilter(el){ A.pst = el.dataset.v; loadPartners().then(render); },
+  rFilter(el){ A.rf = el.dataset.v; render(); },
+  ivFilter(el){ A.ivf = el.dataset.v; render(); },
+  providerInfo(id){
+    const p = (A.partners || []).find(x => x.id === id); if (!p) return;
+    const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)"><span class="lbl" style="margin:0">${esc(t(k))}</span><b style="text-align:right">${esc(v || "—")}</b></div>`;
+    const d = $("#dlg");
+    d.innerHTML = `<form method="dialog" class="dlg"><h3>${esc(p.full_name || "—")}</h3>
+      ${row("thCat", catName(p.category))}${row("thPlace", [p.village, p.district].filter(Boolean).join(", "))}${row("mobile", p.phone)}${row("thStatus", t({ active:"sActive", suspended:"sSuspended", pending:"sPending", rejected:"sRejected" }[p.status] || "sRemoved"))}${row("thJoined", (p.created_at || "").slice(0, 10))}
+      <div class="acts" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>${esc(t("close"))}</button></div></form>`;
+    d.returnValue = ""; d.showModal();
+  },
   async suspendP(el){ if (!(await ask({ title:t("suspendAsk"), body:t("suspendBody"), ok:t("suspend"), danger:true }))) return;
     const r = await B.setPartnerStatus(el.dataset.id, "suspended"); if (!r.ok) return toast(errMsg(r)); toast(t("updated")); await Promise.all([loadPartners(), loadStats(), A.tab === "reports" ? loadReports() : 0]); render(); },
   async approveP(el){ const r = await B.setPartnerStatus(el.dataset.id, "active"); if (!r.ok) return toast(errMsg(r)); toast(t("approved")); await Promise.all([loadPartners(), loadStats()]); render(); },
@@ -514,9 +536,11 @@ const act = {
 document.addEventListener("click", e => {
   const l = e.target.closest("[data-lang]"); if (l) { LANG = l.dataset.lang; store.set("kaamo.admin.lang", LANG); return render(); }
   const tb = e.target.closest("[data-tab]"); if (tb) { A.tab = tb.dataset.tab; A.menu = false; render(); window.scrollTo(0, 0); return loadTab(); }
-  const a = e.target.closest("[data-a]"); if (a && act[a.dataset.a]) act[a.dataset.a](a);
+  const a = e.target.closest("[data-a]"); if (a && act[a.dataset.a]) return act[a.dataset.a](a);
+  const row = e.target.closest("tr[data-pid]"); if (row && !e.target.closest("button, a")) act.providerInfo(row.dataset.pid);
 });
-let pqT; document.addEventListener("input", e => { if (e.target.id === "pq") { clearTimeout(pqT); pqT = setTimeout(async () => { A.pq = e.target.value.trim(); await loadPartners(); render(); const i = $("#pq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); return; }
+let pqT; document.addEventListener("input", e => { if ((e.target.id === "otp" || e.target.id === "mobile") && A.err) { A.err = ""; const m = document.querySelector(".auth .errtxt"); if (m) m.remove(); }
+  if (e.target.id === "pq") { clearTimeout(pqT); pqT = setTimeout(async () => { A.pq = e.target.value.trim(); await loadPartners(); render(); const i = $("#pq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); return; }
   const el = e.target; if (!el.dataset || !el.dataset.p || !A.cfg || el.dataset.t === "bool") return;
   setPath(A.cfg, el.dataset.p, el.dataset.t === "list" ? el.value.split(/[,\n،]/).map(x => x.trim()).filter(Boolean).slice(0, 20) : el.value); dirty(); });
 document.addEventListener("toggle", e => { const d = e.target; if (!d.matches || !d.matches("details.item")) return; d.open ? A.open.add(d.dataset.k) : A.open.delete(d.dataset.k); }, true);

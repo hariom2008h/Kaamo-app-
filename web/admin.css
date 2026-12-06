@@ -228,3 +228,6 @@ dialog::backdrop{background:rgba(10,28,23,.45)}
 .icard{border:1px solid var(--line,#dde3e0);border-radius:12px;padding:12px}
 .ictop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .icfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid var(--line2);border-top-color:var(--forest);border-radius:50%;animation:kspin .8s linear infinite}
+@keyframes kspin{to{transform:rotate(360deg)}}
