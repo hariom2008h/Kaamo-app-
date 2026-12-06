@@ -129,5 +129,14 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   Pause button (U-07 option), assetlinks.json for autoVerify. Web changes were smoke-tested in a headless browser (demo mode)
   only; Android changes only by CI build. Please test on a phone before merging.
 
+- 2026-12-06 (evening): PR #1 merged into main (8e7749e). Delete-account bug: old web code used `confirm()` which WebViews block, so the
+  RPC was never called; fixed with an in-app sheet (server `delete_my_account` was always fine).
+  Owner decisions done on branch `feat/owner-decisions`: "Phone verified account" badge removed (web + Android, only "Self-declared by provider"
+  stays); header EN|हिं toggle removed from top bars (language switch now lives in the Account screen; the language-selection screen is unchanged);
+  "Pause listing": migration `016_pause_listing.sql` (applied live) adds status `paused` + RPC `set_listing_paused(bool)` (only active<->paused),
+  separate from admin `suspended` so a provider can never undo a suspension; web Account has Pause/Resume button, banner + admin labels added.
+  Android has no account-listing UI for pause (account is the web page there), so no Kotlin change except badge removal.
+  Still open: RC/insurance admin RPC (decision #4 not answered), assetlinks.json / autoVerify, test OTP removal before launch, phone testing.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

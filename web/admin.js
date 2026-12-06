@@ -91,7 +91,7 @@ const TX = {
     attn:"Needs your attention", attnNone:"Nothing needs attention right now.", attnReports:n => n + " open report" + (n === 1 ? "" : "s") + " to check", attnInvites:n => n + " active invite" + (n === 1 ? "" : "s"),
     byCat:"Providers by category", byDist:"Top districts", quick:"Quick actions", qInvite:"Invite a provider", qCats:"Edit categories", qForm:"Edit the form", qReports:"Check reports",
     noData:"No data yet.", open:"Open",
-    search:"Search by name, mobile or place", allStatus:"All", sActive:"Active", sSuspended:"Suspended", sRemoved:"Removed", thProv:"Provider", thPlace:"Place", thJoined:"Joined",
+    search:"Search by name, mobile or place", allStatus:"All", sActive:"Active", sSuspended:"Suspended", sPaused:"Paused by provider", sRemoved:"Removed", thProv:"Provider", thPlace:"Place", thJoined:"Joined",
     suspend:"Suspend", restore:"Restore", suspendAsk:"Suspend this listing?", suspendBody:"It will disappear from search until you restore it.", noProv:"No providers found.", demoTag:"Sample",
     rOpen:"Open", rAck:"Seen", rResolved:"Closed", rAckBtn:"Mark as seen", rResolveBtn:"Close report", rReopen:"Reopen", noReports:"No reports. Good news.",
     rsn:{ stolen_or_illegal:"Stolen or illegal", fake:"Fake listing", unsafe_use:"Unsafe use", wrong_info:"Wrong information", other:"Other" }, listing:"Listing", unknownProv:"Removed provider",
@@ -149,7 +149,7 @@ const TX = {
     attn:"आपके ध्यान के लिए", attnNone:"अभी किसी चीज़ पर ध्यान देने की ज़रूरत नहीं।", attnReports:n => n + " शिकायत जाँचनी बाकी", attnInvites:n => n + " चालू इनवाइट",
     byCat:"श्रेणी के हिसाब से", byDist:"सबसे ज़्यादा ज़िले", quick:"जल्दी के काम", qInvite:"किसी को इनवाइट भेजें", qCats:"श्रेणियाँ बदलें", qForm:"फ़ॉर्म बदलें", qReports:"शिकायतें देखें",
     noData:"अभी कोई डेटा नहीं।", open:"खोलें",
-    search:"नाम, मोबाइल या जगह से खोजें", allStatus:"सभी", sActive:"चालू", sSuspended:"रोके गए", sRemoved:"हटाए गए", thProv:"सेवा देने वाला", thPlace:"जगह", thJoined:"जुड़े",
+    search:"नाम, मोबाइल या जगह से खोजें", allStatus:"सभी", sActive:"चालू", sSuspended:"रोके गए", sPaused:"प्रदाता ने रोका", sRemoved:"हटाए गए", thProv:"सेवा देने वाला", thPlace:"जगह", thJoined:"जुड़े",
     suspend:"रोकें", restore:"वापस चालू करें", suspendAsk:"यह लिस्टिंग रोकें?", suspendBody:"वापस चालू करने तक यह खोज में नहीं दिखेगी।", noProv:"कोई नहीं मिला।", demoTag:"नमूना",
     rOpen:"नई", rAck:"देखी गई", rResolved:"बंद", rAckBtn:"देख ली", rResolveBtn:"शिकायत बंद करें", rReopen:"फिर खोलें", noReports:"कोई शिकायत नहीं। अच्छी बात है।",
     rsn:{ stolen_or_illegal:"चोरी या अवैध", fake:"नकली लिस्टिंग", unsafe_use:"असुरक्षित इस्तेमाल", wrong_info:"गलत जानकारी", other:"अन्य" }, listing:"लिस्टिंग", unknownProv:"हटाया गया",
@@ -395,7 +395,7 @@ function tabHome(){
       <div class="panel"><header><h2>${t("byDist")}</h2></header><div class="body">${bars(S.by_district || [], "district", x => x)}</div></div>
     </div></div>`;
 }
-const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" || s === "pending" ? "lock" : "bad"}">${esc(t({ active:"sActive", suspended:"sSuspended", pending:"sPending", rejected:"sRejected" }[s] || "sRemoved"))}</span>`;
+const stChip = s => `<span class="chip ${s === "active" ? "ok" : s === "suspended" || s === "pending" ? "lock" : "bad"}">${esc(t({ active:"sActive", suspended:"sSuspended", paused:"sPaused", pending:"sPending", rejected:"sRejected" }[s] || "sRemoved"))}</span>`;
 function tabProviders(){
   const L = A.partners, flt = [["", "allStatus"], ["pending", "sPending"], ["active", "sActive"], ["suspended", "sSuspended"]];
   const rows = (L || []).map(p => `<tr data-pid="${esc(p.id)}" style="cursor:pointer"><td><b>${esc(p.full_name || "—")}</b>${p.is_demo ? ` <span class="chip">${t("demoTag")}</span>` : ""}<div class="sm">${esc(p.phone || "")}</div></td>
@@ -515,7 +515,7 @@ const act = {
     const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line2)"><span class="lbl" style="margin:0">${esc(t(k))}</span><b style="text-align:right">${esc(v || "—")}</b></div>`;
     const d = $("#dlg");
     d.innerHTML = `<form method="dialog" class="dlg"><h3>${esc(p.full_name || "—")}</h3>
-      ${row("thCat", catName(p.category))}${row("thPlace", [p.village, p.district].filter(Boolean).join(", "))}${row("mobile", p.phone)}${row("thStatus", t({ active:"sActive", suspended:"sSuspended", pending:"sPending", rejected:"sRejected" }[p.status] || "sRemoved"))}${row("thJoined", (p.created_at || "").slice(0, 10))}
+      ${row("thCat", catName(p.category))}${row("thPlace", [p.village, p.district].filter(Boolean).join(", "))}${row("mobile", p.phone)}${row("thStatus", t({ active:"sActive", suspended:"sSuspended", paused:"sPaused", pending:"sPending", rejected:"sRejected" }[p.status] || "sRemoved"))}${row("thJoined", (p.created_at || "").slice(0, 10))}
       <div class="acts" style="margin-top:14px"><button class="btn ghost" value="cancel" formnovalidate>${esc(t("close"))}</button></div></form>`;
     d.returnValue = ""; d.showModal();
   },

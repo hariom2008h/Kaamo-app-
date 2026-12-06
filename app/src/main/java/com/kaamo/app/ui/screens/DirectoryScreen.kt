@@ -57,7 +57,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Phone
@@ -605,7 +604,6 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
 
         Spacer(Modifier.height(12.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (partner.phoneVerifiedAccount) StaticChip("Phone verified account", icon = Icons.Filled.CheckCircle)
             StaticChip("Self-declared by provider", icon = Icons.Filled.Info)
         }
 
