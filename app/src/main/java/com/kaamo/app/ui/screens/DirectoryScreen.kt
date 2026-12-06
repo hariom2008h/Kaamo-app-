@@ -398,9 +398,9 @@ fun DirectoryScreen(
                 if (showFailure && results.isEmpty()) {
                     item {
                         Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text("No internet", style = MaterialTheme.typography.titleMedium)
+                            Text("Could not load results", style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.height(6.dp))
-                            Text("Turn on mobile data or Wi-Fi, then try again.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                            Text("Check your internet and try again. If it keeps happening, the server may be having a problem.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
                             Spacer(Modifier.height(16.dp))
                             GradientButton(text = "Try again", onClick = retryNow, height = 48.dp)
                         }
