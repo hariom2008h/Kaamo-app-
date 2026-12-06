@@ -110,6 +110,13 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
 - 2026-12-05: 012 applied live; Android + web phase 1 shipped (builds green at `cfbf6d9`).
 - 2026-12-05: 013 applied live (voice_pick tested). Keep-alive workflow, radius ladder (15/25/50/everywhere), voice top-5 and
   provider 1-tap chips shipped. If an Android build fails, check `gh api repos/hariom2008h/Kaamo-app-/actions/runs` first.
+- 2026-12-06: Bug report `Kaamo_Claude_Handoff_8ddec13.md` Batch 1 done on branch `fix/batch1-security-crash` (draft PR #1, Android CI green).
+  Fixed: B-01 (bridge + geolocation origin check), B-02 (EncryptedSharedPreferences + migration), B-03, B-04 (single refresh,
+  no anonKey fallback, only 4xx refresh answer logs out), B-05, B-06, B-09 (`014_fix_my_account.sql`, applied live; keeps live
+  `name/email/phone` fields that migration 009 lacks). NOT changed: B-08 (Android mobile field only accepts 10 digits, so the
+  reported failure cannot happen; pasted "+91 ..." is just rejected by the field). Batch 2 and 3 are waiting for the owner:
+  Decision #1 (B-07 Option A/B), #2, #3, #4, #5 in the report. Needs a real-device test: login stays after update, GPS with
+  "Approximate" only, call with no dialer.
 
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
