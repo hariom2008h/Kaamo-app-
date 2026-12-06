@@ -153,3 +153,4 @@ html.dark{--lp-bg1:#163329;--lp-bg2:#0F1513;--lp-card:#151C1A;--lp-line:#26312E;
 .lp-go{width:100%;height:56px;border:0;border-radius:999px;background:var(--lp-go);color:var(--lp-gotx);font:inherit;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
 .lp-go:active{filter:brightness(.92)}
 .lp-note{margin-top:10px;height:18px;font-size:12.5px;color:var(--lp-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{vertical-align:-3px;flex:none}

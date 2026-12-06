@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Checkbox
@@ -381,7 +382,7 @@ fun RemovableChip(label: String, onRemove: () -> Unit, modifier: Modifier = Modi
     ) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = KaamoColors.Ink)
         Spacer(Modifier.width(8.dp))
-        Text("✕", style = MaterialTheme.typography.labelMedium, color = KaamoColors.Muted)
+        Icon(Icons.Filled.Close, contentDescription = "Remove", tint = KaamoColors.Muted, modifier = Modifier.size(16.dp))
     }
 }
 
