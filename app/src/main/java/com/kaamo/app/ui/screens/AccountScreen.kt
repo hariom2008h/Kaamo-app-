@@ -23,6 +23,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.kaamo.app.ui.i18n.Text
 import androidx.compose.material3.TextButton
@@ -75,10 +77,13 @@ fun AccountScreen(
     userName: String? = null,
     userMobile: String? = null,
     onSignIn: (() -> Unit)? = null,
+    /** Provider listing status from the server: pending / active / paused / suspended / rejected (null = unknown). */
+    listingStatus: String? = null,
 ) {
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+    var confirmSignOut by remember { mutableStateOf(false) }
     var showFullNotice by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
 
@@ -106,19 +111,49 @@ fun AccountScreen(
             // ---- Account card ----
             if (signedIn == true) {
                 SectionLabel("Account")
-                Row(
-                    Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    val initial = (userName?.trim()?.firstOrNull() ?: 'K').uppercaseChar().toString()
-                    Box(Modifier.size(48.dp).clip(CircleShape).background(KaamoColors.Forest), contentAlignment = Alignment.Center) {
-                        Text(initial, style = MaterialTheme.typography.titleLarge, color = KaamoColors.White)
+                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape)) {
+                    val editable = role == UserRole.Partner && onEditListing != null
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(shape)
+                            .then(if (editable) Modifier.clickable(role = Role.Button) { onEditListing?.invoke() } else Modifier)
+                            .padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                    ) {
+                        val initial = (userName?.trim()?.firstOrNull() ?: 'K').uppercaseChar().toString()
+                        Box(Modifier.size(48.dp).clip(CircleShape).background(KaamoColors.Forest), contentAlignment = Alignment.Center) {
+                            Text(initial, style = MaterialTheme.typography.titleLarge, color = KaamoColors.White)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(userName ?: "Kaamo user", style = MaterialTheme.typography.titleMedium)
+                            val mobile = formatMobile(userMobile)
+                            if (mobile != null) Text(mobile, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                            val kind = if (role == UserRole.Partner) "Service provider" else "Customer"
+                            val status = when (listingStatus) {
+                                "active" -> "Live"
+                                "pending" -> "Under review"
+                                "paused" -> "Paused by you"
+                                "suspended" -> "Suspended by Kaamo"
+                                "rejected" -> "Not approved"
+                                else -> null
+                            }
+                            Text(
+                                if (role == UserRole.Partner && status != null) com.kaamo.app.ui.i18n.tr(kind) + " · " + com.kaamo.app.ui.i18n.tr(status) else com.kaamo.app.ui.i18n.tr(kind),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = KaamoColors.Forest,
+                            )
+                        }
+                        if (editable) Icon(com.kaamo.app.ui.components.KaamoIcons.Chevron, contentDescription = "Edit my details", tint = KaamoColors.Muted)
                     }
-                    Column(Modifier.weight(1f)) {
-                        Text(userName ?: "Kaamo user", style = MaterialTheme.typography.titleMedium)
-                        val mobile = formatMobile(userMobile)
-                        if (mobile != null) Text(mobile, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                    if (onSignOut != null) {
+                        HorizontalDivider(color = KaamoColors.Border)
+                        Text(
+                            "Sign out",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = KaamoColors.Ink,
+                            modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { confirmSignOut = true }.padding(16.dp),
+                        )
                     }
                 }
                 Spacer(Modifier.height(28.dp))
@@ -134,11 +169,6 @@ fun AccountScreen(
             }
 
             // ---- Privacy (partners) ----
-            if (role == UserRole.Partner && onEditListing != null) {
-                SectionLabel("Your details")
-                OutlineButton(text = "Edit my details", onClick = onEditListing)
-                Spacer(Modifier.height(28.dp))
-            }
             if (role == UserRole.Partner) {
                 SectionLabel("Privacy")
                 Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
@@ -168,39 +198,30 @@ fun AccountScreen(
                 Spacer(Modifier.height(28.dp))
             }
 
-            // ---- Appearance ----
+            // ---- Preferences ----
+            SectionLabel("Preferences")
             if (onDarkModeChange != null) {
-                SectionLabel("Appearance")
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     Text("Dark mode", style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink, modifier = Modifier.weight(1f))
                     KaamoSwitch(checked = darkMode, onCheckedChange = onDarkModeChange)
                 }
-                Spacer(Modifier.height(28.dp))
             }
-
-            // ---- Language ----
-            SectionLabel("Language (Hindi / English)")
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(
-                    "Read legal notices in your language",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = KaamoColors.Ink,
-                    modifier = Modifier.weight(1f),
-                )
+                Text("App language", style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink, modifier = Modifier.weight(1f))
                 LanguageChip(language, onLanguageChange, onRequestLanguage)
             }
             Spacer(Modifier.height(28.dp))
 
             // ---- Legal ----
-            SectionLabel("Legal")
+            SectionLabel("Help and legal")
             LinkRow("Terms of Service") { open(LegalConfig.TERMS_URL) }
             LinkRow("Privacy Notice") { open(LegalConfig.PRIVACY_URL) }
             LinkRow(if (showFullNotice) "Hide: what Kaamo is" else "What Kaamo is, and is not") {
@@ -232,23 +253,27 @@ fun AccountScreen(
                 Spacer(Modifier.height(12.dp))
                 Text(LegalCopy.GRIEVANCE_SLA, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(16.dp))
-                OutlineButton(text = "Report a listing or raise a complaint", onClick = { mail("Complaint / report a listing") })
+                OutlineButton(text = "Report a problem", onClick = { mail("Complaint / report a listing") })
             }
             Spacer(Modifier.height(28.dp))
 
-            // ---- Sign out / delete account ----
-            if (onSignOut != null && signedIn != false) {
-                OutlineButton(text = "Sign out", onClick = onSignOut)
-                Spacer(Modifier.height(12.dp))
-            }
+            // ---- Delete account: last, on its own, in red ----
             if (onDeleteAccount != null && signedIn != false) {
-                OutlineButton(text = "Delete my account", onClick = { confirmDelete = true })
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Erases your profile, listing and history from Kaamo.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = KaamoColors.Muted,
-                )
+                SectionLabel("Delete account")
+                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Error.copy(alpha = 0.5f), shape).padding(16.dp)) {
+                    Text(
+                        "Erases your profile, listing and history from Kaamo. This cannot be undone.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = KaamoColors.Muted,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Box(
+                        Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, KaamoColors.Error, RoundedCornerShape(12.dp))
+                            .clickable(role = Role.Button) { confirmDelete = true },
+                        contentAlignment = Alignment.Center,
+                    ) { Text("Delete my account", style = MaterialTheme.typography.labelLarge, color = KaamoColors.Error) }
+                }
             }
             Spacer(Modifier.height(24.dp))
             Text(
@@ -259,6 +284,17 @@ fun AccountScreen(
             Spacer(Modifier.height(24.dp))
         }
         KaamoBottomBar(selectedIndex = 1, onDirectory = onOpenDirectory, onAccount = {})
+    }
+
+    if (confirmSignOut) {
+        AlertDialog(
+            onDismissRequest = { confirmSignOut = false },
+            containerColor = KaamoColors.White,
+            title = { Text("Sign out?", style = MaterialTheme.typography.titleLarge) },
+            text = { Text("You will need a new OTP to sign in again.", style = MaterialTheme.typography.bodyMedium) },
+            confirmButton = { TextButton(onClick = { confirmSignOut = false; onSignOut?.invoke() }) { Text("Sign out", color = KaamoColors.Error) } },
+            dismissButton = { TextButton(onClick = { confirmSignOut = false }) { Text("Cancel", color = KaamoColors.Muted) } },
+        )
     }
 
     if (confirmDelete) {
@@ -321,8 +357,10 @@ private fun LinkRow(label: String, onClick: () -> Unit) {
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink)
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink, modifier = Modifier.weight(1f))
+        Icon(com.kaamo.app.ui.components.KaamoIcons.Chevron, contentDescription = null, tint = KaamoColors.Muted)
     }
 }
 

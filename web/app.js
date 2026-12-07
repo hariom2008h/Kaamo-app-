@@ -71,7 +71,7 @@ const T = {
     closeLbl:"Close", reportTitle:"Report this listing", r_stolen_or_illegal:"Stolen or illegal vehicle", r_fake:"Fake or fraudulent listing", r_unsafe_use:"Unsafe or prohibited use", r_wrong_info:"Wrong information", r_other:"Something else",
     details:"Details (optional)", submit:"Submit", reported:"Thank you. We will review this report.",
     account:"Account", yourPhone:"Show my number to customers", lastChange:"Last changed: ", removeListing:"Remove my listing", removeAsk:"Remove your listing? You can register again later.", removed:"Your listing has been removed.",
-    welcomeBack:"Welcome back", signOut:"Sign out", haveAccount:"Already registered? Sign in", noAccount:"No account found for this login. Please choose how you want to use Kaamo.", listingStatus:"Listing status", stPending:"Under review", stActive:"Live", stSuspended:"Suspended by Kaamo", stPaused:"Paused by you", pauseListing:"Pause listing", resumeListing:"Resume listing", pauseNote:"While paused, you will not show in search. You can resume anytime.", pausedOk:"Listing paused.", resumedOk:"Listing is live again.", pauseFail:"Could not change the listing. Please try again.", stRejected:"Not approved", deleteAcc:"Delete my account", deleteAsk:"Delete your account permanently? Your profile, listing and history will be erased and this cannot be undone.", deleted:"Your account has been deleted.", deleteFail:"Could not delete the account. Please try again.", deleteNote:"Erases your profile, listing and history from Kaamo.", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
+    welcomeBack:"Welcome back", nAppr:"Your listing is approved", nApprB:"Your listing is now live and shows in search.", nRej:"Your listing was not approved", nRejB:"Please edit your details and send them again.", nSusp:"Your listing is paused by Kaamo", nSuspB:"Your listing does not show in search. Contact us if this is a mistake.", ok:"OK", signOut:"Sign out", haveAccount:"Already registered? Sign in", noAccount:"No account found for this login. Please choose how you want to use Kaamo.", listingStatus:"Listing status", stPending:"Under review", stActive:"Live", stSuspended:"Suspended by Kaamo", stPaused:"Paused by you", pauseListing:"Pause listing", resumeListing:"Resume listing", pauseNote:"While paused, you will not show in search. You can resume anytime.", pausedOk:"Listing paused.", resumedOk:"Listing is live again.", pauseFail:"Could not change the listing. Please try again.", stRejected:"Not approved", deleteAcc:"Delete my account", deleteAsk:"Delete your account permanently? Your profile, listing and history will be erased and this cannot be undone.", deleted:"Your account has been deleted.", deleteFail:"Could not delete the account. Please try again.", deleteNote:"Erases your profile, listing and history from Kaamo.", help:"Help & legal", grievance:"Grievance Officer", grievanceSla:"We acknowledge every complaint within 24 hours and aim to resolve it within 15 days.",
     directory:"Directory", myListing:"Your listing", saved:"Saved.", fail:"Something went wrong. Try again.",
     policyTitle:"Our terms have changed", policyAnnual:"Yearly reminder: please review our Terms of Use, Privacy Notice and Listing & Safety Rules.", policyNew:"We have updated our Terms of Use, Privacy Notice or Rules. Please review the changes.", policyWhat:"What changed", policyAgree:"I have read and agree to the updated Terms of Use, Privacy Notice and Listing & Safety Rules.", policyAccept:"Accept and continue",
     inviteBanner:"You have been invited to list on Kaamo", inviteInvalid:"This invite link is not valid or has expired.", inviteMobile:"This invite is for a different mobile number.", inviteRequired:"Listing is by invitation only right now.", yes:"Yes", no:"No", pickOne:"Select…",
@@ -115,7 +115,7 @@ const T = {
     closeLbl:"बंद करें", reportTitle:"इस लिस्टिंग की रिपोर्ट करें", r_stolen_or_illegal:"चोरी या अवैध वाहन", r_fake:"नकली या धोखाधड़ी वाली लिस्टिंग", r_unsafe_use:"असुरक्षित या प्रतिबंधित उपयोग", r_wrong_info:"गलत जानकारी", r_other:"कुछ और",
     details:"विवरण (वैकल्पिक)", submit:"भेजें", reported:"धन्यवाद। हम इस रिपोर्ट की जाँच करेंगे।",
     account:"अकाउंट", yourPhone:"ग्राहकों को मेरा नंबर दिखाएँ", lastChange:"आख़िरी बदलाव: ", removeListing:"मेरी लिस्टिंग हटाएँ", removeAsk:"अपनी लिस्टिंग हटाएँ? आप बाद में फिर रजिस्टर कर सकते हैं।", removed:"आपकी लिस्टिंग हटा दी गई है।",
-    welcomeBack:"वापसी पर स्वागत है", signOut:"साइन आउट", haveAccount:"पहले से रजिस्टर्ड हैं? साइन इन करें", noAccount:"इस लॉगिन से कोई अकाउंट नहीं मिला। कृपया चुनें कि आप Kaamo कैसे इस्तेमाल करेंगे।", listingStatus:"लिस्टिंग की स्थिति", stPending:"जाँच में है", stActive:"चालू है", stSuspended:"Kaamo ने रोकी है", stPaused:"आपने रोकी है", pauseListing:"लिस्टिंग रोकें", resumeListing:"लिस्टिंग फिर चालू करें", pauseNote:"रोकने पर आप सर्च में नहीं दिखेंगे। जब चाहें दोबारा चालू कर सकते हैं।", pausedOk:"लिस्टिंग रोक दी गई।", resumedOk:"लिस्टिंग फिर चालू हो गई।", pauseFail:"लिस्टिंग बदली नहीं जा सकी। कृपया दोबारा कोशिश करें।", stRejected:"मंज़ूर नहीं हुई", deleteAcc:"मेरा अकाउंट डिलीट करें", deleteAsk:"अपना अकाउंट हमेशा के लिए डिलीट करें? आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास मिट जाएँगे और यह वापस नहीं हो सकेगा।", deleted:"आपका अकाउंट डिलीट हो गया है।", deleteFail:"अकाउंट डिलीट नहीं हो सका। कृपया दोबारा कोशिश करें।", deleteNote:"आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास Kaamo से मिटा देता है।", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
+    welcomeBack:"वापसी पर स्वागत है", nAppr:"आपकी लिस्टिंग मंज़ूर हो गई", nApprB:"आपकी लिस्टिंग अब चालू है और सर्च में दिख रही है।", nRej:"आपकी लिस्टिंग मंज़ूर नहीं हुई", nRejB:"कृपया अपनी जानकारी सुधारकर दोबारा भेजें।", nSusp:"Kaamo ने आपकी लिस्टिंग रोकी है", nSuspB:"आपकी लिस्टिंग सर्च में नहीं दिख रही। गलती लगे तो हमसे संपर्क करें।", ok:"ठीक है", signOut:"साइन आउट", haveAccount:"पहले से रजिस्टर्ड हैं? साइन इन करें", noAccount:"इस लॉगिन से कोई अकाउंट नहीं मिला। कृपया चुनें कि आप Kaamo कैसे इस्तेमाल करेंगे।", listingStatus:"लिस्टिंग की स्थिति", stPending:"जाँच में है", stActive:"चालू है", stSuspended:"Kaamo ने रोकी है", stPaused:"आपने रोकी है", pauseListing:"लिस्टिंग रोकें", resumeListing:"लिस्टिंग फिर चालू करें", pauseNote:"रोकने पर आप सर्च में नहीं दिखेंगे। जब चाहें दोबारा चालू कर सकते हैं।", pausedOk:"लिस्टिंग रोक दी गई।", resumedOk:"लिस्टिंग फिर चालू हो गई।", pauseFail:"लिस्टिंग बदली नहीं जा सकी। कृपया दोबारा कोशिश करें।", stRejected:"मंज़ूर नहीं हुई", deleteAcc:"मेरा अकाउंट डिलीट करें", deleteAsk:"अपना अकाउंट हमेशा के लिए डिलीट करें? आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास मिट जाएँगे और यह वापस नहीं हो सकेगा।", deleted:"आपका अकाउंट डिलीट हो गया है।", deleteFail:"अकाउंट डिलीट नहीं हो सका। कृपया दोबारा कोशिश करें।", deleteNote:"आपकी प्रोफ़ाइल, लिस्टिंग और इतिहास Kaamo से मिटा देता है।", help:"सहायता और कानूनी", grievance:"शिकायत अधिकारी", grievanceSla:"हम हर शिकायत की 24 घंटे में पावती देते हैं और 15 दिनों में निपटाने का लक्ष्य रखते हैं।",
     directory:"डायरेक्टरी", myListing:"आपकी लिस्टिंग", saved:"सेव हो गया।", fail:"कुछ गड़बड़ हुई। फिर कोशिश करें।",
     policyTitle:"हमारी शर्तें बदली हैं", policyAnnual:"सालाना याद-दिहानी: कृपया हमारी उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम एक बार देख लें।", policyNew:"हमने उपयोग की शर्तें, गोपनीयता सूचना या नियम अपडेट किए हैं। कृपया बदलाव देखें।", policyWhat:"क्या बदला", policyAgree:"मैंने अपडेट की गई उपयोग की शर्तें, गोपनीयता सूचना और लिस्टिंग व सुरक्षा नियम पढ़ लिए हैं और सहमत हूँ।", policyAccept:"स्वीकार करें और आगे बढ़ें",
     inviteBanner:"आपको Kaamo पर लिस्ट होने का न्योता मिला है", inviteInvalid:"यह इनवाइट लिंक सही नहीं है या समाप्त हो गया है।", inviteMobile:"यह इनवाइट किसी दूसरे मोबाइल नंबर के लिए है।", inviteRequired:"अभी लिस्टिंग केवल इनवाइट से होती है।", yes:"हाँ", no:"नहीं", pickOne:"चुनें…",
@@ -200,7 +200,7 @@ const api = {
       return true;
     } catch(e){ return false; }
   },
-  clear(){ this.session = null; store.del("kaamo.session"); bridge("clearSession"); },
+  clear(){ this.session = null; store.del("kaamo.session"); store.del("kaamo.lastStatus"); bridge("clearSession"); },
   get signedIn(){ return !!(this.session && this.session.access_token); },
   async raw(path, body, bearer){
     const headers = { "apikey":CFG.anonKey, "Content-Type":"application/json", "Authorization":"Bearer " + (bearer || CFG.anonKey) };
@@ -716,7 +716,6 @@ const views = {
         <div class="spread"><div class="grow"><div class="name">${esc(p.full_name)}</div><div class="meta">${esc(catName(c))}${p.sub_categories && p.sub_categories.length ? " · " + esc(p.sub_categories.map(x => subLabel(p.service_category, x)).join(", ")) : ""}${p.extra_categories && p.extra_categories.length ? " · " + esc(p.extra_categories.map(x => catName(catBy(x) || {label_en:x, label_hi:x})).join(", ")) : ""}</div>${p.services_text ? `<div class="meta">${esc(p.services_text)}</div>` : ""}</div>${p.distance_km != null ? `<span class="chip ok">${p.distance_km} ${esc(t("away"))}</span>` : ""}</div>
         <div class="meta">${esc([p.village, p.district].filter(Boolean).join(", "))}${p.indicative_rate ? " · " + esc(p.indicative_rate) : ""}</div>
         ${extrasHtml(p)}
-        <div class="row wrap"><span class="phone">${esc(p.masked_phone || "")}</span><span class="chip">${esc(t("selfDecl"))}</span></div>
         <div class="row"><button class="btn sm grow" data-call="${esc(p.id)}">${esc(t("call"))}</button><button class="btn ghost sm" data-report="${esc(p.id)}">${esc(t("report"))}</button></div></div>`;
     };
     let cards;
@@ -899,7 +898,20 @@ async function enterDirectory(){
   go("directory");
   loadPartners();
   S.myStatus = null;
-  if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => { S.myStatus = r && r.data ? r.data.status : null; if (S.screen === "directory") render(); });
+  if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => {
+    S.myStatus = r && r.data ? r.data.status : null; if (S.screen === "directory") render();
+    statusNotice(S.myStatus);
+  });
+}
+
+// Tell a provider once when the admin approved, rejected or suspended the listing (in-app message, no push).
+function statusNotice(now){
+  if (!now || now === "removed") return;
+  let before = null; try { before = store.get("kaamo.lastStatus"); } catch(e){}
+  store.set("kaamo.lastStatus", now);
+  if (!before || before === now || !["active","rejected","suspended"].includes(now)) return;
+  const k = { active:["nAppr","nApprB"], rejected:["nRej","nRejB"], suspended:["nSusp","nSuspB"] }[now];
+  openSheet(`<div class="stack"><h2>${esc(t(k[0]))}</h2><p>${esc(t(k[1]))}</p><button class="btn" data-close="1">${esc(t("ok"))}</button></div>`);
 }
 
 const otpWait = () => Math.max(0, 30 - Math.floor((Date.now() - (S.otpAt || 0)) / 1000));
