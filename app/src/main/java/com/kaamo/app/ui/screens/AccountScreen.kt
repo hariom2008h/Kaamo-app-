@@ -76,6 +76,9 @@ fun AccountScreen(
     signedIn: Boolean? = null,
     userName: String? = null,
     userMobile: String? = null,
+    userEmail: String? = null,
+    /** Customers edit their name and e-mail here; calls back with true when the server saved it. */
+    onSaveProfile: ((name: String, email: String, done: (Boolean) -> Unit) -> Unit)? = null,
     onSignIn: (() -> Unit)? = null,
     /** Provider listing status from the server: pending / active / paused / suspended / rejected (null = unknown). */
     listingStatus: String? = null,
@@ -84,6 +87,7 @@ fun AccountScreen(
     var confirmRemove by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmSignOut by remember { mutableStateOf(false) }
+    var editDetails by remember { mutableStateOf(false) }
     var showFullNotice by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(16.dp)
 
@@ -112,11 +116,12 @@ fun AccountScreen(
             if (signedIn == true) {
                 SectionLabel("Account")
                 Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape)) {
-                    val editable = role == UserRole.Partner && onEditListing != null
+                    val customerEdit = role != UserRole.Partner && onSaveProfile != null
+                    val editable = (role == UserRole.Partner && onEditListing != null) || customerEdit
                     Row(
                         Modifier.fillMaxWidth()
                             .clip(shape)
-                            .then(if (editable) Modifier.clickable(role = Role.Button) { onEditListing?.invoke() } else Modifier)
+                            .then(if (editable) Modifier.clickable(role = Role.Button) { if (customerEdit) editDetails = true else onEditListing?.invoke() } else Modifier)
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -315,6 +320,51 @@ fun AccountScreen(
             },
             dismissButton = {
                 TextButton(onClick = { confirmDelete = false }) { Text("Cancel", color = KaamoColors.Muted) }
+            },
+        )
+    }
+
+    if (editDetails && onSaveProfile != null) {
+        var name by remember { mutableStateOf(userName.orEmpty()) }
+        var mail by remember { mutableStateOf(userEmail.orEmpty()) }
+        var saving by remember { mutableStateOf(false) }
+        val mailOk = mail.isBlank() || Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$").matches(mail.trim())
+        AlertDialog(
+            onDismissRequest = { if (!saving) editDetails = false },
+            containerColor = KaamoColors.White,
+            title = { Text("Edit my details", style = MaterialTheme.typography.titleLarge) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    com.kaamo.app.ui.components.KaamoTextField(
+                        value = name,
+                        onValueChange = { if (it.length <= 80) name = it },
+                        label = "Full name",
+                    )
+                    com.kaamo.app.ui.components.KaamoTextField(
+                        value = mail,
+                        onValueChange = { if (it.length <= 120) mail = it },
+                        label = "Email (optional)",
+                        isError = !mailOk,
+                        supportingText = if (!mailOk) "Enter a valid email or leave it empty." else null,
+                        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+                    )
+                    val mobile = formatMobile(userMobile)
+                    if (mobile != null) {
+                        Text(mobile, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = !saving && name.trim().length >= 2 && mailOk,
+                    onClick = {
+                        saving = true
+                        onSaveProfile(name.trim(), mail.trim()) { ok -> saving = false; if (ok) editDetails = false }
+                    },
+                ) { Text(if (saving) "Saving…" else "Save", color = KaamoColors.Forest) }
+            },
+            dismissButton = {
+                TextButton(enabled = !saving, onClick = { editDetails = false }) { Text("Cancel", color = KaamoColors.Muted) }
             },
         )
     }

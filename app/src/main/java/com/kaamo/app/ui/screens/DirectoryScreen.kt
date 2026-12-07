@@ -66,6 +66,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import com.kaamo.app.ui.i18n.Text
@@ -128,7 +130,7 @@ fun DirectoryScreen(
     contacts: ContactRepository,
     onOpenAccount: () -> Unit,
     onSignIn: (() -> Unit)? = null,
-    onReport: suspend (partnerId: String, reason: ReportReason) -> Boolean,
+    onReport: suspend (partnerId: String, reason: ReportReason, details: String?) -> Boolean,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -468,11 +470,11 @@ fun DirectoryScreen(
         ReportSheet(
             partnerName = partner.name,
             onDismiss = { reporting = null },
-            onSubmit = { reason ->
+            onSubmit = { reason, details ->
                 reporting = null
                 scope.launch {
                     // Say "received" only when the server really accepted the report.
-                    val sent = onReport(partner.id, reason)
+                    val sent = onReport(partner.id, reason, details)
                     snackbar.showSnackbar(
                         com.kaamo.app.ui.i18n.tr(
                             if (sent) "Report received. We acknowledge every report within 24 hours."
@@ -660,9 +662,13 @@ private fun PreCallSheet(
 private fun ReportSheet(
     partnerName: String,
     onDismiss: () -> Unit,
-    onSubmit: (ReportReason) -> Unit,
+    onSubmit: (ReportReason, String?) -> Unit,
 ) {
     var reason by remember { mutableStateOf<ReportReason?>(null) }
+    var details by remember { mutableStateOf("") }
+    // "Something else" has no ready-made reason, so the person must say what is wrong in their own words.
+    val needsText = reason == ReportReason.Other
+    val canSend = reason != null && (!needsText || details.trim().length >= 3)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -677,8 +683,32 @@ private fun ReportSheet(
             ReportReason.entries.forEach { option ->
                 RadioOption(label = option.label, selected = reason == option, onClick = { reason = option })
             }
+            if (needsText) {
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = details,
+                    onValueChange = { if (it.length <= 500) details = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    minLines = 3,
+                    maxLines = 5,
+                    shape = RoundedCornerShape(16.dp),
+                    placeholder = { Text("Tell us what is wrong", color = KaamoColors.Muted) },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(color = KaamoColors.Ink),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = KaamoColors.Forest,
+                        unfocusedBorderColor = KaamoColors.Border,
+                        focusedContainerColor = KaamoColors.White,
+                        unfocusedContainerColor = KaamoColors.White,
+                        cursorColor = KaamoColors.Forest,
+                    ),
+                )
+            }
             Spacer(Modifier.height(16.dp))
-            GradientButton(text = "Submit report", enabled = reason != null, onClick = { reason?.let(onSubmit) })
+            GradientButton(
+                text = "Submit report",
+                enabled = canSend,
+                onClick = { reason?.let { r -> onSubmit(r, if (r == ReportReason.Other) details.trim() else null) } },
+            )
             TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text("Cancel", color = KaamoColors.Muted)
             }
