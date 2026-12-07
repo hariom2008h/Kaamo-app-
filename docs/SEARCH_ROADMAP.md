@@ -167,5 +167,19 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   `ui/components/KaamoIcons.kt`, because Mic is not in the core Material icon set), filter menu uses Check icon, active filter uses
   `RemovableChip` with Close icon, 📍 removed. Web: ✅/📍/← replaced by inline SVG (`.ic` class). Rule: use vector icons only, never emoji.
 
+- 2026-12-07: Owner UX batch (all on branch `feat/ux-batch`, merged after CI):
+  1) Pre-call sheet shows ONE language (app language) instead of EN + HI stacked.
+  2+5) Settings (`AccountScreen.kt`): account card shows "Service provider / Customer" (+ listing status for providers), tapping the card edits details
+  (providers; chevron), "Sign out" is inside the card and asks for confirmation; groups: Account, Privacy, Preferences (dark mode, App language),
+  Help and legal (chevron rows), Grievance Officer (button text shortened so it no longer clips), "Delete account" last in a red-bordered box.
+  3) Provider cards no longer show the masked phone or the "Self-declared by provider" chip (disclaimer lives in the one-line text above the list
+  and in the pre-call sheet). Web card too.
+  4) In-app status message: when the listing changes to active / rejected / suspended the provider sees a dialog ONCE (baseline stored locally:
+  Android `AppPrefs.lastStatus`, web `kaamo.lastStatus`; baseline "pending" is stored at first open, cleared on sign out). No push, no Firebase
+  (owner chose this; Firebase FCM is the later option if ever needed). Needs `AccountRepository.listingStatus()` (get_my_partner).
+  6) Directory: the 3-dot menu is gone; a filter icon in the search bar opens a bottom sheet list; active filter shows as a removable chip.
+  7) Results screen: short heading ("JCB · 3 near you"), one-line disclaimer, simple empty state with ONE button (widen radius).
+  Not tested on a phone yet. Pause listing exists on web only (Android toggle hides the listing).
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

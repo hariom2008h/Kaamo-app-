@@ -117,6 +117,17 @@ fun KaamoNavHost(inviteCode: String? = null) {
         if (rows != null) partners = rows
     }
 
+    // Tell a provider once when the admin approved, rejected or suspended the listing (in-app message, no push).
+    var statusNotice by remember { mutableStateOf<String?>(null) }
+    val signedNow = services.api?.signedIn
+    LaunchedEffect(signedNow, reloadKey) {
+        if (signedNow != true || services.api?.role != UserRole.Partner.name) return@LaunchedEffect
+        val now = services.account.listingStatus() ?: return@LaunchedEffect
+        val before = AppPrefs.lastStatus(context)
+        if (before != null && before != now && now in setOf("active", "rejected", "suspended")) statusNotice = now
+        if (now != "removed") AppPrefs.setLastStatus(context, now)
+    }
+
     fun record(type: ConsentType, action: ConsentAction, version: String) {
         scope.launch { services.consent.record(ConsentEvent(type, action, version, vm.language.code)) }
     }
@@ -134,6 +145,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
 
     fun signOutToStart() {
         services.api?.clearSession()
+        AppPrefs.setLastStatus(context, null)
         com.kaamo.app.ui.i18n.Lang.reset(context)
         android.webkit.WebStorage.getInstance().deleteAllData()   // forget the page's saved language so it starts at language selection
         nav.navigate(if (services.api != null) Routes.ONBOARD else Routes.ROLE) { popUpTo(nav.graph.id) { inclusive = true } }
@@ -158,6 +170,20 @@ fun KaamoNavHost(inviteCode: String? = null) {
         scope.launch {
             if (!services.account.setPhoneVisible(value)) toast("Couldn't update. Check your internet.")
         }
+    }
+
+    statusNotice?.let { st ->
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { statusNotice = null },
+            containerColor = com.kaamo.app.ui.theme.KaamoColors.White,
+            title = { com.kaamo.app.ui.i18n.Text(when (st) { "active" -> "Your listing is approved"; "rejected" -> "Your listing was not approved"; else -> "Your listing is paused by Kaamo" }) },
+            text = { com.kaamo.app.ui.i18n.Text(when (st) {
+                "active" -> "Your listing is now live and shows in search."
+                "rejected" -> "Please edit your details and send them again."
+                else -> "Your listing does not show in search. Contact us if this is a mistake."
+            }) },
+            confirmButton = { androidx.compose.material3.TextButton(onClick = { statusNotice = null }) { com.kaamo.app.ui.i18n.Text("OK") } },
+        )
     }
 
     NavHost(
@@ -409,9 +435,11 @@ fun KaamoNavHost(inviteCode: String? = null) {
 
         composable(Routes.ACCOUNT) {
             var profile by remember { mutableStateOf<Pair<String?, String?>?>(null) }
+            var listingStatus by remember { mutableStateOf<String?>(null) }
             val signedInNow = services.api?.signedIn
-            LaunchedEffect(signedInNow) { if (signedInNow == true) profile = services.account.profile() }
+            LaunchedEffect(signedInNow) { if (signedInNow == true) { profile = services.account.profile(); listingStatus = services.account.listingStatus() } }
             AccountScreen(
+                listingStatus = listingStatus,
                 signedIn = signedInNow,
                 userName = profile?.first,
                 userMobile = profile?.second,

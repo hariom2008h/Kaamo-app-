@@ -139,7 +139,7 @@ fun DirectoryScreen(
     var pending by remember { mutableStateOf<Partner?>(null) }
     var busy by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf<Partner?>(null) }
-    var menuOpen by remember { mutableStateOf(false) }
+    var filterSheet by remember { mutableStateOf(false) }
     var placeSheet by remember { mutableStateOf(false) }
 
     val requestLocation = rememberLocationRequester { fix ->
@@ -246,37 +246,6 @@ fun DirectoryScreen(
                 if (onSignIn != null) {
                     TextButton(onClick = onSignIn) { Text("Sign in", color = KaamoColors.Forest, style = MaterialTheme.typography.labelLarge) }
                 }
-                Box {
-                    IconButton(onClick = { menuOpen = true }) {
-                        Icon(Icons.Filled.MoreVert, contentDescription = "Filters and settings", tint = KaamoColors.Ink)
-                    }
-                    DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                        Text(
-                            "Filter by work",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = KaamoColors.Muted,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-                        )
-                        DropdownMenuItem(
-                            text = { Text("All") },
-                            leadingIcon = { if (filter == null) Icon(Icons.Filled.Check, contentDescription = "Selected") else Spacer(Modifier.size(24.dp)) },
-                            onClick = { filter = null; menuOpen = false },
-                        )
-                        ServiceCategory.selectable.forEach { type ->
-                            DropdownMenuItem(
-                                text = { Text(type.filterLabel) },
-                                leadingIcon = { if (filter == type) Icon(Icons.Filled.Check, contentDescription = "Selected") else Spacer(Modifier.size(24.dp)) },
-                                onClick = { filter = type; menuOpen = false },
-                            )
-                        }
-                        HorizontalDivider()
-                        DropdownMenuItem(
-                            text = { Text("Settings") },
-                            leadingIcon = { Icon(Icons.Filled.Settings, contentDescription = null) },
-                            onClick = { menuOpen = false; onOpenAccount() },
-                        )
-                    }
-                }
             }
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("Find a ", style = MaterialTheme.typography.titleLarge)
@@ -308,12 +277,20 @@ fun DirectoryScreen(
                 placeholder = "Search work, name or place",
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = "Search") },
                 trailingIcon = {
-                    Icon(
-                        com.kaamo.app.ui.components.KaamoIcons.Mic,
-                        contentDescription = "Speak to search",
-                        tint = KaamoColors.Muted,
-                        modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { listen() }.padding(10.dp).size(24.dp),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            com.kaamo.app.ui.components.KaamoIcons.Tune,
+                            contentDescription = "Filter by work",
+                            tint = if (filter != null) KaamoColors.Forest else KaamoColors.Muted,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { filterSheet = true }.padding(10.dp).size(24.dp),
+                        )
+                        Icon(
+                            com.kaamo.app.ui.components.KaamoIcons.Mic,
+                            contentDescription = "Speak to search",
+                            tint = KaamoColors.Muted,
+                            modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(role = Role.Button) { listen() }.padding(10.dp).size(24.dp),
+                        )
+                    }
                 },
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             )
@@ -365,18 +342,18 @@ fun DirectoryScreen(
             ) {
                 if (outcome != null) {
                     item {
-                        val far = results.filter { it.isExact }.mapNotNull { it.distanceKm }.maxOrNull()
                         Text(
-                            text = if (Lang.hindi) "आपने खोजा: $q — आपके पास के ${outcome.exactCount} लोग" + ((radiusNow ?: far)?.let { " ($it किमी में)" } ?: "")
-                            else "You searched: $q — ${outcome.exactCount} people near you" + ((radiusNow ?: far)?.let { " (within $it km)" } ?: ""),
+                            text = if (Lang.hindi) (if (outcome.exactCount > 0) "$q · ${outcome.exactCount} लोग पास में" else "$q · कोई नहीं मिला")
+                            else (if (outcome.exactCount > 0) "$q · ${outcome.exactCount} near you" else "$q · none found"),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
                 }
                 item {
                     Text(
-                        text = (if (results.any { it.distanceKm != null }) "Nearest first (no ads)" else "Listed alphabetically") +
-                            "  ·  " + LegalCopy.DIRECTORY_ONLY_SHORT,
+                        text = if (Lang.hindi)
+                            (if (results.any { it.distanceKm != null }) "सबसे पास वाले पहले" else "वर्णमाला क्रम में") + "  ·  Kaamo सिर्फ़ डायरेक्टरी है, किसी की जाँच नहीं करता।"
+                        else (if (results.any { it.distanceKm != null }) "Nearest first" else "Listed A to Z") + "  ·  Kaamo is a directory only. We do not verify anyone.",
                         style = MaterialTheme.typography.labelMedium,
                         color = KaamoColors.Muted,
                     )
@@ -413,8 +390,7 @@ fun DirectoryScreen(
                 } else if (results.isEmpty()) {
                     item {
                         Text(
-                            text = if (outcome != null) "No one found for this yet. We have noted your search. Try a simpler word like thresher or JCB."
-                            else "No one found. Try a different search or filter.",
+                            text = if (outcome != null) "No one found nearby." else "No one found. Try a different search or filter.",
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(vertical = 32.dp),
                         )
@@ -426,7 +402,7 @@ fun DirectoryScreen(
                     if (outcome != null && exact.isEmpty()) {
                         item {
                             Text(
-                                "No exact match for this yet. We have noted your search.",
+                                "No exact match. Similar providers are below.",
                                 style = MaterialTheme.typography.bodyLarge,
                                 modifier = Modifier.padding(vertical = 8.dp),
                             )
@@ -459,6 +435,10 @@ fun DirectoryScreen(
                     }
                 }
             }
+        }
+
+        if (filterSheet) {
+            FilterSheet(selected = filter, onPick = { filter = it; filterSheet = false }, onDismiss = { filterSheet = false })
         }
 
         AnimatedVisibility(
@@ -545,13 +525,7 @@ fun DirectoryScreen(
 private fun WidenButton(radiusNow: Int?, onPick: (Int?) -> Unit) {
     val next: Int? = when (radiusNow) { 15 -> 25; 25 -> 50; else -> null }
     if (radiusNow == null) return
-    TextButton(onClick = { onPick(next) }) {
-        Text(
-            if (next != null) "Search up to $next km" else "Search everywhere",
-            color = KaamoColors.Forest,
-            style = MaterialTheme.typography.labelLarge,
-        )
-    }
+    GradientButton(text = if (next != null) "Search up to $next km" else "Search everywhere", onClick = { onPick(next) }, height = 48.dp)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -600,18 +574,6 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
-        Spacer(Modifier.height(6.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.Phone, contentDescription = null, tint = KaamoColors.Muted, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(4.dp))
-            Text(partner.maskedPhone, style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Ink)
-        }
-
-        Spacer(Modifier.height(12.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StaticChip("Self-declared by provider", icon = Icons.Filled.Info)
-        }
-
         if (partner.indicativeRate != null) {
             Spacer(Modifier.height(12.dp))
             Text(
@@ -622,6 +584,33 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
 
         Spacer(Modifier.height(16.dp))
         GradientButton(text = "Call", onClick = onCall, height = 48.dp)
+    }
+}
+
+/** Work-type filter: a plain list in a bottom sheet (opened from the filter icon in the search bar). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun FilterSheet(selected: ServiceCategory?, onPick: (ServiceCategory?) -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        containerColor = KaamoColors.White,
+        shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+    ) {
+        Column(Modifier.padding(bottom = 24.dp)) {
+            Text("Filter by work", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+            @Composable
+            fun row(label: String, on: Boolean, onClick: () -> Unit) {
+                Row(
+                    Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onClick).padding(horizontal = 24.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f), color = if (on) KaamoColors.Forest else KaamoColors.Ink)
+                    if (on) Icon(Icons.Filled.Check, contentDescription = "Selected", tint = KaamoColors.Forest)
+                }
+            }
+            row("All", selected == null) { onPick(null) }
+            ServiceCategory.selectable.forEach { type -> row(type.filterLabel, selected == type) { onPick(type) } }
+        }
     }
 }
 
@@ -644,19 +633,13 @@ private fun PreCallSheet(
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Text("Before you call $partnerName", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(12.dp))
-            Text(LegalCopy.PRECALL_EN, style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink)
-            Spacer(Modifier.height(10.dp))
-            Text(LegalCopy.PRECALL_HI, style = MaterialTheme.typography.bodyMedium)
+            // One language only: the app language (no English + Hindi stacked on top of each other).
+            Text(if (Lang.hindi) LegalCopy.PRECALL_HI else LegalCopy.PRECALL_EN, style = MaterialTheme.typography.bodyLarge, color = KaamoColors.Ink)
             Spacer(Modifier.height(16.dp))
             CheckOption(
-                label = LegalCopy.PRECALL_CHECK_EN,
+                label = if (Lang.hindi) LegalCopy.PRECALL_CHECK_HI else LegalCopy.PRECALL_CHECK_EN,
                 checked = acknowledged,
                 onCheckedChange = { acknowledged = it },
-            )
-            Text(
-                text = LegalCopy.PRECALL_CHECK_HI,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(start = 48.dp),
             )
             Spacer(Modifier.height(20.dp))
             GradientButton(

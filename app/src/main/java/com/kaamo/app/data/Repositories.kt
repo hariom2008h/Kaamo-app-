@@ -85,6 +85,8 @@ interface AccountRepository {
     suspend fun existingRole(): UserRole? = null
     /** True for a provider who signed up but never finished the listing form (no listing row at all). */
     suspend fun providerFormPending(): Boolean = false
+    /** Status of this provider's listing (pending / active / paused / suspended / rejected / removed), null if none or unknown. */
+    suspend fun listingStatus(): String? = null
     /** Permanently erases the signed-in account. */
     suspend fun deleteAccount(): Boolean
     /** Name and mobile of the signed-in account, for the Settings card (null if not available). */
