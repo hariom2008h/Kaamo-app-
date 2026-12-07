@@ -131,6 +131,7 @@ fun DirectoryScreen(
     onOpenAccount: () -> Unit,
     onSignIn: (() -> Unit)? = null,
     onReport: suspend (partnerId: String, reason: ReportReason, details: String?) -> Boolean,
+    notice: com.kaamo.app.data.AppNotice? = null,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -247,6 +248,20 @@ fun DirectoryScreen(
                 Spacer(Modifier.weight(1f))
                 if (onSignIn != null) {
                     TextButton(onClick = onSignIn) { Text("Sign in", color = KaamoColors.Forest, style = MaterialTheme.typography.labelLarge) }
+                }
+            }
+            notice?.let { n ->
+                val msg = if (com.kaamo.app.ui.i18n.Lang.hindi) n.hi.ifBlank { n.en } else n.en.ifBlank { n.hi }
+                if (msg.isNotBlank()) {
+                    androidx.compose.material3.Text(
+                        msg,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (n.warn) androidx.compose.ui.graphics.Color(0xFF7A5200) else androidx.compose.ui.graphics.Color(0xFF0F3D2E),
+                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (n.warn) androidx.compose.ui.graphics.Color(0xFFFFF7E0) else androidx.compose.ui.graphics.Color(0xFFE6F4EE))
+                            .padding(12.dp),
+                    )
                 }
             }
             Row(Modifier.padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically) {

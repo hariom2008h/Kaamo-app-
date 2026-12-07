@@ -76,7 +76,12 @@ enum class ReportReason(val code: String, val label: String) {
     Other("other", "Something else"),
 }
 
+/** Announcement set in the admin console (shown at the top of the directory). */
+data class AppNotice(val en: String, val hi: String, val warn: Boolean)
+
 interface AccountRepository {
+    /** The current announcement, or null when there is none (or it could not be loaded). */
+    suspend fun appNotice(): AppNotice? = null
     suspend fun saveCustomer(registration: CustomerRegistration): Boolean
     suspend fun savePartner(registration: PartnerRegistration): Boolean
     suspend fun setPhoneVisible(visible: Boolean): Boolean

@@ -252,6 +252,17 @@ class SupabaseAccountRepository(private val api: SupabaseApi) : AccountRepositor
         } catch (e: org.json.JSONException) { null }
     }
 
+    override suspend fun appNotice(): com.kaamo.app.data.AppNotice? {
+        val r = api.rpc("get_app_notice")
+        if (!r.ok || !r.body.trimStart().startsWith("{")) return null
+        return try {
+            val j = JSONObject(r.body)
+            if (!j.optBoolean("active", false)) return null
+            val en = j.optString("en"); val hi = j.optString("hi")
+            if (en.isBlank() && hi.isBlank()) null else com.kaamo.app.data.AppNotice(en, hi, j.optString("level") == "warn")
+        } catch (e: org.json.JSONException) { null }
+    }
+
     override suspend fun email(): String? {
         val r = api.rpc("my_account")
         if (!r.ok) return null

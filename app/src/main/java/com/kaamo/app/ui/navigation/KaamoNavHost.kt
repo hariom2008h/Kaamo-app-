@@ -418,7 +418,10 @@ fun KaamoNavHost(inviteCode: String? = null) {
         }
 
         composable(Routes.DIRECTORY) {
+            var notice by remember { mutableStateOf<com.kaamo.app.data.AppNotice?>(null) }
+            LaunchedEffect(reloadKey) { notice = services.account.appNotice() }
             DirectoryScreen(
+                notice = notice,
                 partners = partners,
                 search = { q, c, r -> services.partners.search(q, userLocation, c, r) },
                 voicePick = { guesses -> services.partners.voicePick(guesses) },

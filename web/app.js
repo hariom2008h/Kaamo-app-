@@ -323,6 +323,7 @@ const repo = {
         village: a.village || a.hamlet || null, town: a.town || a.city || null, suburb: a.suburb || a.neighbourhood || null };
     } catch(e){ return null; }
   },
+  async notice(){ if (DEMO) return null; const r = await api.rpc("get_app_notice", {}); return r.ok && r.json && r.json.active ? r.json : null; },
   async savePartner(){
     if (DEMO) return { ok:true };
     const c = catBy(S.cat);
@@ -727,7 +728,7 @@ const views = {
         + (rel.length ? `<h3>${esc(t("relatedHead"))}</h3><p class="xs muted">${esc(t("relatedSub"))}</p>` + rel.map(cardOf).join("") : "");
     } else cards = rows.map(cardOf).join("");
     return `<div class="screen">${topbar(false, `<button class="link" data-act="account">${esc(t("account"))}</button>`)}
-      <div class="stack">${{pending:"bPending", rejected:"bRejected", suspended:"bSuspended", paused:"bPaused"}[S.myStatus] ? `<div class="notice small">${esc(t({pending:"bPending", rejected:"bRejected", suspended:"bSuspended", paused:"bPaused"}[S.myStatus]))}</div>` : ""}<h1>${esc(t("ask"))}</h1>
+      <div class="stack">${noticeHtml()}${{pending:"bPending", rejected:"bRejected", suspended:"bSuspended", paused:"bPaused"}[S.myStatus] ? `<div class="notice small">${esc(t({pending:"bPending", rejected:"bRejected", suspended:"bSuspended", paused:"bPaused"}[S.myStatus]))}</div>` : ""}<h1>${esc(t("ask"))}</h1>
       <div class="field"><input id="q" type="search" value="${esc(S.q)}" placeholder="${esc(t("search"))}" aria-label="search"></div>
       <div class="pills"><button class="pill ${f==="all"?"on":""}" data-filter="all">${esc(t("all"))}</button>${cats().map(c => `<button class="pill ${f===c.code?"on":""}" data-filter="${c.code}">${esc(catName(c))}</button>`).join("")}</div>
       ${S.userLoc ? `<div class="card" style="padding:12px 14px;border-color:#0D9488;background:#F0FDFA"><div class="spread" style="align-items:flex-start;gap:10px"><div><div class="xs muted row" style="gap:4px;align-items:center"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>${esc(t("liveNear"))}</span></div><b>${esc(S.locLabel || t("liveNoName"))}</b><div class="xs muted" style="margin-top:2px">${esc(t("liveOn"))} · ${esc(t("liveHint"))}</div></div><div class="stack" style="gap:4px;align-items:flex-end"><button class="link" data-act="live">${esc(t("live").replace(/^.*$/, S.lang === "hi" ? "फिर से लें" : "Refresh"))}</button><button class="link mut" data-act="liveStop">${esc(t("liveStop"))}</button></div></div></div>`
@@ -890,12 +891,14 @@ async function gate(next){
   next();
 }
 
+const noticeHtml = () => { const n = S.notice; if (!n) return ""; const m = (S.lang === "hi" ? (n.hi || n.en) : (n.en || n.hi)) || ""; return m ? `<div class="notice small ${n.level === "warn" ? "warn" : ""}" role="status">${esc(m)}</div>` : ""; };
 async function enterDirectory(){
   if (BR && ONB) { bridge("setRole", S.role || "customer"); return bridge("done", !!S.phonePublic); } // hand back to the app
   if (S.preCat && catBy(S.preCat)) S.filter = S.preCat; // arrived from a landing-page job link
   S.preCat = null;
   go("directory");
   loadPartners();
+  repo.notice().then(n => { S.notice = n; if (S.screen === "directory") render(); });
   S.myStatus = null;
   if (api.signedIn && !DEMO && S.role === "partner") repo.myPartner().then(r => {
     S.myStatus = r && r.data ? r.data.status : null; if (S.screen === "directory") render();
@@ -1081,7 +1084,7 @@ const actions = {
     const sv = await repo.savePartner();
     if (!sv.ok) {
       const m = sv.err || "";
-      return toast(/invite_invalid/.test(m) ? t("inviteInvalid") : /invite_mobile/.test(m) ? t("inviteMobile") : /invite_required/.test(m) ? t("inviteRequired") : /prohibited/.test(m) ? t("flagged") : t("fail"));
+      return toast(/invite_invalid/.test(m) ? t("inviteInvalid") : /invite_mobile/.test(m) ? t("inviteMobile") : /invite_required/.test(m) ? t("inviteRequired") : /prohibited/.test(m) ? t("flagged") : /area_closed/.test(m) ? t("areaClosed") : t("fail"));
     }
     if (S.phonePublic) { S.lastChange = new Date().toISOString(); await repo.consent("PublicDirectoryPhone", "Granted", VER); }
     S.pstep = 0;

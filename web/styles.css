@@ -163,3 +163,4 @@ html.dark{--lp-bg1:#163329;--lp-bg2:#0F1513;--lp-card:#151C1A;--lp-line:#26312E;
 .locbtn.busy{opacity:1}
 @keyframes kspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}}
+.notice.warn{background:#FFF7E0;border-color:#F2DDA6;color:#7A5200}
