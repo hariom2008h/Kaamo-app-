@@ -56,7 +56,7 @@ fun FormScaffold(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(KaamoColors.White)
+            .background(KaamoColors.Page)
             .statusBarsPadding()
             .imePadding(),
     ) {
@@ -116,7 +116,7 @@ fun KaamoBottomBar(
     onDirectory: () -> Unit,
     onAccount: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().background(KaamoColors.White).navigationBarsPadding()) {
+    Column(modifier = Modifier.fillMaxWidth().background(KaamoColors.Surface).navigationBarsPadding()) {
         Spacer(Modifier.height(1.dp).fillMaxWidth().background(KaamoColors.Border))
         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
             BottomItem("Directory", selectedIndex == 0, onDirectory, isHome = true, modifier = Modifier.weight(1f))

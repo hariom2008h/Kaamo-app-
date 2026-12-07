@@ -33,7 +33,7 @@ fun SplashScreen(onFinished: () -> Unit) {
     }
 
     Box(
-        modifier = Modifier.fillMaxSize().background(KaamoColors.White),
+        modifier = Modifier.fillMaxSize().background(KaamoColors.Page),
         contentAlignment = Alignment.Center,
     ) {
         AnimatedVisibility(

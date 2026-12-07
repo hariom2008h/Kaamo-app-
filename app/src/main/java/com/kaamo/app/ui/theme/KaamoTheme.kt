@@ -21,31 +21,19 @@ object ThemeState {
     var dark by mutableStateOf(false)
 }
 
-object KaamoColors {
-    val Forest: Color get() = if (ThemeState.dark) Color(0xFF34D399) else Color(0xFF064E3B)
-    val Teal = Color(0xFF0D9488)
-    val Ink: Color get() = if (ThemeState.dark) Color(0xFFF3F4F6) else Color(0xFF111827)      // headings
-    val Muted: Color get() = if (ThemeState.dark) Color(0xFF9CA3AF) else Color(0xFF6B7280)    // secondary text
-    val Border: Color get() = if (ThemeState.dark) Color(0xFF2B3532) else Color(0xFFE5E7EB)   // card / input borders
-    val White: Color get() = if (ThemeState.dark) Color(0xFF101614) else Color(0xFFFFFFFF)    // page / card background
-    val OnBrand = Color(0xFFFFFFFF)                                                           // text on the green gradient
-    val Error: Color get() = if (ThemeState.dark) Color(0xFFF87171) else Color(0xFFDC2626)
-    val Soft: Color get() = if (ThemeState.dark) Color(0xFF18211E) else Color(0xFFF9FAFB)    // info banners, segmented controls
-    val Tint: Color get() = if (ThemeState.dark) Color(0xFF12302B) else Color(0xFFF3FAF9)    // success / receipt background
-}
-
 /** Brand gradient. Use ONLY for primary actions, selected cards and key interactive highlights. */
-val KaamoGradient: Brush = androidx.compose.ui.graphics.SolidColor(Color(0xFF0A7D4F))   // one flat brand green, no gradient
+val KaamoGradient: Brush = androidx.compose.ui.graphics.SolidColor(KaamoColors.Primary500)   // one flat brand green, no gradient
 
 private fun kaamoScheme(dark: Boolean) = if (dark) darkColorScheme(
     primary = KaamoColors.Forest,
-    onPrimary = Color(0xFF052E22),
+    onPrimary = KaamoColors.Neutral900,
     secondary = KaamoColors.Teal,
-    background = KaamoColors.White,
+    background = KaamoColors.Page,
     onBackground = KaamoColors.Ink,
-    surface = KaamoColors.White,
+    surface = KaamoColors.Surface,
     onSurface = KaamoColors.Ink,
     onSurfaceVariant = KaamoColors.Muted,
+    surfaceVariant = KaamoColors.Soft,
     outline = KaamoColors.Border,
     outlineVariant = KaamoColors.Border,
     error = KaamoColors.Error,
@@ -54,11 +42,12 @@ private fun kaamoScheme(dark: Boolean) = if (dark) darkColorScheme(
     primary = KaamoColors.Forest,
     onPrimary = KaamoColors.OnBrand,
     secondary = KaamoColors.Teal,
-    background = KaamoColors.White,
+    background = KaamoColors.Page,
     onBackground = KaamoColors.Ink,
-    surface = KaamoColors.White,
+    surface = KaamoColors.Surface,
     onSurface = KaamoColors.Ink,
     onSurfaceVariant = KaamoColors.Muted,
+    surfaceVariant = KaamoColors.Soft,
     outline = KaamoColors.Border,
     outlineVariant = KaamoColors.Border,
     error = KaamoColors.Error,

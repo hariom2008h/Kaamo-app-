@@ -212,5 +212,16 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   Not done yet / ideas: block a single user, tehsil check for the customer (would need village coordinates), per-category announcement.
   Not tested on a phone. Tested: SQL (rules, default closed, search through a simulated session), admin UI in a headless browser (demo mode).
 
+- 2026-12-07 (colour system, branch `feat/color-system`): ONE shade card, brand anchor Primary500 = #0A7061 (spec file "Kaamo Unified Light & Dark Color System").
+  Android: new `ui/theme/KaamoColors.kt` (the object moved out of KaamoTheme.kt). Fixed primitives Primary50-900, Neutral0/50-900, Success/Warning/Error
+  (+dark bg/text). Screen names follow the dark switch: `Page` (page bg), `Surface` (cards, search bar, bottom bar, sheets, dialogs), `Forest`/`Teal` (accent:
+  Primary600 light, Primary300 dark), `Ink`, `Muted`, `Border`, `Soft`, `Tint`, `AvatarBg/Fg`, `NoticeBg/Text`, `WarnBg/Text`. `KaamoColors.White` is now PURE white
+  (was "page background"; those places use `Page` or `Surface`). Brand CTA = `KaamoGradient` = Primary500; switch track = Primary500.
+  Web: `web/styles.css` and `web/admin.css` use the same variables (`--primary-*`, `--neutral-*`, `--bg-page`, `--bg-card`, `--accent`, `--btn-primary`...).
+  Dark: `html.dark` in styles.css (class set by `?dark=1` from the Android app), `prefers-color-scheme: dark` in admin.css (no admin switch).
+  Only intentional leftover hex: Truecaller's own blue (#0087FF/#0070D6/#EAF4FF) on the Truecaller button (their brand rule). JS inline colours in app.js
+  (language-page badge colours, #0D9488 in two inline styles) were NOT touched (scope was CSS files + Kotlin).
+  Rule: never add a hex outside KaamoColors.kt / the :root block.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

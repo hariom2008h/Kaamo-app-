@@ -36,7 +36,7 @@ class MainActivity : ComponentActivity() {
                 enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
             }
             KaamoTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = KaamoColors.White) {
+                Surface(modifier = Modifier.fillMaxSize(), color = KaamoColors.Page) {
                     KaamoNavHost(inviteCode = inviteCode)
                 }
             }
