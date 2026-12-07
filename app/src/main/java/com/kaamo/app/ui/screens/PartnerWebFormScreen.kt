@@ -109,7 +109,7 @@ fun PartnerWebFormScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(KaamoColors.White)
+            .background(KaamoColors.Page)
             .statusBarsPadding()
             .navigationBarsPadding()   // keep the page above the system navigation buttons
             .imePadding(),
@@ -202,7 +202,7 @@ fun PartnerWebFormScreen(
         }
         if (failed) {
             Column(
-                modifier = Modifier.fillMaxSize().background(KaamoColors.White).padding(32.dp),
+                modifier = Modifier.fillMaxSize().background(KaamoColors.Page).padding(32.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -218,13 +218,13 @@ fun PartnerWebFormScreen(
                         webView?.loadUrl(url)
                     },
                     modifier = Modifier.padding(top = 16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A7D4F), contentColor = androidx.compose.ui.graphics.Color.White),
-                ) { Text("दोबारा कोशिश / Retry", color = androidx.compose.ui.graphics.Color.White) }
+                    colors = ButtonDefaults.buttonColors(containerColor = KaamoColors.Primary500, contentColor = KaamoColors.White),
+                ) { Text("दोबारा कोशिश / Retry", color = KaamoColors.White) }
                 Button(
                     onClick = { latestClose() },
                     modifier = Modifier.padding(top = 8.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = androidx.compose.ui.graphics.Color(0xFF0A7D4F), contentColor = androidx.compose.ui.graphics.Color.White),
-                ) { Text("वापस / Back", color = androidx.compose.ui.graphics.Color.White) }
+                    colors = ButtonDefaults.buttonColors(containerColor = KaamoColors.Primary500, contentColor = KaamoColors.White),
+                ) { Text("वापस / Back", color = KaamoColors.White) }
             }
         }
     }

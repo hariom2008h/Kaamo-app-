@@ -175,7 +175,7 @@ fun KaamoNavHost(inviteCode: String? = null) {
     statusNotice?.let { st ->
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { statusNotice = null },
-            containerColor = com.kaamo.app.ui.theme.KaamoColors.White,
+            containerColor = com.kaamo.app.ui.theme.KaamoColors.Surface,
             title = { com.kaamo.app.ui.i18n.Text(when (st) { "active" -> "Your listing is approved"; "rejected" -> "Your listing was not approved"; else -> "Your listing is paused by Kaamo" }) },
             text = { com.kaamo.app.ui.i18n.Text(when (st) {
                 "active" -> "Your listing is now live and shows in search."

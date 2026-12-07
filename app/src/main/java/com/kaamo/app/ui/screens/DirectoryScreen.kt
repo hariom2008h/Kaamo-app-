@@ -236,7 +236,7 @@ fun DirectoryScreen(
         }
     }
 
-    Box(Modifier.fillMaxSize().background(KaamoColors.White)) {
+    Box(Modifier.fillMaxSize().background(KaamoColors.Page)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 6.dp),
@@ -256,10 +256,10 @@ fun DirectoryScreen(
                     androidx.compose.material3.Text(
                         msg,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (n.warn) androidx.compose.ui.graphics.Color(0xFF7A5200) else androidx.compose.ui.graphics.Color(0xFF0F3D2E),
+                        color = if (n.warn) KaamoColors.WarnText else KaamoColors.NoticeText,
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(if (n.warn) androidx.compose.ui.graphics.Color(0xFFFFF7E0) else androidx.compose.ui.graphics.Color(0xFFE6F4EE))
+                            .background(if (n.warn) KaamoColors.WarnBg else KaamoColors.NoticeBg)
                             .padding(12.dp),
                     )
                 }
@@ -325,6 +325,7 @@ fun DirectoryScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 4.dp)
                     .clip(RoundedCornerShape(12.dp))
+                    .background(KaamoColors.Surface)
                     .clickable(role = Role.Button) { placeSheet = true }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -553,7 +554,7 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(KaamoColors.White)
+            .background(KaamoColors.Surface)
             .border(1.dp, KaamoColors.Border, shape)
             .padding(20.dp),
     ) {
@@ -610,7 +611,7 @@ private fun PartnerCard(partner: Partner, onCall: () -> Unit, onReport: () -> Un
 private fun FilterSheet(selected: ServiceCategory?, onPick: (ServiceCategory?) -> Unit, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = KaamoColors.White,
+        containerColor = KaamoColors.Surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(Modifier.padding(bottom = 24.dp)) {
@@ -644,7 +645,7 @@ private fun PreCallSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = KaamoColors.White,
+        containerColor = KaamoColors.Surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
@@ -687,7 +688,7 @@ private fun ReportSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = KaamoColors.White,
+        containerColor = KaamoColors.Surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
@@ -712,8 +713,8 @@ private fun ReportSheet(
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = KaamoColors.Forest,
                         unfocusedBorderColor = KaamoColors.Border,
-                        focusedContainerColor = KaamoColors.White,
-                        unfocusedContainerColor = KaamoColors.White,
+                        focusedContainerColor = KaamoColors.Surface,
+                        unfocusedContainerColor = KaamoColors.Surface,
                         cursorColor = KaamoColors.Forest,
                     ),
                 )
@@ -764,7 +765,7 @@ private fun PlaceSheet(onDismiss: () -> Unit, onUseGps: () -> Unit, onPick: (Dev
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = KaamoColors.White,
+        containerColor = KaamoColors.Surface,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
     ) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp)) {

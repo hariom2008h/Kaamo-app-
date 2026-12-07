@@ -96,7 +96,7 @@ fun AccountScreen(
         Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:${LegalConfig.GRIEVANCE_EMAIL}?subject=${Uri.encode(subject)}")),
     )
 
-    Column(Modifier.fillMaxSize().background(KaamoColors.White).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().background(KaamoColors.Page).statusBarsPadding()) {
         Column(
             modifier = Modifier
                 .weight(1f)
@@ -115,7 +115,7 @@ fun AccountScreen(
             // ---- Account card ----
             if (signedIn == true) {
                 SectionLabel("Account")
-                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape)) {
+                Column(Modifier.fillMaxWidth().background(KaamoColors.Surface, shape).border(1.dp, KaamoColors.Border, shape)) {
                     val customerEdit = role != UserRole.Partner && onSaveProfile != null
                     val editable = (role == UserRole.Partner && onEditListing != null) || customerEdit
                     Row(
@@ -127,8 +127,8 @@ fun AccountScreen(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
                         val initial = (userName?.trim()?.firstOrNull() ?: 'K').uppercaseChar().toString()
-                        Box(Modifier.size(48.dp).clip(CircleShape).background(KaamoColors.Forest), contentAlignment = Alignment.Center) {
-                            Text(initial, style = MaterialTheme.typography.titleLarge, color = KaamoColors.White)
+                        Box(Modifier.size(48.dp).clip(CircleShape).background(KaamoColors.AvatarBg), contentAlignment = Alignment.Center) {
+                            Text(initial, style = MaterialTheme.typography.titleLarge, color = KaamoColors.AvatarFg)
                         }
                         Column(Modifier.weight(1f)) {
                             Text(userName ?: "Kaamo user", style = MaterialTheme.typography.titleMedium)
@@ -163,7 +163,7 @@ fun AccountScreen(
                 }
                 Spacer(Modifier.height(28.dp))
             } else if (signedIn == false && onSignIn != null) {
-                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
+                Column(Modifier.fillMaxWidth().background(KaamoColors.Surface, shape).border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
                     Text("You are not signed in", style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.height(4.dp))
                     Text("Sign in to call providers and manage your details.", style = MaterialTheme.typography.bodyMedium, color = KaamoColors.Muted)
@@ -176,7 +176,7 @@ fun AccountScreen(
             // ---- Privacy (partners) ----
             if (role == UserRole.Partner) {
                 SectionLabel("Privacy")
-                Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
+                Column(Modifier.fillMaxWidth().background(KaamoColors.Surface, shape).border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text("Show my mobile number", style = MaterialTheme.typography.titleMedium)
@@ -244,7 +244,7 @@ fun AccountScreen(
 
             // ---- Grievance Officer (IT Rules 2021, Rule 3(2)) ----
             SectionLabel("Grievance Officer")
-            Column(Modifier.fillMaxWidth().border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
+            Column(Modifier.fillMaxWidth().background(KaamoColors.Surface, shape).border(1.dp, KaamoColors.Border, shape).padding(20.dp)) {
                 // Until the real officer name / address are filled in LegalConfig, never show the "[...]" placeholders.
                 if (!LegalConfig.GRIEVANCE_OFFICER.startsWith("[")) {
                     Text(LegalConfig.GRIEVANCE_OFFICER, style = MaterialTheme.typography.titleMedium)
@@ -294,7 +294,7 @@ fun AccountScreen(
     if (confirmSignOut) {
         AlertDialog(
             onDismissRequest = { confirmSignOut = false },
-            containerColor = KaamoColors.White,
+            containerColor = KaamoColors.Surface,
             title = { Text("Sign out?", style = MaterialTheme.typography.titleLarge) },
             text = { Text("You will need a new OTP to sign in again.", style = MaterialTheme.typography.bodyMedium) },
             confirmButton = { TextButton(onClick = { confirmSignOut = false; onSignOut?.invoke() }) { Text("Sign out", color = KaamoColors.Error) } },
@@ -305,7 +305,7 @@ fun AccountScreen(
     if (confirmDelete) {
         AlertDialog(
             onDismissRequest = { confirmDelete = false },
-            containerColor = KaamoColors.White,
+            containerColor = KaamoColors.Surface,
             title = { Text("Delete your account?", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
@@ -331,7 +331,7 @@ fun AccountScreen(
         val mailOk = mail.isBlank() || Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$").matches(mail.trim())
         AlertDialog(
             onDismissRequest = { if (!saving) editDetails = false },
-            containerColor = KaamoColors.White,
+            containerColor = KaamoColors.Surface,
             title = { Text("Edit my details", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -372,7 +372,7 @@ fun AccountScreen(
     if (confirmRemove) {
         AlertDialog(
             onDismissRequest = { confirmRemove = false },
-            containerColor = KaamoColors.White,
+            containerColor = KaamoColors.Surface,
             title = { Text("Remove your listing?", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(

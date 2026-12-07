@@ -55,7 +55,7 @@ fun RoleSelectionScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(KaamoColors.White)
+            .background(KaamoColors.Page)
             .statusBarsPadding()
             .navigationBarsPadding()
             .padding(horizontal = 24.dp),

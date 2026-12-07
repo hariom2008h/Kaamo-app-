@@ -182,9 +182,9 @@ fun KaamoTextField(
             focusedBorderColor = KaamoColors.Forest,
             unfocusedBorderColor = KaamoColors.Border,
             errorBorderColor = KaamoColors.Error,
-            focusedContainerColor = KaamoColors.White,
-            unfocusedContainerColor = KaamoColors.White,
-            errorContainerColor = KaamoColors.White,
+            focusedContainerColor = KaamoColors.Surface,
+            unfocusedContainerColor = KaamoColors.Surface,
+            errorContainerColor = KaamoColors.Surface,
             cursorColor = KaamoColors.Forest,
             focusedLabelColor = KaamoColors.Forest,
             unfocusedLabelColor = KaamoColors.Muted,
@@ -213,7 +213,7 @@ fun SelectableCard(
     Column(
         modifier = modifier
             .clip(CardShape)
-            .background(if (selected) KaamoColors.Teal.copy(alpha = 0.05f) else KaamoColors.White)
+            .background(if (selected) KaamoColors.Teal.copy(alpha = 0.05f) else KaamoColors.Surface)
             .then(border)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(contentPadding),
@@ -249,7 +249,7 @@ private fun KaamoCheckbox(checked: Boolean) {
         onCheckedChange = null,
         colors = CheckboxDefaults.colors(
             checkedColor = KaamoColors.Forest,
-            uncheckedColor = Color(0xFF9CA3AF),
+            uncheckedColor = KaamoColors.Neutral400,
             checkmarkColor = KaamoColors.OnBrand,
         ),
     )
@@ -313,7 +313,7 @@ fun RadioOption(
             onClick = null,
             colors = RadioButtonDefaults.colors(
                 selectedColor = KaamoColors.Forest,
-                unselectedColor = Color(0xFF9CA3AF),
+                unselectedColor = KaamoColors.Neutral400,
             ),
         )
         Spacer(Modifier.width(12.dp))
@@ -333,11 +333,11 @@ fun KaamoSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
         onCheckedChange = onCheckedChange,
         colors = SwitchDefaults.colors(
             checkedThumbColor = KaamoColors.OnBrand,
-            checkedTrackColor = KaamoColors.Forest,
-            checkedBorderColor = KaamoColors.Forest,
+            checkedTrackColor = KaamoColors.Primary500,
+            checkedBorderColor = KaamoColors.Primary500,
             uncheckedThumbColor = KaamoColors.White,
-            uncheckedTrackColor = Color(0xFFD1D5DB),
-            uncheckedBorderColor = Color(0xFFD1D5DB),
+            uncheckedTrackColor = if (com.kaamo.app.ui.theme.ThemeState.dark) KaamoColors.Neutral700 else KaamoColors.Neutral300,
+            uncheckedBorderColor = if (com.kaamo.app.ui.theme.ThemeState.dark) KaamoColors.Neutral600 else KaamoColors.Neutral300,
         ),
     )
 }
@@ -474,7 +474,7 @@ fun LanguageChip(
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
-            modifier = Modifier.background(KaamoColors.White),
+            modifier = Modifier.background(KaamoColors.Surface),
         ) {
             NoticeLanguage.entries.forEach { language ->
                 DropdownMenuItem(
