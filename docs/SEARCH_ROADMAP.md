@@ -195,5 +195,22 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   `AccountRepository.email()` (my_account) and `updateProfile()` (RPC `update_my_profile`, already in DB). Providers still edit via the web form.
   Not tested on a phone yet.
 
+- 2026-12-07 (admin control, branch `feat/admin-control`, migration `021_admin_control.sql`, applied live):
+  Admin console (`web/admin.js`) has new tabs. Group "Control": **Where Kaamo works** (areas), **Search settings**, **Announcement**, **Admins**;
+  under People: **Customers** (read-only list). Categories on/off already existed (tab "Categories").
+  AREAS: table `area_rules(kind S/D/T, code, enabled)` on LGD codes (`lgd_units`: S=state, D=district, T=tehsil). Most specific rule wins
+  (tehsil > district > state), else global default `app_settings.areas_default` ('open' | 'closed'; 'closed' = pilot mode: only switched-on places work).
+  Functions: `area_open(state,district,tehsil)`, `partner_area_open(village_code)`, admin RPCs `admin_area_tree/admin_set_area_rule/admin_list_area_rules`.
+  ENFORCEMENT (important limit): the app does not know a CUSTOMER's tehsil (lgd_units has no coordinates), so a closed area is enforced on the
+  PROVIDER side: (a) `search_partners` hides providers whose village is in a closed area, (b) trigger `guard_partner_area` on `partners` refuses a new
+  listing / changed village in a closed area with error `area_closed` (web shows "Kaamo has not started in your area yet"). Providers with no
+  village_code follow the global default. Nothing is deleted when an area is closed; reopening brings them back.
+  SETTINGS: `app_settings` keys `search_default_radius_km`, `search_max_radius_km` (applied inside `search_partners`), `notice` {active, level info|warn, en, hi}.
+  RPCs: `admin_get_settings`, `admin_set_setting` (validated whitelist), public `get_app_notice()` (anon + authenticated).
+  ANNOUNCEMENT is shown on top of the directory: Android `DirectoryScreen(notice=...)` via `AccountRepository.appNotice()`, web `noticeHtml()`.
+  ADMINS: `admin_list_admins/admin_add_admin/admin_remove_admin` on `admin_mobiles` (cannot remove yourself). Customers: `admin_list_customers`.
+  Not done yet / ideas: block a single user, tehsil check for the customer (would need village coordinates), per-category announcement.
+  Not tested on a phone. Tested: SQL (rules, default closed, search through a simulated session), admin UI in a headless browser (demo mode).
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

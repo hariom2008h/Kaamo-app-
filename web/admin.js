@@ -57,6 +57,11 @@ const B = DEMO ? {
   async listReports(){ return { ok:true, json:[{ id:"r1", partner_name:"Mohan Lal", category:"jcb", reason:"wrong_info", details:"Phone number is switched off.", status:"open", created_at:new Date().toISOString() }] }; },
   async setReportStatus(){ return { ok:true }; },
   async revoke(id){ const l = demoInv(); l.forEach(i => { if (i.id === id) i.status = "revoked"; }); store.set("kaamo.demo.invites", JSON.stringify(l)); return { ok:true }; },
+  async areaTree(kind){ const n = { S:["Madhya Pradesh","Rajasthan"], D:["Bhopal","Indore","Sehore"], T:["Huzur","Berasia","Phanda"] }[kind]; return { ok:true, json:n.map((x, i) => ({ code:i + 1, name:x, kind, rule:i === 1 ? false : null, effective:i !== 1, providers:i })) }; },
+  async setAreaRule(){ return { ok:true }; }, async listAreaRules(){ return { ok:true, json:[{ kind:"D", code:2, name:"Indore", parent_name:"Madhya Pradesh", enabled:false, updated_at:new Date().toISOString() }] }; },
+  async getSettings(){ return { ok:true, json:{ areas_default:"open" } }; }, async setSetting(){ return { ok:true }; },
+  async listAdmins(){ return { ok:true, json:[{ mobile:"9602702810", note:"Owner", added_at:new Date().toISOString(), is_me:true }] }; }, async addAdmin(){ return { ok:true }; }, async removeAdmin(){ return { ok:true }; },
+  async listCustomers(){ return { ok:true, json:[{ id:"c1", full_name:"Prakash Gurjar", mobile:"8824136819", email:"a@b.com", location:"", created_at:new Date().toISOString() }] }; },
 } : {
   async sendOtp(m){ return (await raw("/auth/v1/otp", { phone:"+91" + m, create_user:true })).ok; },
   async verify(m, code){ const r = await raw("/auth/v1/verify", { type:"sms", phone:"+91" + m, token:code }); return r.ok && sess.save(r.json); },
@@ -74,6 +79,15 @@ const B = DEMO ? {
   async addSynonym(term, like){ return rpc("admin_add_synonym", { p_term:term, p_like_term:like || null }); },
   async dismissMiss(q){ return rpc("admin_dismiss_miss", { p_q:q }); },
   async setReportStatus(id, st){ return rpc("admin_set_report_status", { p_id:id, p_status:st }); },
+  async areaTree(kind, parent){ return rpc("admin_area_tree", { p_kind:kind, p_parent:parent }); },
+  async setAreaRule(kind, code, enabled){ return rpc("admin_set_area_rule", { p_kind:kind, p_code:code, p_enabled:enabled }); },
+  async listAreaRules(){ return rpc("admin_list_area_rules", {}); },
+  async getSettings(){ return rpc("admin_get_settings", {}); },
+  async setSetting(key, value){ return rpc("admin_set_setting", { p_key:key, p_value:value }); },
+  async listAdmins(){ return rpc("admin_list_admins", {}); },
+  async addAdmin(mobile, note){ return rpc("admin_add_admin", { p_mobile:mobile, p_note:note || null }); },
+  async removeAdmin(mobile){ return rpc("admin_remove_admin", { p_mobile:mobile }); },
+  async listCustomers(q){ return rpc("admin_list_customers", { p_q:q || null, p_limit:100 }); },
 };
 
 
@@ -213,11 +227,37 @@ const ERR = {
     bad_field_category:"किसी सवाल में ऐसी श्रेणी चुनी है जो मौजूद नहीं।", bad_policy_version:"पॉलिसी का संस्करण खाली है या बहुत लंबा है।", bad_mobile:"सही 10 अंकों का मोबाइल नंबर डालें।",
     bad_category:"श्रेणी सही नहीं है।", bad_days:"दिन 1 से 90 के बीच हों।", bad_config:"सेटिंग गलत है या बहुत बड़ी है।" },
 };
+Object.assign(ERR.en, { cannot_remove_self:"You cannot remove your own admin access.", bad_value:"That value is not allowed.", unknown_area:"That place was not found." });
+Object.assign(ERR.hi, { cannot_remove_self:"आप अपना खुद का एडमिन अधिकार नहीं हटा सकते।", bad_value:"यह मान सही नहीं है।", unknown_area:"यह जगह नहीं मिली।" });
+Object.assign(TX.en, {
+  gControl:"Control", nAreas:"Where Kaamo works", hAreas:"Where Kaamo works", dAreas:"Switch Kaamo on or off for a state, district or tehsil. A closed place hides its providers from search and stops new listings there.",
+  nSettings:"Search settings", hSettings:"Search settings", dSettings:"Limit how far people can search.",
+  nNotice:"Announcement", hNotice:"Announcement", dNotice:"A message shown at the top of the app for everyone, such as maintenance or a new area.",
+  nAdmins:"Admins", hAdmins:"Admins", dAdmins:"People who can sign in to this console.", nCustomers:"Customers", hCustomers:"Customers", dCustomers:"People who signed up to find providers.",
+  areaDefault:"Places with no rule are", areaOpen:"Open", areaClosed:"Closed", areaDefaultHint:"Choose Closed to open Kaamo only in the places you switch on (good for a pilot).",
+  areaRoot:"India", areaInherit:"from above", areaRuleSet:"Set here", areaOpenBtn:"Open", areaCloseBtn:"Close", areaResetBtn:"Reset", areaProv:"providers", areaFilter:"Filter by name", areaNone:"Nothing to show.",
+  areaRules:"Rules you have set", areaNoRules:"No rules yet.", areaOpenAsk:"Open this place?", areaCloseAsk:"Close this place?", areaCloseBody:"Its providers disappear from search and no new provider can list there. Nothing is deleted.", areaBack:"Back",
+  setDefRad:"Default search distance (km)", setDefRadHint:"Used when the app does not ask for a distance. Leave empty for no limit.", setMaxRad:"Longest search distance (km)", setMaxRadHint:"Nobody can search further than this. Leave empty for no limit.", setSaved:"Saved.", setRange:"Enter a number from 1 to 500, or leave empty.",
+  ntOn:"Show the announcement", ntLevel:"Style", ntInfo:"Information", ntWarn:"Important", ntHi:"Message in Hindi", ntEn:"Message in English", ntHint:"Up to 300 letters. Fill the language people use most.", ntPreview:"What people will see", ntSave:"Save announcement", ntEmpty:"Write a message first.",
+  adAdd:"Add an admin", adNote:"Name or note (optional)", adMe:"You", adRm:"Remove", adRmAsk:"Remove this admin?", adRmBody:"They will not be able to sign in here any more.", adAdded:"Admin added.", thNote:"Note", thLoc:"Place", thEmail:"Email", thAdded:"Added", cSearch:"Search by name or mobile", noCust:"No customers found.",
+});
+Object.assign(TX.hi, {
+  gControl:"कंट्रोल", nAreas:"Kaamo कहाँ चलता है", hAreas:"Kaamo कहाँ चलता है", dAreas:"किसी राज्य, ज़िले या तहसील में Kaamo को चालू या बंद करें। बंद जगह के सेवा देने वाले खोज में नहीं दिखेंगे और वहाँ नई लिस्टिंग नहीं हो पाएगी।",
+  nSettings:"खोज की सेटिंग", hSettings:"खोज की सेटिंग", dSettings:"तय करें कि लोग कितनी दूर तक खोज सकें।",
+  nNotice:"सूचना", hNotice:"सूचना", dNotice:"ऐप में सबको ऊपर दिखने वाला संदेश, जैसे मरम्मत का काम या नया इलाका शुरू होना।",
+  nAdmins:"एडमिन", hAdmins:"एडमिन", dAdmins:"जो लोग इस कंसोल में साइन इन कर सकते हैं।", nCustomers:"ग्राहक", hCustomers:"ग्राहक", dCustomers:"जो लोग सेवा देने वाले खोजने के लिए जुड़े हैं।",
+  areaDefault:"जिस जगह का कोई नियम नहीं, वह", areaOpen:"खुली", areaClosed:"बंद", areaDefaultHint:"\"बंद\" चुनें तो Kaamo सिर्फ़ उन्हीं जगहों पर चलेगा जो आप चालू करेंगे (पायलट के लिए अच्छा)।",
+  areaRoot:"भारत", areaInherit:"ऊपर से", areaRuleSet:"यहाँ तय", areaOpenBtn:"खोलें", areaCloseBtn:"बंद करें", areaResetBtn:"रीसेट", areaProv:"सेवा देने वाले", areaFilter:"नाम से छाँटें", areaNone:"दिखाने को कुछ नहीं।",
+  areaRules:"आपके तय किए नियम", areaNoRules:"अभी कोई नियम नहीं।", areaOpenAsk:"यह जगह खोलें?", areaCloseAsk:"यह जगह बंद करें?", areaCloseBody:"यहाँ के सेवा देने वाले खोज से हट जाएँगे और कोई नया यहाँ लिस्ट नहीं हो पाएगा। कुछ भी मिटता नहीं है।", areaBack:"वापस",
+  setDefRad:"खोज की सामान्य दूरी (किमी)", setDefRadHint:"जब ऐप दूरी न बताए तब यही चलेगी। खाली छोड़ें तो कोई सीमा नहीं।", setMaxRad:"खोज की सबसे ज़्यादा दूरी (किमी)", setMaxRadHint:"इससे दूर तक कोई खोज नहीं सकेगा। खाली छोड़ें तो कोई सीमा नहीं।", setSaved:"सेव हो गया।", setRange:"1 से 500 के बीच संख्या लिखें, या खाली छोड़ें।",
+  ntOn:"सूचना दिखाएँ", ntLevel:"प्रकार", ntInfo:"जानकारी", ntWarn:"ज़रूरी", ntHi:"हिंदी में संदेश", ntEn:"English में संदेश", ntHint:"300 अक्षर तक। जिस भाषा में ज़्यादातर लोग हैं वह ज़रूर भरें।", ntPreview:"लोगों को ऐसा दिखेगा", ntSave:"सूचना सेव करें", ntEmpty:"पहले संदेश लिखें।",
+  adAdd:"एडमिन जोड़ें", adNote:"नाम या नोट (वैकल्पिक)", adMe:"आप", adRm:"हटाएँ", adRmAsk:"यह एडमिन हटाएँ?", adRmBody:"वे यहाँ साइन इन नहीं कर पाएँगे।", adAdded:"एडमिन जुड़ गया।", thNote:"नोट", thLoc:"जगह", thEmail:"ईमेल", thAdded:"जोड़ा गया", cSearch:"नाम या मोबाइल से खोजें", noCust:"कोई ग्राहक नहीं मिला।",
+});
 const t = k => { const v = TX[LANG][k]; return v === undefined ? k : v; };
 const errMsg = r => { const m = (r && r.json && r.json.message) || ""; return ERR[LANG][m] || (t("unknown") + (m ? ": " + m : "") + ". " + t("tryAgain")); };
 
 /* ---------- state ---------- */
-const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"home", menu:false, stats:null, partners:null, pq:"", pst:"", reports:null, misses:null, cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set() };
+const A = { stage:"login", mobile:"", otp:false, busy:false, err:"", tab:"home", menu:false, stats:null, partners:null, pq:"", pst:"", reports:null, misses:null, cfg:null, version:0, invites:[], lastInvite:null, dirty:false, open:new Set(), ar:{ path:[], rows:null, rules:null, filter:"" }, settings:null, admins:null, customers:null, cq:"" };
 const slug = s => (s || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 28);
 const catLabel = c => (LANG === "hi" ? (c.label_hi || c.label_en) : (c.label_en || c.label_hi)) || c.code;
 const BUILTIN_FIELDS = [
@@ -235,7 +275,7 @@ const ICON = {
   invites:'<path d="M4 6h16v12H4z"/><path d="M4 7l8 6 8-6"/>', lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>',
   home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>', users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', menu:'<path d="M4 7h16M4 12h16M4 17h16"/>', search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>', x:'<path d="M6 6l12 12M18 6L6 18"/>',
   providers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><path d="M16 5.3a3.2 3.2 0 010 5.4M18 14.4c1.8.8 3 2.7 3 5.6"/>', reports:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>', misses:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 9l4 4M13 9l-4 4"/>',
-  trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', plus:'<path d="M12 5v14M5 12h14"/>', out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>',
+  areas:'<path d="M12 21s-6-5.5-6-11a6 6 0 0112 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>', settings:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', notice:'<path d="M6 16V11a6 6 0 0112 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', admins:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', customers:'<circle cx="12" cy="8" r="3.2"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>', trash:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>', plus:'<path d="M12 5v14M5 12h14"/>', out:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>', chev:'<path d="M9 6l6 6-6 6"/>',
 };
 const ic = (n, cls = "") => `<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 const LOGO = `<svg class="logo" viewBox="0 0 525 780" aria-hidden="true"><path fill="#fff" d="M0,0 H88 A88,88 0 0 1 176,88 V692 A88,88 0 0 1 88,780 H0 Z M349,88 A88,88 0 0 1 437,0 H525 V290 A88,88 0 0 1 437,378 H196 V290 A88,88 0 0 1 284,202 H337 A12,12 0 0 0 349,190 Z M349,692 A88,88 0 0 0 437,780 H525 V490 A88,88 0 0 0 437,402 H196 V490 A88,88 0 0 0 284,578 H337 A12,12 0 0 1 349,590 Z"/></svg>`;
@@ -426,11 +466,115 @@ function tabReports(){
       ${r.partner_id && r.status !== "resolved" ? `<button class="btn ghost sm" data-a="suspendP" data-id="${esc(r.partner_id)}">${t("suspend")}</button>` : ""}</div></div>`).join("");
   return L === null ? `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>` : chips + (items ? `<div class="reports">${items}</div>` : `<div class="panel"><div class="empty">${t("noReports")}</div></div>`);
 }
-const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["misses","nMisses","hMisses","dMisses"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"]];
-const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "reports", "misses", "invites"]], ["gForm", ["form", "cats", "custom", "policy"]]];
+/* ---------- control: areas, search settings, announcement, admins, customers ---------- */
+const areaKind = () => ["S", "D", "T"][Math.min(A.ar.path.length, 2)];
+const areaDefaultOpen = () => !A.settings || A.settings.areas_default !== "closed";
+function tabAreas(){
+  const ar = A.ar, kindLbl = { S:"State", D:"District", T:"Tehsil" };
+  const crumbs = [`<button class="link" data-a="areaCrumb" data-i="-1">${esc(t("areaRoot"))}</button>`].concat(ar.path.map((x, i) => `<span class="mut">›</span><button class="link" data-a="areaCrumb" data-i="${i}">${esc(x.name)}</button>`)).join(" ");
+  const f = (ar.filter || "").toLowerCase();
+  const rows = (ar.rows || []).filter(r => !f || r.name.toLowerCase().includes(f)).map(r => {
+    const chip = `<span class="chip ${r.effective ? "ok" : "bad"}">${esc(t(r.effective ? "areaOpen" : "areaClosed"))}</span><span class="mut sm">${esc(r.rule === null ? t("areaInherit") : t("areaRuleSet"))}</span>`;
+    const drill = r.kind !== "T" ? `<button class="btn ghost sm" data-a="areaDrill" data-code="${r.code}" data-name="${esc(r.name)}">${ic("chev")}</button>` : "";
+    return `<tr><td><b>${esc(r.name)}</b><div class="mut sm">${r.providers} ${esc(t("areaProv"))}</div></td><td>${chip}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn ghost sm" data-a="areaRule" data-kind="${r.kind}" data-code="${r.code}" data-name="${esc(r.name)}" data-v="1" ${r.rule === true ? "disabled" : ""}>${esc(t("areaOpenBtn"))}</button>
+      <button class="btn ghost sm" data-a="areaRule" data-kind="${r.kind}" data-code="${r.code}" data-name="${esc(r.name)}" data-v="0" ${r.rule === false ? "disabled" : ""}>${esc(t("areaCloseBtn"))}</button>
+      ${r.rule !== null ? `<button class="btn ghost sm" data-a="areaRule" data-kind="${r.kind}" data-code="${r.code}" data-v="n">${esc(t("areaResetBtn"))}</button>` : ""} ${drill}</td></tr>`;
+  }).join("");
+  const rules = (ar.rules || []).map(r => `<tr><td><b>${esc(r.name)}</b><div class="mut sm">${esc(kindLbl[r.kind])}${r.parent_name ? " · " + esc(r.parent_name) : ""}</div></td>
+      <td><span class="chip ${r.enabled ? "ok" : "bad"}">${esc(t(r.enabled ? "areaOpen" : "areaClosed"))}</span></td><td style="text-align:right"><button class="btn ghost sm" data-a="areaRule" data-kind="${r.kind}" data-code="${r.code}" data-v="n">${esc(t("areaResetBtn"))}</button></td></tr>`).join("");
+  return `<div class="panel"><div class="body"><div class="lbl">${esc(t("areaDefault"))}</div>
+      <div class="seg" role="radiogroup"><button type="button" role="radio" aria-checked="${areaDefaultOpen()}" data-a="areaDefault" data-v="open">${esc(t("areaOpen"))}</button><button type="button" role="radio" aria-checked="${!areaDefaultOpen()}" data-a="areaDefault" data-v="closed">${esc(t("areaClosed"))}</button></div>
+      <p class="mut sm">${esc(t("areaDefaultHint"))}</p></div></div>
+    <div class="toolbar"><div>${crumbs}</div>${ar.rows && ar.rows.length > 12 ? `<div class="searchbox">${ic("search")}<input type="text" id="af" value="${esc(ar.filter)}" placeholder="${esc(t("areaFilter"))}" autocomplete="off"></div>` : ""}</div>
+    <div class="panel">${ar.rows === null ? `<div class="empty"><span class="spinner"></span></div>` : rows ? `<div class="tablewrap"><table class="t">${rows}</table></div>` : `<div class="empty">${esc(t("areaNone"))}</div>`}</div>
+    <div class="panel"><header><h2>${esc(t("areaRules"))}</h2></header>${ar.rules === null ? `<div class="empty"><span class="spinner"></span></div>` : rules ? `<div class="tablewrap"><table class="t">${rules}</table></div>` : `<div class="empty">${esc(t("areaNoRules"))}</div>`}</div>`;
+}
+function tabSettings(){
+  const S = A.settings; if (S === null) return `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>`;
+  const v = k => S[k] == null ? "" : S[k];
+  return `<div class="panel"><div class="body">
+    <div class="fld"><label for="sDef">${esc(t("setDefRad"))}</label><input type="text" id="sDef" inputmode="numeric" maxlength="3" value="${esc(v("search_default_radius_km"))}"><p class="mut sm">${esc(t("setDefRadHint"))}</p></div>
+    <div class="fld"><label for="sMax">${esc(t("setMaxRad"))}</label><input type="text" id="sMax" inputmode="numeric" maxlength="3" value="${esc(v("search_max_radius_km"))}"><p class="mut sm">${esc(t("setMaxRadHint"))}</p></div>
+    <button class="btn" data-a="saveSettings">${esc(t("save"))}</button></div></div>`;
+}
+function tabNotice(){
+  const S = A.settings; if (S === null) return `<div class="panel"><div class="empty"><span class="spinner"></span></div></div>`;
+  const n = A.nt || (A.nt = Object.assign({ active:false, level:"info", en:"", hi:"" }, S.notice || {}));
+  const txt = LANG === "hi" ? (n.hi || n.en) : (n.en || n.hi);
+  return `<div class="panel"><div class="body">
+    <label class="setting"><span class="txt"><b>${esc(t("ntOn"))}</b></span><span class="sw"><input type="checkbox" id="ntOn" ${n.active ? "checked" : ""}><i></i></span></label>
+    <div><div class="lbl">${esc(t("ntLevel"))}</div><div class="seg" role="radiogroup"><button type="button" role="radio" aria-checked="${n.level !== "warn"}" data-a="ntLevel" data-v="info">${esc(t("ntInfo"))}</button><button type="button" role="radio" aria-checked="${n.level === "warn"}" data-a="ntLevel" data-v="warn">${esc(t("ntWarn"))}</button></div></div>
+    <div class="fld"><label for="ntHi">${esc(t("ntHi"))}</label><textarea id="ntHi" rows="3" maxlength="300">${esc(n.hi)}</textarea></div>
+    <div class="fld"><label for="ntEn">${esc(t("ntEn"))}</label><textarea id="ntEn" rows="3" maxlength="300">${esc(n.en)}</textarea><p class="mut sm">${esc(t("ntHint"))}</p></div>
+    ${txt ? `<div><div class="lbl">${esc(t("ntPreview"))}</div><div class="chip ${n.level === "warn" ? "lock" : ""}" style="white-space:normal;line-height:1.4;padding:10px 12px;border-radius:10px">${esc(txt)}</div></div>` : ""}
+    <button class="btn" data-a="saveNotice">${esc(t("ntSave"))}</button></div></div>`;
+}
+function tabAdmins(){
+  const L = A.admins;
+  const rows = (L || []).map(a => `<tr><td><b>+91 ${esc(a.mobile)}</b>${a.is_me ? ` <span class="chip ok">${esc(t("adMe"))}</span>` : ""}<div class="mut sm">${esc(a.note || "")}</div></td><td class="mut sm">${esc(ago(a.added_at))}</td>
+      <td style="text-align:right">${a.is_me ? "" : `<button class="btn ghost sm" data-a="rmAdmin" data-m="${esc(a.mobile)}">${esc(t("adRm"))}</button>`}</td></tr>`).join("");
+  return `<div class="panel"><header><h2>${esc(t("adAdd"))}</h2></header><div class="body">
+      <div class="fld"><label for="adMobile">${esc(t("mobile"))}</label><input type="tel" id="adMobile" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+      <div class="fld"><label for="adNote">${esc(t("adNote"))}</label><input type="text" id="adNote" maxlength="80" autocomplete="off"></div>
+      <button class="btn" data-a="addAdmin">${esc(t("add"))}</button></div></div>
+    <div class="panel">${L === null ? `<div class="empty"><span class="spinner"></span></div>` : `<div class="tablewrap"><table class="t">${rows}</table></div>`}</div>`;
+}
+function tabCustomers(){
+  const L = A.customers;
+  const rows = (L || []).map(c => `<tr><td><b>${esc(c.full_name || "—")}</b><div class="mut sm">${esc(c.email || "")}</div></td><td>${c.mobile ? "+91 " + esc(c.mobile) : "—"}</td><td class="mut sm">${esc(c.location || "")}</td><td class="mut sm">${esc(ago(c.created_at))}</td></tr>`).join("");
+  return `<div class="toolbar"><div class="searchbox">${ic("search")}<input type="text" id="cq" value="${esc(A.cq)}" placeholder="${esc(t("cSearch"))}" autocomplete="off"></div></div>
+    <div class="panel">${L === null ? `<div class="empty"><span class="spinner"></span></div>` : rows ? `<div class="tablewrap"><table class="t"><tr><th>${t("thName")}</th><th>${t("thMobile")}</th><th>${t("thLoc")}</th><th>${t("thJoined")}</th></tr>${rows}</table></div>` : `<div class="empty">${esc(t("noCust"))}</div>`}</div>`;
+}
+async function loadAreas(){
+  const kind = areaKind(), parent = A.ar.path.length ? A.ar.path[A.ar.path.length - 1].code : null;
+  const [a, r, st] = await Promise.all([B.areaTree(kind, parent), B.listAreaRules(), B.getSettings()]);
+  A.ar.rows = a.ok && Array.isArray(a.json) ? a.json : []; A.ar.rules = r.ok && Array.isArray(r.json) ? r.json : [];
+  if (st.ok && st.json) A.settings = st.json;
+}
+async function loadSettings(){ const r = await B.getSettings(); if (r.ok && r.json) A.settings = r.json; A.nt = null; }
+async function loadAdmins(){ const r = await B.listAdmins(); if (r.ok && Array.isArray(r.json)) A.admins = r.json; }
+async function loadCustomers(){ const r = await B.listCustomers(A.cq); if (r.ok && Array.isArray(r.json)) A.customers = r.json; }
+function installControl(){ Object.assign(act, {
+  async areaDrill(el){ A.ar.path.push({ code:+el.dataset.code, name:el.dataset.name }); A.ar.rows = null; A.ar.filter = ""; render(); await loadAreas(); render(); },
+  async areaCrumb(el){ A.ar.path = A.ar.path.slice(0, +el.dataset.i + 1); A.ar.rows = null; A.ar.filter = ""; render(); await loadAreas(); render(); },
+  async areaRule(el){
+    const v = el.dataset.v, name = el.dataset.name || "";
+    if (v === "0" && !(await ask({ title:t("areaCloseAsk") + (name ? " — " + name : ""), body:t("areaCloseBody"), ok:t("areaCloseBtn"), danger:true }))) return;
+    const r = await B.setAreaRule(el.dataset.kind, +el.dataset.code, v === "1" ? true : v === "0" ? false : null); if (!r.ok) return toast(errMsg(r));
+    toast(t("updated")); await loadAreas(); render(); },
+  async areaDefault(el){
+    if (el.dataset.v === "closed" && !(await ask({ title:t("areaCloseAsk"), body:t("areaCloseBody"), ok:t("areaCloseBtn"), danger:true }))) return;
+    const r = await B.setSetting("areas_default", el.dataset.v); if (!r.ok) return toast(errMsg(r));
+    A.settings = Object.assign(A.settings || {}, { areas_default:el.dataset.v }); await loadAreas(); toast(t("updated")); render(); },
+  async saveSettings(){
+    const num = id => { const x = ($(id).value || "").trim(); if (!x) return null; if (!/^\d{1,3}$/.test(x) || +x < 1 || +x > 500) return NaN; return +x; };
+    const d = num("#sDef"), m = num("#sMax"); if (Number.isNaN(d) || Number.isNaN(m)) return toast(t("setRange"));
+    for (const [k, v] of [["search_default_radius_km", d], ["search_max_radius_km", m]]) { const r = await B.setSetting(k, v); if (!r.ok) return toast(errMsg(r)); }
+    toast(t("setSaved")); await loadSettings(); render(); },
+  ntLevel(el){ syncNotice(); A.nt.level = el.dataset.v; render(); },
+  async saveNotice(){
+    syncNotice(); const n = A.nt; if (n.active && !n.en.trim() && !n.hi.trim()) return toast(t("ntEmpty"));
+    const r = await B.setSetting("notice", { active:!!n.active, level:n.level, en:n.en.trim(), hi:n.hi.trim() }); if (!r.ok) return toast(errMsg(r));
+    toast(t("saved")); await loadSettings(); render(); },
+  async addAdmin(){
+    const m = ($("#adMobile").value || "").replace(/\D/g, ""); if (!/^[6-9]\d{9}$/.test(m)) return toast(t("badMobile"));
+    const r = await B.addAdmin(m, ($("#adNote").value || "").trim()); if (!r.ok) return toast(errMsg(r));
+    toast(t("adAdded")); await loadAdmins(); render(); },
+  async rmAdmin(el){ if (!(await ask({ title:t("adRmAsk"), body:t("adRmBody"), ok:t("adRm"), danger:true }))) return;
+    const r = await B.removeAdmin(el.dataset.m); if (!r.ok) return toast(errMsg(r)); await loadAdmins(); render(); },
+}); }
+function syncNotice(){ if (!A.nt || !$("#ntEn")) return; A.nt.active = $("#ntOn").checked; A.nt.en = $("#ntEn").value; A.nt.hi = $("#ntHi").value; }
+let afT, cqT;
+document.addEventListener("input", e => {
+  if (e.target.id === "af") { A.ar.filter = e.target.value; clearTimeout(afT); afT = setTimeout(() => { render(); const i = $("#af"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 150); }
+  if (e.target.id === "cq") { clearTimeout(cqT); cqT = setTimeout(async () => { A.cq = e.target.value.trim(); await loadCustomers(); render(); const i = $("#cq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 350); }
+});
+const TABS = [["home","nHome","hHome","dHome"],["providers","nProviders","hProviders","dProviders"],["reports","nReports","hReports","dReports"],["misses","nMisses","hMisses","dMisses"],["form","nForm","hForm","dForm"],["cats","nCats","hCats","dCats"],["custom","nCustom","hCustom","dCustom"],["policy","nPolicy","hPolicy","dPolicy"],["invites","nInvites","hInvites","dInvites"],["areas","nAreas","hAreas","dAreas"],["settings","nSettings","hSettings","dSettings"],["notice","nNotice","hNotice","dNotice"],["admins","nAdmins","hAdmins","dAdmins"],["customers","nCustomers","hCustomers","dCustomers"]];
+const NAVG = [["gMain", ["home"]], ["gPeople", ["providers", "customers", "reports", "misses", "invites"]], ["gControl", ["areas", "settings", "notice", "admins"]], ["gForm", ["form", "cats", "custom", "policy"]]];
 function viewMain(){
   const cur = TABS.find(x => x[0] === A.tab);
-  const body = { home:tabHome, providers:tabProviders, reports:tabReports, misses:tabMisses, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites }[A.tab]();
+  const body = { home:tabHome, providers:tabProviders, reports:tabReports, misses:tabMisses, form:tabForm, cats:tabCats, custom:tabCustom, policy:tabPolicy, invites:tabInvites, areas:tabAreas, settings:tabSettings, notice:tabNotice, admins:tabAdmins, customers:tabCustomers }[A.tab]();
   const badge = k => { const n = !A.stats ? 0 : k === "reports" ? A.stats.reports_open : k === "providers" ? (A.stats.providers || {}).pending : 0; return n ? `<em class="badge">${n}</em>` : ""; };
   const nav = NAVG.map(([g, keys]) => `<div class="grp">${t(g)}</div>` + keys.map(k => { const x = TABS.find(y => y[0] === k); return `<button data-tab="${k}" ${A.tab === k ? 'aria-current="page"' : ""}>${ic(k)}<span>${t(x[1])}</span>${badge(k)}</button>`; }).join("")).join("");
   const isCfg = ["form", "cats", "custom"].includes(A.tab);
@@ -465,7 +609,7 @@ async function loadStats(){ const r = await B.stats(); if (r.ok && r.json) A.sta
 async function loadPartners(){ const r = await B.listPartners(A.pq, A.pst); if (r.ok && Array.isArray(r.json)) A.partners = r.json; }
 async function loadReports(){ const r = await B.listReports(); if (r.ok && Array.isArray(r.json)) A.reports = r.json; }
 async function loadMisses(){ const r = await B.listMisses(); if (r.ok && Array.isArray(r.json)) A.misses = r.json; }
-async function loadTab(){ if (A.tab === "misses") { await loadMisses(); return render(); } if (A.tab === "home") await loadStats(); else if (A.tab === "providers") await loadPartners(); else if (A.tab === "reports") { await loadReports(); await loadStats(); } else if (A.tab === "invites") await refreshInvites(); render(); }
+async function loadTab(){ if (A.tab === "areas") { A.ar.rows = null; render(); await loadAreas(); return render(); } if (A.tab === "settings" || A.tab === "notice") { if (A.settings === null || A.tab === "notice") A.nt = null; await loadSettings(); return render(); } if (A.tab === "admins") { await loadAdmins(); return render(); } if (A.tab === "customers") { await loadCustomers(); return render(); } if (A.tab === "misses") { await loadMisses(); return render(); } if (A.tab === "home") await loadStats(); else if (A.tab === "providers") await loadPartners(); else if (A.tab === "reports") { await loadReports(); await loadStats(); } else if (A.tab === "invites") await refreshInvites(); render(); }
 const refreshInvites = async () => { const iv = await B.listInvites(); if (iv.ok && Array.isArray(iv.json)) A.invites = iv.json; };
 const act = {
   async sendOtp(){ A.mobile = ($("#mobile").value || "").replace(/\D/g, ""); if (!/^[6-9]\d{9}$/.test(A.mobile)) { A.err = t("badMobile"); return render(); }
@@ -533,6 +677,7 @@ const act = {
   async rStatus(el){ const r = await B.setReportStatus(el.dataset.id, el.dataset.v); if (!r.ok) return toast(errMsg(r)); await Promise.all([loadReports(), loadStats()]); render(); },
   async copy(el){ try { await navigator.clipboard.writeText(el.dataset.v); toast(t("copied")); } catch(e){ await ask({ title:t("copyManual"), input:true, value:el.dataset.v }); } },
 };
+installControl();
 document.addEventListener("click", e => {
   const l = e.target.closest("[data-lang]"); if (l) { LANG = l.dataset.lang; store.set("kaamo.admin.lang", LANG); return render(); }
   const tb = e.target.closest("[data-tab]"); if (tb) { A.tab = tb.dataset.tab; A.menu = false; render(); window.scrollTo(0, 0); return loadTab(); }
