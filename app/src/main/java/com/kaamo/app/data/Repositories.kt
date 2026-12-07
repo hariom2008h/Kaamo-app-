@@ -91,6 +91,10 @@ interface AccountRepository {
     suspend fun deleteAccount(): Boolean
     /** Name and mobile of the signed-in account, for the Settings card (null if not available). */
     suspend fun profile(): Pair<String?, String?>? = null
+    /** The e-mail saved on this account, or null. */
+    suspend fun email(): String? = null
+    /** Saves name and/or e-mail (a blank value keeps the old one). */
+    suspend fun updateProfile(name: String?, email: String?): Boolean = false
     suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean
 }
 

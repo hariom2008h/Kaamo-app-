@@ -252,6 +252,20 @@ class SupabaseAccountRepository(private val api: SupabaseApi) : AccountRepositor
         } catch (e: org.json.JSONException) { null }
     }
 
+    override suspend fun email(): String? {
+        val r = api.rpc("my_account")
+        if (!r.ok) return null
+        return try { JSONObject(r.body).optString("email").ifBlank { null } } catch (e: org.json.JSONException) { null }
+    }
+
+    override suspend fun updateProfile(name: String?, email: String?): Boolean =
+        api.rpc(
+            "update_my_profile",
+            JSONObject()
+                .put("p_name", name ?: JSONObject.NULL)
+                .put("p_email", email ?: JSONObject.NULL),
+        ).ok
+
     override suspend fun report(partnerId: String, reason: ReportReason, details: String?): Boolean =
         api.rpc(
             "report_listing",

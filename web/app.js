@@ -42,12 +42,12 @@ const T = {
     wSearch:"Search your work: JCB, plumber, borewell…", wAll:"All kinds of work", wBack:"Back to all work", wNone:"No work found. Try another word.", wChange:"Change", wPick:"Choose your work", wChosen:"Your work", wMore:"Search or choose from the list. You can add details after choosing.",
     editListing:"Edit my details", editTitle:"Edit your details", editSaved:"Your details have been updated.", editFail:"Could not load your details. Check your internet.", editNone:"You have not registered yet.",
     back:"Back", continue:"Continue", language:"Language",
-    mobile:"Mobile number", tcBtn:"Continue with Truecaller", tcOr:"or use OTP", tcFail:"Truecaller sign-in did not work. Please use OTP.", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", verifying:"Verifying…", resend:"Change number",
+    mobile:"Mobile number", tcBtn:"Continue with Truecaller", tcOr:"or use OTP", tcOr2:"or", tcFail:"Truecaller sign-in did not work. Please use OTP.", sendOtp:"Send OTP", enterOtp:"Enter the 6-digit OTP", verify:"Verify & continue", verifying:"Verifying…", resend:"Change number",
     email:"Email address", emailBad:"Enter a valid email address.", sendCode:"Send code", enterCode:"Enter the 6-digit code", codeSentTo:"Code sent to ", useEmail:"Use email instead", usePhone:"Use mobile number instead", custMobile:"Mobile number (optional for now)", custMobileNote:"Service providers may call you on this number. It is not verified yet.",
     otpSent:"OTP sent to +91 ", otpFail:"Could not send OTP. Try again.", otpBad:"Wrong or expired OTP.",
     demoNote:"Demo mode: any 6-digit code works.",
     agreeTerms:"I have read and agree to the Terms of Use and Privacy Notice.", terms:"Terms", privacy:"Privacy",
-    yourName:"Your name", tcNote:"With Truecaller we save your name, mobile number and email to run your account and send legal notices. You can change them later in Account.", fromTc:"from Truecaller", myProfile:"My profile", emailLbl:"Email (optional)", editProfile:"Edit my details", saveBtn:"Save", notSet:"Not set", badEmail:"Enter a valid email or leave it empty.", yourArea:"Your area / city (optional)", finish:"Finish",
+    yourName:"Your name", fromTc:"from Truecaller", myProfile:"My profile", emailLbl:"Email (optional)", editProfile:"Edit my details", saveBtn:"Save", notSet:"Not set", badEmail:"Enter a valid email or leave it empty.", yourArea:"Your area / city (optional)", finish:"Finish",
     homeVillage:"Home village / area", district:"District", category:"Service category", subs:"What do you do?",
     cevUse:"How will the machine be used?", cevOn:"On-site machine hire (excavation, demolition or loading at the worksite)", cevLow:"Low-bed trailer transport required (chain excavator)",
     serviceAreas:"Areas you serve", addArea:"Add", areaPh:"e.g. Hoshangabad Road", rate:"Indicative rate (optional)", ratePh:"e.g. ₹900 / hour", svc:"Other work you do (optional)", svcPh:"e.g. maize thresher, foundation digging", xcat:"More work types (optional)", xcatAdd:"Add", searchedFor:"You searched", peopleNear:"{n} people near you", withinKm:"within {k} km", exactHead:"Exact match", relatedHead:"Other similar providers", relatedSub:"Not the exact work, but similar", zeroTitle:"No one found for this yet", zeroBody:"We have noted your search. Try a simpler word like thresher or JCB.",
@@ -86,12 +86,12 @@ const T = {
     wSearch:"अपना काम खोजें: जेसीबी, नल, बोरवेल…", wAll:"सभी तरह के काम", wBack:"सभी काम पर वापस", wNone:"कोई काम नहीं मिला। दूसरा शब्द लिखें।", wChange:"बदलें", wPick:"अपना काम चुनें", wChosen:"आपका काम", wMore:"खोजें या सूची से चुनें। चुनने के बाद और जानकारी जोड़ सकते हैं।",
     editListing:"मेरी जानकारी बदलें", editTitle:"अपनी जानकारी बदलें", editSaved:"आपकी जानकारी अपडेट हो गई।", editFail:"जानकारी नहीं मिल सकी। इंटरनेट देखें।", editNone:"आपने अभी रजिस्टर नहीं किया है।",
     back:"वापस", continue:"आगे बढ़ें", language:"भाषा",
-    mobile:"मोबाइल नंबर", tcBtn:"Truecaller से जारी रखें", tcOr:"या OTP से", tcFail:"Truecaller से साइन-इन नहीं हुआ। कृपया OTP इस्तेमाल करें।", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", verifying:"जाँच हो रही है…", resend:"नंबर बदलें",
+    mobile:"मोबाइल नंबर", tcBtn:"Truecaller से जारी रखें", tcOr:"या OTP से", tcOr2:"या", tcFail:"Truecaller से साइन-इन नहीं हुआ। कृपया OTP इस्तेमाल करें।", sendOtp:"OTP भेजें", enterOtp:"6 अंकों का OTP डालें", verify:"जाँचें और आगे बढ़ें", verifying:"जाँच हो रही है…", resend:"नंबर बदलें",
     email:"ईमेल पता", emailBad:"सही ईमेल पता डालें।", sendCode:"कोड भेजें", enterCode:"6 अंकों का कोड डालें", codeSentTo:"कोड भेजा गया: ", useEmail:"ईमेल से लॉगिन करें", usePhone:"मोबाइल नंबर से लॉगिन करें", custMobile:"मोबाइल नंबर (अभी वैकल्पिक)", custMobileNote:"सेवा देने वाले इस नंबर पर आपसे बात कर सकते हैं। यह अभी सत्यापित नहीं है।",
     otpSent:"OTP भेजा गया: +91 ", otpFail:"OTP नहीं भेज पाए। फिर कोशिश करें।", otpBad:"OTP गलत है या समाप्त हो गया।",
     demoNote:"डेमो मोड: कोई भी 6 अंकों का कोड चलेगा।",
     agreeTerms:"मैंने उपयोग की शर्तें और गोपनीयता सूचना पढ़ ली हैं और सहमत हूँ।", terms:"शर्तें", privacy:"गोपनीयता",
-    yourName:"आपका नाम", tcNote:"Truecaller से आपका नाम, मोबाइल नंबर और ईमेल Kaamo में सेव होंगे। इनसे आपका अकाउंट चलेगा और ज़रूरी कानूनी सूचनाएँ भेजी जाएँगी। बाद में आप इन्हें अकाउंट में बदल सकते हैं।", fromTc:"Truecaller से", myProfile:"मेरी प्रोफ़ाइल", emailLbl:"ईमेल (वैकल्पिक)", editProfile:"मेरी जानकारी बदलें", saveBtn:"सेव करें", notSet:"भरा नहीं है", badEmail:"सही ईमेल लिखें या खाली छोड़ दें।", yourArea:"आपका इलाका / शहर (वैकल्पिक)", finish:"पूरा करें",
+    yourName:"आपका नाम", fromTc:"Truecaller से", myProfile:"मेरी प्रोफ़ाइल", emailLbl:"ईमेल (वैकल्पिक)", editProfile:"मेरी जानकारी बदलें", saveBtn:"सेव करें", notSet:"भरा नहीं है", badEmail:"सही ईमेल लिखें या खाली छोड़ दें।", yourArea:"आपका इलाका / शहर (वैकल्पिक)", finish:"पूरा करें",
     homeVillage:"गाँव / इलाका", district:"ज़िला", category:"सेवा की श्रेणी", subs:"आप क्या काम करते हैं?",
     cevUse:"मशीन का उपयोग कैसे होगा?", cevOn:"साइट पर मशीन किराये पर (खुदाई, तोड़फोड़ या लोडिंग)", cevLow:"लो-बेड ट्रेलर से ढुलाई चाहिए (चेन एक्सकेवेटर)",
     serviceAreas:"आप किन इलाकों में सेवा देते हैं", addArea:"जोड़ें", areaPh:"जैसे होशंगाबाद रोड", rate:"अनुमानित दाम (वैकल्पिक)", ratePh:"जैसे ₹900 / घंटा", svc:"और कौन-कौन से काम करते हैं? (वैकल्पिक)", svcPh:"जैसे मक्का थ्रेशर, नींव की खुदाई", xcat:"और काम के प्रकार (वैकल्पिक)", xcatAdd:"जोड़ें", searchedFor:"आपने खोजा", peopleNear:"आपके पास के {n} लोग", withinKm:"{k} किमी में", exactHead:"ठीक यही काम", relatedHead:"दूसरे मिलते-जुलते लोग", relatedSub:"ठीक वही काम नहीं, पर मिलता-जुलता काम करते हैं", zeroTitle:"अभी इसके लिए कोई नहीं मिला", zeroBody:"हमने आपकी खोज नोट कर ली है। थ्रेशर या JCB जैसा आसान शब्द आज़माएँ।",
@@ -529,7 +529,7 @@ function locationBlock(){
     village = "";
   }
   return `<div class="card stack" style="gap:12px">
-      <div><button class="btn ghost sm" data-act="useLoc" ${g.busy ? "disabled" : ""}>${esc(t("locUse"))}</button><p class="xs muted" style="margin-top:8px">${esc(g.msg || t("locCredit"))}</p></div>
+      <div><button class="btn ghost sm locbtn${g.busy ? " busy" : ""}" data-act="useLoc" ${g.busy ? "disabled" : ""}>${g.busy ? `<span class="spin" aria-hidden="true"></span>${esc(t("locFinding"))}` : esc(t("locUse"))}</button><p class="xs muted" style="margin-top:8px">${esc(g.busy ? t("locCredit") : (g.msg || t("locCredit")))}</p></div>
       ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"), S.err.state)}
       ${g.sc ? sel("geoDistrict", t("locDistrict"), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
       ${g.dc ? sel("geoTehsil", t("locTehsil"), g.tehsils, g.tc, t("locPickTehsil")) : ""}
@@ -557,7 +557,7 @@ const views = {
   profile(){
     const area = geoNeeded() ? locationBlock() : field("area", t("yourArea"), S.area);
     return `<div class="screen">${topbar(true)}${steps(1, S.role === "partner" ? 4 : 2)}<div class="stack" style="margin-top:12px"><div><h2>${esc(t("profTitle"))}</h2><p class="muted small">${esc(t("profSub"))}</p></div>
-      ${S.tcName ? `<div class="card gap8"><div class="xs muted">${esc(t("yourName"))} · ${esc(t("fromTc"))}</div><b>${esc(S.tcName)}</b>${S.tcEmail ? `<div class="small">${esc(S.tcEmail)}</div>` : ""}<p class="xs muted">${esc(t("tcNote"))}</p></div>` : field("name", t("yourName"), S.name)}${area}
+      ${field("name", t("yourName"), S.name)}${S.tcName && S.tcEmail ? `<p class="xs muted" style="margin:-6px 2px 0">${esc(t("fromTc"))} · ${esc(S.tcEmail)}</p>` : ""}${area}
       <button class="btn" data-act="saveProfile">${esc(t("continue"))}</button></div></div>`;
   },
 
@@ -600,9 +600,8 @@ const views = {
         <label class="check"><input type="checkbox" id="terms" ${S.termsOk ? "checked" : ""}><span>${esc(t("agreeTerms"))}</span></label>
         ${S.err.terms ? `<div class="errtxt">${esc(S.err.terms)}</div>` : ""}
         <p class="xs">${legalLinks()}</p>
-        ${tcAvailable() ? `<button class="tcbtn" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>${esc(t("tcBtn"))}</span></button><p class="tcnote">${esc(t("tcNote"))}</p><p class="tcor">${esc(t("tcOr"))}</p>` : ""}
-        <button class="${tcAvailable() ? "btn ghost" : "btn"}" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
-        
+        <button class="btn" data-act="sendOtp" ${S.otpBusy ? "disabled" : ""}>${esc(t("sendOtp"))}</button>
+        ${tcAvailable() ? `<p class="tcor">${esc(t("tcOr2"))}</p><button class="tcbtn sec" data-act="truecaller" ${S.otpBusy ? "disabled" : ""}><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span>${esc(t("tcBtn"))}</span></button>` : ""}
         <div class="notice">${esc(t("directoryOnly"))}</div>`}
       </div></div>`;
   },

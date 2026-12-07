@@ -429,20 +429,33 @@ fun KaamoNavHost(inviteCode: String? = null) {
                 onLocation = { userLocation = it },
                 contacts = services.contacts,
                 onOpenAccount = { nav.navigateSingleTop(Routes.ACCOUNT) },
-                onReport = { partnerId, reason -> services.account.report(partnerId, reason, null) },
+                onReport = { partnerId, reason, details -> services.account.report(partnerId, reason, details) },
             )
         }
 
         composable(Routes.ACCOUNT) {
             var profile by remember { mutableStateOf<Pair<String?, String?>?>(null) }
             var listingStatus by remember { mutableStateOf<String?>(null) }
+            var email by remember { mutableStateOf<String?>(null) }
             val signedInNow = services.api?.signedIn
-            LaunchedEffect(signedInNow) { if (signedInNow == true) { profile = services.account.profile(); listingStatus = services.account.listingStatus() } }
+            LaunchedEffect(signedInNow) { if (signedInNow == true) { profile = services.account.profile(); listingStatus = services.account.listingStatus(); email = services.account.email() } }
             AccountScreen(
                 listingStatus = listingStatus,
                 signedIn = signedInNow,
                 userName = profile?.first,
                 userMobile = profile?.second,
+                userEmail = email,
+                onSaveProfile = if (services.api != null) ({ name, mail, done ->
+                    scope.launch {
+                        val ok = services.account.updateProfile(name, mail)
+                        if (ok) {
+                            profile = services.account.profile()
+                            email = services.account.email()
+                            toast("Details saved.")
+                        } else toast("Couldn't save. Check your internet and try again.")
+                        done(ok)
+                    }
+                }) else null,
                 role = vm.role,
                 language = vm.language,
                 onLanguageChange = { vm.language = it; com.kaamo.app.ui.i18n.Lang.set(context, it == NoticeLanguage.Hindi) },

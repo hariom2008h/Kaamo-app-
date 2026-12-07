@@ -181,5 +181,19 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   7) Results screen: short heading ("JCB · 3 near you"), one-line disclaimer, simple empty state with ONE button (widen radius).
   Not tested on a phone yet. Pause listing exists on web only (Android toggle hides the listing).
 
+- 2026-12-07 (batch 2, branch `feat/ux-batch2`): small owner changes.
+  1) Report sheet (`DirectoryScreen.kt`): reasons now have Hindi (HI map); choosing "Something else" shows a text box (3-500 chars, required);
+  the text goes to `report_listing(p_details)` (already in DB). `onReport` now takes `details`.
+  2) "Remove your listing?" dialog body was missing in HI; added. Scanned all Text/title/label literals: remaining English-only strings are in the
+  OLD native onboarding screens (AuthScreen, RoleSelection, CustomerDetails, PartnerDetails/Consent/Declaration). They are not used by the real flow
+  (onboarding runs in the WebView `app.html?flow=onboard`), so they were left untranslated on purpose.
+  3) Web login: "Send OTP" is the primary button right under the terms line; Truecaller is a smaller outlined button under an "or" line; the long
+  Truecaller disclaimer is removed everywhere (`tcNote` string deleted; Privacy Notice covers it).
+  4) Web "Your name and place": name is always an editable field (Truecaller name pre-filled, email shown as a small line); the "Use my current
+  location" button shows a spinner + "Finding your place..." while GPS/lookup runs (`.spin`, `.locbtn.busy` in styles.css).
+  5) Android Settings: a CUSTOMER can tap the account card -> dialog to edit name + email (mobile shown read-only). New repo calls
+  `AccountRepository.email()` (my_account) and `updateProfile()` (RPC `update_my_profile`, already in DB). Providers still edit via the web form.
+  Not tested on a phone yet.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."
