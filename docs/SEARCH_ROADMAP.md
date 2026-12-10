@@ -223,5 +223,11 @@ Neurons per 1M tokens); Supabase free = 50K MAU, 500 MB DB, 5 GB + 5 GB egress, 
   (language-page badge colours, #0D9488 in two inline styles) were NOT touched (scope was CSS files + Kotlin).
   Rule: never add a hex outside KaamoColors.kt / the :root block.
 
+### Early closed-area notice (migration 022)
+- `geo_units` now returns `open` per state/district/tehsil (same rule as `area_open`: tehsil > district > state > default).
+- Web provider form (`web/app.js`): closed options show "— not available" / "— उपलब्ध नहीं" in the list; a warning card appears under the pickers with level wording (state / district / block) in EN or HI; "Use my current location" shows the same message; Continue is blocked while the place is closed (`geoClosed()`, `S.err.closed`). Only for providers (`S.role === "partner"`); customers are not blocked.
+- The server trigger `guard_partner_area` is still the final check.
+- Not phone-tested: close a state/district/block in admin, then open the provider form and use the picker and GPS.
+
 ## 7. Prompt to resume in a new chat
 "Kaamo repo hariom2008h/Kaamo-app- ka `docs/SEARCH_ROADMAP.md` padho. Wahan se aage kaam karo: <jo karna hai, jaise 'pilot ke misses dekhkar Phase 2 plan karo'>."

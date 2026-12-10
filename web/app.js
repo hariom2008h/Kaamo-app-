@@ -53,7 +53,7 @@ const T = {
     serviceAreas:"Areas you serve", addArea:"Add", areaPh:"e.g. Hoshangabad Road", rate:"Indicative rate (optional)", ratePh:"e.g. ₹900 / hour", svc:"Other work you do (optional)", svcPh:"e.g. maize thresher, foundation digging", xcat:"More work types (optional)", xcatAdd:"Add", searchedFor:"You searched", peopleNear:"{n} people near you", withinKm:"within {k} km", exactHead:"Exact match", relatedHead:"Other similar providers", relatedSub:"Not the exact work, but similar", zeroTitle:"No one found for this yet", zeroBody:"We have noted your search. Try a simpler word like thresher or JCB.",
     useGps:"Use my work location (GPS)", gpsSet:"Work location saved (approx. 1 km)", gpsFail:"Could not get location. You can continue without it.",
     locUse:"Use my current location", locFinding:"Finding your place…", locDone:"We filled these from your location. Please check them.", locPart:"We could only fill part of it. Please pick the rest.", locFail:"Could not find your place. Please pick it from the lists.",
-    locState:"State", locDistrict:"District", locTehsil:"Tehsil", locVillage:"Village", locPickState:"Select state", locPickDistrict:"Select district", locPickTehsil:"Select tehsil",
+    locState:"State", areaNoState:"Kaamo is not available in your state yet.", areaNoDistrict:"Kaamo is not available in your district yet.", areaNoTehsil:"Kaamo is not available in your block yet.", areaNoSub:"You cannot list your work here right now. Please check again later.", locClosedTag:"not available", locDistrict:"District", locTehsil:"Tehsil", locVillage:"Village", locPickState:"Select state", locPickDistrict:"Select district", locPickTehsil:"Select tehsil",
     locSearch:"Type the village name (English or हिन्दी)", locNone:"No village found with this name in this tehsil.", locNotListed:"My village is not in the list", locBackToList:"Pick from the list instead",
     locChange:"Change", locOwnName:"Type your village name", locCredit:"Place lookup uses OpenStreetMap data (© OpenStreetMap contributors).", locLoading:"Loading…",
     gpsNote:"Only an approximate location (about 1 km) is stored and it is never shown to customers.",
@@ -97,7 +97,7 @@ const T = {
     serviceAreas:"आप किन इलाकों में सेवा देते हैं", addArea:"जोड़ें", areaPh:"जैसे होशंगाबाद रोड", rate:"अनुमानित दाम (वैकल्पिक)", ratePh:"जैसे ₹900 / घंटा", svc:"और कौन-कौन से काम करते हैं? (वैकल्पिक)", svcPh:"जैसे मक्का थ्रेशर, नींव की खुदाई", xcat:"और काम के प्रकार (वैकल्पिक)", xcatAdd:"जोड़ें", searchedFor:"आपने खोजा", peopleNear:"आपके पास के {n} लोग", withinKm:"{k} किमी में", exactHead:"ठीक यही काम", relatedHead:"दूसरे मिलते-जुलते लोग", relatedSub:"ठीक वही काम नहीं, पर मिलता-जुलता काम करते हैं", zeroTitle:"अभी इसके लिए कोई नहीं मिला", zeroBody:"हमने आपकी खोज नोट कर ली है। थ्रेशर या JCB जैसा आसान शब्द आज़माएँ।",
     useGps:"मेरी काम की जगह (GPS) लें", gpsSet:"काम की जगह सेव हुई (लगभग 1 किमी)", gpsFail:"लोकेशन नहीं मिली। आप बिना इसके आगे बढ़ सकते हैं।",
     locUse:"मेरी मौजूदा जगह लें", locFinding:"आपकी जगह खोज रहे हैं…", locDone:"हमने आपकी जगह से ये भर दिए हैं। कृपया जाँच लें।", locPart:"कुछ ही भर पाए। बाकी कृपया चुन लें।", locFail:"आपकी जगह नहीं मिली। कृपया सूची से चुनें।",
-    locState:"राज्य", locDistrict:"ज़िला", locTehsil:"तहसील", locVillage:"गाँव", locPickState:"राज्य चुनें", locPickDistrict:"ज़िला चुनें", locPickTehsil:"तहसील चुनें",
+    locState:"राज्य", areaNoState:"आपके राज्य में अभी सेवाएं उपलब्ध नहीं हैं।", areaNoDistrict:"आपके ज़िले में अभी सेवाएं उपलब्ध नहीं हैं।", areaNoTehsil:"आपके ब्लॉक में अभी सेवाएं उपलब्ध नहीं हैं।", areaNoSub:"अभी यहाँ आप अपना काम लिस्ट नहीं कर सकते। कुछ समय बाद फिर देखें।", locClosedTag:"उपलब्ध नहीं", locDistrict:"ज़िला", locTehsil:"तहसील", locVillage:"गाँव", locPickState:"राज्य चुनें", locPickDistrict:"ज़िला चुनें", locPickTehsil:"तहसील चुनें",
     locSearch:"गाँव का नाम लिखें (हिन्दी या English)", locNone:"इस तहसील में इस नाम का गाँव नहीं मिला।", locNotListed:"मेरा गाँव सूची में नहीं है", locBackToList:"सूची से चुनें",
     locChange:"बदलें", locOwnName:"अपने गाँव का नाम लिखें", locCredit:"जगह की खोज में OpenStreetMap का डेटा इस्तेमाल होता है (© OpenStreetMap contributors)।", locLoading:"लोड हो रहा है…",
     gpsNote:"केवल अनुमानित लोकेशन (लगभग 1 किमी) सेव होती है और ग्राहकों को कभी नहीं दिखती।",
@@ -502,6 +502,13 @@ async function geoSet(level, code){
     if (code) g.villages = (await repo.geoVillages(code)) || [];
   }
 }
+// which level (if any) is closed for the place picked so far: the highest closed one decides the wording
+function geoClosed(){
+  if (S.role !== "partner") return null;
+  const g = S.geo, shut = (l, c) => c && (l.find(u => u.code === c) || {}).open === false;
+  return shut(g.states, g.sc) ? "state" : shut(g.districts, g.dc) ? "district" : shut(g.tehsils, g.tc) ? "tehsil" : null;
+}
+const closedMsg = lv => t({ state:"areaNoState", district:"areaNoDistrict", tehsil:"areaNoTehsil" }[lv]);
 function pickVillage(v, fromUser){
   S.vcode = v.code; S.village = v.name; S.vq = ""; S.vfree = false;
   if (fromUser && S.lat != null) repo.geoFeedback(S.lat, S.lng, v.code, "search"); // anonymous: rounded position + village only
@@ -512,7 +519,7 @@ function locationBlock(){
   const g = S.geo;
   if (g.off) return `${fstate("village") !== "off" ? field("village", flabel("village","homeVillage"), S.village) : ""}
       ${fstate("district") !== "off" ? field("district", flabel("district","district"), S.district) : ""}`;
-  const sel = (id, label, items, val, ph, err) => `<div class="field ${err ? "err" : ""}"><label for="${id}">${esc(label)}</label><select id="${id}" data-geo="${id}" ${items.length ? "" : "disabled"}><option value="">${esc(items.length ? ph : t("locLoading"))}</option>${items.map(u => `<option value="${u.code}" ${u.code === val ? "selected" : ""}>${esc(u.name)}</option>`).join("")}</select>${err ? `<div class="errtxt">${esc(err)}</div>` : ""}</div>`;
+  const sel = (id, label, items, val, ph, err) => `<div class="field ${err ? "err" : ""}"><label for="${id}">${esc(label)}</label><select id="${id}" data-geo="${id}" ${items.length ? "" : "disabled"}><option value="">${esc(items.length ? ph : t("locLoading"))}</option>${items.map(u => `<option value="${u.code}" ${u.code === val ? "selected" : ""}>${esc(u.name)}${u.open === false && S.role === "partner" ? " — " + esc(t("locClosedTag")) : ""}</option>`).join("")}</select>${err ? `<div class="errtxt">${esc(err)}</div>` : ""}</div>`;
   let village;
   if (S.vfree) {
     village = `${field("village", t("locOwnName"), S.village)}<button class="link" data-act="vList">${esc(t("locBackToList"))}</button>`;
@@ -534,6 +541,7 @@ function locationBlock(){
       ${sel("geoState", t("locState"), g.states, g.sc, t("locPickState"), S.err.state)}
       ${g.sc ? sel("geoDistrict", t("locDistrict"), g.districts, g.dc, t("locPickDistrict"), S.err.district) : ""}
       ${g.dc ? sel("geoTehsil", t("locTehsil"), g.tehsils, g.tc, t("locPickTehsil")) : ""}
+      ${geoClosed() ? `<div class="notice warn" role="alert"><b>${esc(closedMsg(geoClosed()))}</b>${esc(t("areaNoSub"))}</div>` : ""}
       ${village}
     </div>`;
 }
@@ -1033,7 +1041,7 @@ const actions = {
       }
     }
     g.busy = false;
-    g.msg = filled >= 4 ? t("locDone") : filled > 0 ? t("locPart") : t("locFail");
+    g.msg = geoClosed() ? closedMsg(geoClosed()) : filled >= 4 ? t("locDone") : filled > 0 ? t("locPart") : t("locFail");
     render();
   },
   vChange(){ S.vcode = null; S.village = ""; S.vq = ""; render(); },
@@ -1047,6 +1055,7 @@ const actions = {
     if (key === "work" && !S.catSet) S.err.work = t("required");
     if (key === "place") {
       if (!S.profileDone && geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
+      if (!S.profileDone && geoClosed()) S.err.closed = closedMsg(geoClosed());
       if (!S.profileDone && fstate("village") === "required" && !(S.vcode || S.village.trim())) S.err.village = t("required");
       if (!S.profileDone && fstate("district") === "required" && !S.district.trim()) S.err.district = t("required");
       if (fstate("areas") === "required" && !S.areas.length) S.err.areas = t("required");
@@ -1109,6 +1118,7 @@ const actions = {
     S.err = {};
     if (!S.name) S.err.name = t("required");
     if (geoNeeded() && !S.geo.off && !S.geo.sc) S.err.state = t("required");
+    if (geoClosed()) S.err.closed = closedMsg(geoClosed());
     const place = geoNeeded() ? [S.village, S.district].filter(x => x && x.trim()).join(", ") : S.area;
     if (!place) S.err[geoNeeded() ? "village" : "area"] = t("required");
     if (flagged(place + " " + S.name)) S.err.name = t("flagged");
